@@ -7277,7 +7277,7 @@ body.astra-projecta-mobile-layout {
 .astra-chat-top-info-bar-host {
   box-sizing: border-box;
   position: relative;
-  z-index: 2;
+  z-index: 31;
   flex: 0 0 auto;
   min-width: 0;
   width: 100%;

@@ -241,7 +241,11 @@ body.astra-projecta-mobile-layout {
 .astra-chat-top-info-bar-host {
 	box-sizing: border-box;
 	position: relative;
-	z-index: 2;
+	/*
+	 * #sheld carries z-index 30 and paints its own glass fade over the top of the
+	 * message area; sitting below it dimmed the whole bar.
+	 */
+	z-index: 31;
 	flex: 0 0 auto;
 	min-width: 0;
 	width: 100%;
