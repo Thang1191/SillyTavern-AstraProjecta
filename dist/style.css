@@ -7281,7 +7281,9 @@ body.astra-projecta-mobile-layout {
   flex: 0 0 auto;
   min-width: 0;
   width: 100%;
-  background: transparent;
+  background: var(--astra-mobile-glass-top-surface);
+  backdrop-filter: blur(8px) saturate(1.2);
+  -webkit-backdrop-filter: blur(8px) saturate(1.2);
 }
 .astra-chat-top-info-bar-host:empty {
   display: none;
