@@ -42,9 +42,14 @@ import {
 } from "@/app/mobile/astra-main-interface-panel";
 import {
 	ASTRA_CHAT_TOP_BAR_HOST_ID,
+	ASTRA_CHAT_TOP_INFO_BAR_HOST_ID,
 	ASTRA_CHAT_SESSION_SHELL_ID,
 	ASTRA_CHAT_TOP_BAR_ACTIONS_ID,
 } from "@/app/mobile/top-bar/contracts/dom";
+import {
+	createTopInfoBarBridge,
+	type TopInfoBarBridge,
+} from "@/app/mobile/top-bar/bridges/topInfoBarBridge";
 import { createDefaultChatMessageSearchStore } from "@/packages/core/st/chatMessageSearch";
 import {
 	MobileChatMessageSearchPanel,
@@ -69,6 +74,7 @@ export {
 } from "@/app/mobile/astra-main-interface-panel";
 export {
 	ASTRA_CHAT_TOP_BAR_HOST_ID,
+	ASTRA_CHAT_TOP_INFO_BAR_HOST_ID,
 	ASTRA_CHAT_SESSION_SHELL_ID,
 	ASTRA_CHAT_TOP_BAR_ACTIONS_ID,
 } from "@/app/mobile/top-bar/contracts/dom";
@@ -396,6 +402,7 @@ export function createMobileChatTopBarFeature({
 	let root: Root | null = null;
 	let shell: HTMLDivElement | null = null;
 	let topBarHost: HTMLDivElement | null = null;
+	let topInfoBarBridge: TopInfoBarBridge | null = null;
 
 	function mount() {
 		if (root && shell?.isConnected && topBarHost?.isConnected) {
@@ -433,8 +440,23 @@ export function createMobileChatTopBarFeature({
 		topBarHost.id = ASTRA_CHAT_TOP_BAR_HOST_ID;
 		topBarHost.className = "astra-chat-top-bar-host";
 
+		/*
+		 * Slot for Chat Top Bar (`#extensionTopBar`). It sits between Astra's top
+		 * bar and the message shell so the third-party bar cannot overlap the
+		 * header or float inside the scroll area.
+		 */
+		const topInfoBarHost = markAstraProjectaUiRoot(
+			documentRef.createElement("div"),
+		);
+		topInfoBarHost.id = ASTRA_CHAT_TOP_INFO_BAR_HOST_ID;
+		topInfoBarHost.className = "astra-chat-top-info-bar-host";
+
 		originalParent.insertBefore(shell, sheld);
-		shell.append(topBarHost, sheld);
+		shell.append(topBarHost, topInfoBarHost, sheld);
+
+		topInfoBarBridge?.dispose();
+		topInfoBarBridge = createTopInfoBarBridge({ documentRef });
+		topInfoBarBridge.attachTo(topInfoBarHost);
 
 		currentChatIdentityStore = createIdentityStore({ documentRef });
 		root = createRoot(topBarHost);
@@ -481,6 +503,9 @@ export function createMobileChatTopBarFeature({
 		root = null;
 		currentChatIdentityStore?.dispose();
 		currentChatIdentityStore = null;
+
+		topInfoBarBridge?.dispose();
+		topInfoBarBridge = null;
 
 		restoreSheld();
 		shell?.remove();

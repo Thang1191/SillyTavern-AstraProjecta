@@ -599,7 +599,7 @@ body.astra-projecta-mobile-layout {
 		content: none !important;
 	}
 
-	.mobile-send-form-shortcuts__extension-group .astra-gg-icon {
+	.mobile-send-form-shortcuts__extension-group [data-astra-icon-slot] {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;

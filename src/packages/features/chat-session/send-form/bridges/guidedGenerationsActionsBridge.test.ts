@@ -120,15 +120,15 @@ describe("createGuidedGenerationsActionsBridge", () => {
 		});
 		bridge.attachTo(host);
 
-		expect(ggMenuButton.dataset.astraGgIcon).toBe("true");
+		expect(ggMenuButton.dataset.astraIcon).toBe("true");
 		expect(
-			ggMenuButton.querySelector('[data-astra-gg-icon="true"] svg'),
+			ggMenuButton.querySelector('[data-astra-icon-slot="true"] svg'),
 		).not.toBeNull();
 		expect(ggMenuButton.querySelector(".lucide-bookmark")).not.toBeNull();
 
 		bridge.dispose();
 
-		expect(ggMenuButton.dataset.astraGgIcon).toBeUndefined();
+		expect(ggMenuButton.dataset.astraIcon).toBeUndefined();
 		expect(ggMenuButton.querySelector("svg")).toBeNull();
 	});
 

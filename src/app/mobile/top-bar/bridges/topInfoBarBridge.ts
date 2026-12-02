@@ -1,0 +1,177 @@
+/**
+ * Chat Top Bar (Cohee's "Extension-TopInfoBar") builds `#extensionTopBar` and
+ * inserts it into `#sheld` right before `#chat`. Astra re-hosts `#sheld` inside
+ * its own shell, so that bar ends up stacked against the message list instead of
+ * sitting under Astra's top bar — and because it keeps its native panel styling
+ * it reads as a foreign slab.
+ *
+ * This bridge moves the bar into a dedicated host slot directly under Astra's top
+ * bar and keeps it in sync (the extension may load before or after Astra boots).
+ * Styling lives in `mobile-chat-top-bar.css`; icons are swapped to Astra's set
+ * through `foreignIconSlots`.
+ *
+ * Absent extension ⇒ every lookup returns null and every operation is a no-op.
+ * `restore()` returns the bar to `#sheld` before `#chat`, where TopInfoBar put it.
+ */
+import { createForeignIconSlots } from "@/packages/core/dom/foreignIconSlots";
+import {
+	BookUser,
+	MessagesSquare,
+	PanelLeft,
+	Plug,
+	SquarePen,
+	Trash2,
+	X,
+} from "@/components/ui/shared/icons";
+import { NATIVE_SHELD_ID } from "@/app/mobile/top-bar/contracts/dom";
+
+export const TOP_INFO_BAR_ID = "extensionTopBar";
+export const NATIVE_CHAT_ID = "chat";
+
+/**
+ * TopInfoBar paints Font Awesome glyphs on `<i>` controls. These are the Lucide
+ * equivalents, by control id.
+ */
+export const TOP_INFO_BAR_ICON_BY_CONTROL_ID = {
+	extensionTopBarToggleSidebar: PanelLeft,
+	extensionTopBarToggleConnectionProfiles: Plug,
+	extensionTopBarChatManager: BookUser,
+	extensionTopBarNewChat: MessagesSquare,
+	extensionTopBarRenameChat: SquarePen,
+	extensionTopBarDeleteChat: Trash2,
+	extensionTopBarCloseChat: X,
+} as const;
+
+export interface TopInfoBarBridge {
+	attachTo(host: HTMLElement): void;
+	dispose(): void;
+	restore(): void;
+	sync(): void;
+}
+
+function isHTMLElement(value: unknown): value is HTMLElement {
+	return typeof HTMLElement !== "undefined" && value instanceof HTMLElement;
+}
+
+export function createTopInfoBarBridge({
+	documentRef = document,
+}: {
+	documentRef?: Document;
+} = {}): TopInfoBarBridge {
+	let attachedHost: HTMLElement | null = null;
+	let sheldObserver: MutationObserver | null = null;
+	let frameId: number | null = null;
+
+	const view = documentRef.defaultView ?? window;
+
+	const iconSlots = createForeignIconSlots({
+		documentRef,
+		iconByElementId: TOP_INFO_BAR_ICON_BY_CONTROL_ID,
+		rootsIn: () =>
+			isHTMLElement(attachedHost) && attachedHost.isConnected
+				? attachedHost
+				: null,
+	});
+
+	function resolveBar(): HTMLElement | null {
+		const bars = Array.from(
+			documentRef.querySelectorAll(`[id="${TOP_INFO_BAR_ID}"]`),
+		).filter(isHTMLElement);
+
+		return bars[0] ?? null;
+	}
+
+	function sync() {
+		const host =
+			isHTMLElement(attachedHost) && attachedHost.isConnected
+				? attachedHost
+				: null;
+		const bar = resolveBar();
+
+		if (!host || !bar) {
+			return;
+		}
+
+		if (bar.parentElement !== host) {
+			host.appendChild(bar);
+		}
+
+		iconSlots.sync();
+	}
+
+	function scheduleSync() {
+		if (frameId !== null) {
+			view.cancelAnimationFrame?.(frameId);
+			view.clearTimeout(frameId);
+		}
+
+		frameId =
+			view.requestAnimationFrame?.(() => {
+				frameId = null;
+				sync();
+			}) ??
+			view.setTimeout(() => {
+				frameId = null;
+				sync();
+			}, 0);
+	}
+
+	/**
+	 * TopInfoBar only builds the bar once, when its script runs. Watching `#sheld`
+	 * covers the case where that happens after Astra mounted the host.
+	 */
+	function startObserving() {
+		const sheld = documentRef.getElementById(NATIVE_SHELD_ID);
+		if (!isHTMLElement(sheld)) {
+			return;
+		}
+
+		sheldObserver = new MutationObserver(() => {
+			scheduleSync();
+		});
+		sheldObserver.observe(sheld, { childList: true });
+	}
+
+	function restore() {
+		const bar = resolveBar();
+		const sheld = documentRef.getElementById(NATIVE_SHELD_ID);
+		if (!bar || !isHTMLElement(sheld)) {
+			return;
+		}
+
+		if (bar.parentElement === sheld) {
+			return;
+		}
+
+		const chat = documentRef.getElementById(NATIVE_CHAT_ID);
+		sheld.insertBefore(
+			bar,
+			isHTMLElement(chat) && chat.parentElement === sheld ? chat : null,
+		);
+	}
+
+	startObserving();
+
+	return {
+		attachTo(host: HTMLElement) {
+			attachedHost = host;
+			sync();
+		},
+		dispose() {
+			sheldObserver?.disconnect();
+			sheldObserver = null;
+
+			if (frameId !== null) {
+				view.cancelAnimationFrame?.(frameId);
+				view.clearTimeout(frameId);
+				frameId = null;
+			}
+
+			iconSlots.dispose();
+			restore();
+			attachedHost = null;
+		},
+		restore,
+		sync,
+	};
+}
