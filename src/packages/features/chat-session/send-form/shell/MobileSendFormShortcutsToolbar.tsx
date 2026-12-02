@@ -2,7 +2,7 @@ import * as React from "react";
 
 import { Button } from "@/components/ui/shadcn/button";
 import { UiIcon } from "@/components/ui/shared/icon";
-import { BrainCircuit, ChevronDown } from "@/components/ui/shared/icons";
+import { BrainCircuit } from "@/components/ui/shared/icons";
 import type { LucideIcon } from "@/components/ui/shared/icons";
 import type { ChatContextUsageSnapshot } from "@/packages/core/st/chatContextUsage";
 import {
@@ -60,27 +60,19 @@ export function MobileSendFormShortcutsToolbar({
 						className="mobile-send-form-shortcuts__item mobile-send-form-shortcuts__item--featured"
 					>
 						<Button
+							aria-label={sillyTavernInterfaceTriggerLabel}
 							className="mobile-send-form-shortcuts__button mobile-send-form-shortcuts__featured-button"
 							id={SILLYTAVERN_INTERFACE_TRIGGER_ID}
-							size="sm"
+							size="icon-sm"
 							type="button"
-							variant="outline"
+							variant="ghost"
 							onClick={onSillyTavernInterfaceOpen}
 						>
 							<UiIcon
 								aria-hidden={true}
-								data-icon="inline-start"
 								icon={BrainCircuit}
 								size="md"
 							/>
-							{sillyTavernInterfaceTriggerLabel}
-							<span className="mobile-send-form-shortcuts__button-chevron">
-								<UiIcon
-									aria-hidden={true}
-									icon={ChevronDown}
-									size="xs"
-								/>
-							</span>
 						</Button>
 					</div>
 				</div>

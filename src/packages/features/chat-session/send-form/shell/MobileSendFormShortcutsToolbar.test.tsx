@@ -117,6 +117,7 @@ describe("MobileSendFormShortcutsToolbar", () => {
 		expect(trigger).toHaveClass(
 			"mobile-send-form-shortcuts__featured-button",
 		);
+		expect(trigger.textContent?.trim()).toBe("");
 
 		const startNewChat = within(regularGroup).getByRole("button", {
 			name: "Start new chat",

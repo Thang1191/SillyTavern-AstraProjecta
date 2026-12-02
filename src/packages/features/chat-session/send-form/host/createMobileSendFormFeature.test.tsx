@@ -4224,11 +4224,8 @@ describe("createMobileSendFormFeature", () => {
 		expect(
 			shortcutButtons[0].querySelector(".lucide-brain-circuit"),
 		).toBeInTheDocument();
-		expect(
-			shortcutButtons[0].querySelector(
-				".mobile-send-form-shortcuts__button-chevron .lucide-chevron-down",
-			),
-		).toBeInTheDocument();
+		// Icon-only: the label must not take horizontal room in the strip.
+		expect(shortcutButtons[0].textContent?.trim()).toBe("");
 		expect(
 			within(shortcutsHost).queryByRole("button", {
 				name: "Show quick replies",
@@ -4528,17 +4525,12 @@ describe("createMobileSendFormFeature", () => {
 		).getAllByRole("button");
 
 		expect(shortcutButtons[0]).toHaveAccessibleName("ST menu");
-		expect(shortcutButtons[0]).toHaveTextContent("ST menu");
+		expect(shortcutButtons[0].textContent?.trim()).toBe("");
 		expect(
 			shortcutButtons[0].querySelector(".lucide-brain-circuit"),
 		).toBeInTheDocument();
-		expect(
-			shortcutButtons[0].querySelector(
-				".mobile-send-form-shortcuts__button-chevron .lucide-chevron-down",
-			),
-		).toBeInTheDocument();
-		expect(shortcutButtons[0]).toHaveAttribute("data-variant", "outline");
-		expect(shortcutButtons[0]).toHaveAttribute("data-size", "sm");
+		expect(shortcutButtons[0]).toHaveAttribute("data-variant", "ghost");
+		expect(shortcutButtons[0]).toHaveAttribute("data-size", "icon-sm");
 		expect(shortcutButtons[1]).toHaveAttribute("data-size", "icon-sm");
 
 		fireEvent.click(shortcutButtons[0]);
