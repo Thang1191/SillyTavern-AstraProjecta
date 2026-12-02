@@ -7288,7 +7288,7 @@ body.astra-projecta-mobile-layout {
 .astra-chat-top-info-bar-host:empty {
   display: none;
 }
-.astra-chat-top-info-bar-host > #extensionTopBar {
+body.astra-projecta-mobile-layout #extensionTopBar {
   box-sizing: border-box;
   display: flex;
   flex: 0 0 auto;
@@ -7308,15 +7308,15 @@ body.astra-projecta-mobile-layout {
   color: var(--color-muted-t90);
   font-size: var(--text-xs);
 }
-.astra-chat-top-info-bar-host #extensionTopBar i::before {
+body.astra-projecta-mobile-layout #extensionTopBar i::before {
   content: none !important;
 }
-.astra-chat-top-info-bar-host #extensionTopBar i, .astra-chat-top-info-bar-host #extensionTopBar [data-astra-icon-slot] {
+body.astra-projecta-mobile-layout #extensionTopBar i, body.astra-projecta-mobile-layout #extensionTopBar [data-astra-icon-slot] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-.astra-chat-top-info-bar-host #extensionTopBar i {
+body.astra-projecta-mobile-layout #extensionTopBar i {
   flex: 0 0 auto;
   width: 30px;
   height: 30px;
@@ -7328,14 +7328,14 @@ body.astra-projecta-mobile-layout {
   cursor: pointer;
   transition: background-color 120ms ease,	color 120ms ease;
 }
-.astra-chat-top-info-bar-host #extensionTopBar i:hover {
+body.astra-projecta-mobile-layout #extensionTopBar i:hover {
   background: var(--color-base-t10);
   color: var(--color-base-t90);
 }
-.astra-chat-top-info-bar-host #extensionTopBar i.not-in-chat {
+body.astra-projecta-mobile-layout #extensionTopBar i.not-in-chat {
   opacity: 0.4;
 }
-.astra-chat-top-info-bar-host #extensionTopBar #extensionTopBarChatName {
+body.astra-projecta-mobile-layout #extensionTopBar #extensionTopBarChatName {
   box-sizing: border-box;
   flex: 1 1 auto;
   min-width: 0;
@@ -7352,10 +7352,10 @@ body.astra-projecta-mobile-layout {
   appearance: none;
   cursor: pointer;
 }
-.astra-chat-top-info-bar-host #extensionTopBar #extensionTopBarChatName:hover {
+body.astra-projecta-mobile-layout	#extensionTopBar	#extensionTopBarChatName:hover {
   background: var(--color-base-t10);
 }
-.astra-chat-top-info-bar-host #extensionTopBar #extensionTopBarSearchInput {
+body.astra-projecta-mobile-layout #extensionTopBar #extensionTopBarSearchInput {
   box-sizing: border-box;
   flex: 1 1 auto;
   min-width: 0;

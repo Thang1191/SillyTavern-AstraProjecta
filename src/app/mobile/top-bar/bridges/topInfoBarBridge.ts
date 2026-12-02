@@ -23,7 +23,10 @@ import {
 	Trash2,
 	X,
 } from "@/components/ui/shared/icons";
-import { NATIVE_SHELD_ID } from "@/app/mobile/top-bar/contracts/dom";
+import {
+	ASTRA_CHAT_SESSION_SHELL_ID,
+	NATIVE_SHELD_ID,
+} from "@/app/mobile/top-bar/contracts/dom";
 
 export const TOP_INFO_BAR_ID = "extensionTopBar";
 export const NATIVE_CHAT_ID = "chat";
@@ -126,19 +129,25 @@ export function createTopInfoBarBridge({
 	}
 
 	/**
-	 * TopInfoBar only builds the bar once, when its script runs. Watching `#sheld`
-	 * covers the case where that happens after Astra mounted the host.
+	 * TopInfoBar builds the bar when its script runs, which can be before or after
+	 * Astra mounts — and SillyTavern's chat reconciler can replace `#sheld`
+	 * wholesale, detaching an observer pinned to the old node. Watching Astra's own
+	 * shell covers both: it is our markup, so the subtree stays put.
 	 */
 	function startObserving() {
-		const sheld = documentRef.getElementById(NATIVE_SHELD_ID);
-		if (!isHTMLElement(sheld)) {
+		const shell = documentRef.getElementById(ASTRA_CHAT_SESSION_SHELL_ID);
+		const scope = isHTMLElement(shell)
+			? shell
+			: documentRef.getElementById(NATIVE_SHELD_ID);
+
+		if (!isHTMLElement(scope)) {
 			return;
 		}
 
 		sheldObserver = new MutationObserver(() => {
 			scheduleSync();
 		});
-		sheldObserver.observe(sheld, { childList: true });
+		sheldObserver.observe(scope, { childList: true, subtree: true });
 	}
 
 	function restore() {
@@ -171,7 +180,7 @@ export function createTopInfoBarBridge({
 			 * #sheld without a childList change on the node we watch. A couple of
 			 * cheap retries converge without a polling loop.
 			 */
-			for (const delay of [250, 1000]) {
+			for (const delay of [250, 1000, 2500, 5000]) {
 				view.setTimeout(() => {
 					sync();
 				}, delay);
