@@ -5348,6 +5348,14 @@ body.astra-projecta-mobile-layout {
     margin: 0;
     padding: 0;
   }
+  .mobile-send-form-shortcuts__extension-group #gg_menu_button::before,	.mobile-send-form-shortcuts__extension-group .gg-action-button::before {
+    content: none !important;
+  }
+  .mobile-send-form-shortcuts__extension-group .astra-gg-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
   .mobile-send-form-shortcuts__extension-group #gg_menu_button,	.mobile-send-form-shortcuts__extension-group .gg-action-button {
     display: inline-flex;
     align-items: center;
@@ -5361,13 +5369,13 @@ body.astra-projecta-mobile-layout {
     border: 0;
     border-radius: var(--radius-full);
     background: transparent;
-    color: var(--color-base-t80);
+    color: var(--color-muted-t90);
     font-size: 14px;
     line-height: 1;
   }
   .mobile-send-form-shortcuts__extension-group #gg_menu_button:hover,	.mobile-send-form-shortcuts__extension-group .gg-action-button:hover {
     background: var(--color-base-t10);
-    color: var(--color-base-t90);
+    color: var(--color-muted-t90);
   }
   .mobile-send-form-shortcuts__extension-group #pg_menu_button {
     display: none;

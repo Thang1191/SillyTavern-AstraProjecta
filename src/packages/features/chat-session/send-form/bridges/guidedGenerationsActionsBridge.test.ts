@@ -107,6 +107,31 @@ describe("createGuidedGenerationsActionsBridge", () => {
 		expect(row.children[2]).toBe(regular);
 	});
 
+	test("swaps GG's Font Awesome glyph for Astra's Lucide icon", () => {
+		const { host, row } = buildSendForm();
+		const { menu } = fillRow(row);
+		const ggMenuButton = document.createElement("div");
+		ggMenuButton.id = "gg_menu_button";
+		ggMenuButton.className = "gg-menu-button fa-solid fa-bookmark";
+		menu.appendChild(ggMenuButton);
+
+		const bridge = createGuidedGenerationsActionsBridge({
+			documentRef: document,
+		});
+		bridge.attachTo(host);
+
+		expect(ggMenuButton.dataset.astraGgIcon).toBe("true");
+		expect(
+			ggMenuButton.querySelector('[data-astra-gg-icon="true"] svg'),
+		).not.toBeNull();
+		expect(ggMenuButton.querySelector(".lucide-bookmark")).not.toBeNull();
+
+		bridge.dispose();
+
+		expect(ggMenuButton.dataset.astraGgIcon).toBeUndefined();
+		expect(ggMenuButton.querySelector("svg")).toBeNull();
+	});
+
 	test("is a no-op when GuidedGenerations is not installed", () => {
 		const host = document.createElement("div");
 		document.body.appendChild(host);

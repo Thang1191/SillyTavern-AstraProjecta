@@ -589,6 +589,22 @@ body.astra-projecta-mobile-layout {
 		padding: 0;
 	}
 
+	/*
+	 * GG's buttons arrive with Font Awesome glyph classes on the div itself; the
+	 * bridge injects a Lucide icon instead, so drop the ::before glyph. Colors
+	 * inherit the toolbar tone (`--color-muted-t90`) to match the Astra icons.
+	 */
+	.mobile-send-form-shortcuts__extension-group #gg_menu_button::before,
+	.mobile-send-form-shortcuts__extension-group .gg-action-button::before {
+		content: none !important;
+	}
+
+	.mobile-send-form-shortcuts__extension-group .astra-gg-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+	}
+
 	.mobile-send-form-shortcuts__extension-group #gg_menu_button,
 	.mobile-send-form-shortcuts__extension-group .gg-action-button {
 		display: inline-flex;
@@ -603,7 +619,7 @@ body.astra-projecta-mobile-layout {
 		border: 0;
 		border-radius: var(--radius-full);
 		background: transparent;
-		color: var(--color-base-t80);
+		color: var(--color-muted-t90);
 		font-size: 14px;
 		line-height: 1;
 	}
@@ -611,7 +627,7 @@ body.astra-projecta-mobile-layout {
 	.mobile-send-form-shortcuts__extension-group #gg_menu_button:hover,
 	.mobile-send-form-shortcuts__extension-group .gg-action-button:hover {
 		background: var(--color-base-t10);
-		color: var(--color-base-t90);
+		color: var(--color-muted-t90);
 	}
 
 	/*

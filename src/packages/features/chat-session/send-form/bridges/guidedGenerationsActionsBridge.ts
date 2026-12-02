@@ -19,6 +19,14 @@
  * and every operation is a no-op. `restore()` puts both containers back in GG's
  * original order (menu before the QR container, regular buttons last).
  */
+import { createElement } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
+
+import type { Root } from "react-dom/client";
+
+import { UiIcon } from "@/components/ui/shared/icon";
+import { GUIDED_GENERATIONS_ICON_BY_BUTTON_ID } from "@/packages/features/chat-session/send-form/bridges/guidedGenerationsActionIcons";
 import { NATIVE_SEND_FORM_ID } from "@/packages/features/chat-session/send-form/contracts/dom";
 
 export const GUIDED_GENERATIONS_ACTION_CONTAINER_ID =
@@ -63,6 +71,8 @@ export function createGuidedGenerationsActionsBridge({
 	let observedRow: HTMLElement | null = null;
 	let frameId: number | null = null;
 	let isSyncing = false;
+
+	const iconRoots = new Map<HTMLElement, Root>();
 
 	const view = documentRef.defaultView ?? window;
 
@@ -143,6 +153,78 @@ export function createGuidedGenerationsActionsBridge({
 		}
 	}
 
+	/**
+	 * GG renders Font Awesome glyphs. Swap them for Astra's Lucide set so the row
+	 * matches the surrounding buttons; the glyph itself is suppressed in CSS
+	 * (`::before { content: none }`), the node we add is the visible icon.
+	 */
+	function injectIcons() {
+		const host = resolveConnectedHost();
+		if (!host) {
+			return;
+		}
+
+		for (const [buttonId, icon] of Object.entries(
+			GUIDED_GENERATIONS_ICON_BY_BUTTON_ID,
+		)) {
+			const buttons = resolveContainers(buttonId);
+			for (const button of buttons) {
+				if (
+					button.dataset.astraGgIcon === "true" ||
+					!host.contains(button)
+				) {
+					continue;
+				}
+
+				const slot = documentRef.createElement("span");
+				slot.setAttribute("data-astra-gg-icon", "true");
+				button.appendChild(slot);
+
+				const root = createRoot(slot);
+				flushSync(() => {
+					root.render(
+						createElement(UiIcon, {
+							"aria-hidden": true,
+							icon,
+							size: "md",
+						}),
+					);
+				});
+
+				button.dataset.astraGgIcon = "true";
+				iconRoots.set(button, root);
+			}
+		}
+
+		releaseDetachedIcons();
+	}
+
+	/**
+	 * GG throws its buttons away on every settings change. Unmount the roots that
+	 * point at those dead nodes so they are not kept alive by the map.
+	 */
+	function releaseDetachedIcons() {
+		for (const [button, root] of Array.from(iconRoots)) {
+			if (button.isConnected) {
+				continue;
+			}
+
+			root.unmount();
+			iconRoots.delete(button);
+		}
+	}
+
+	/** Hand the buttons back to GG with their original glyphs. */
+	function removeIcons() {
+		for (const [button, root] of iconRoots) {
+			root.unmount();
+			delete button.dataset.astraGgIcon;
+			button.querySelector('[data-astra-gg-icon="true"]')?.remove();
+		}
+
+		iconRoots.clear();
+	}
+
 	function sync() {
 		const host = resolveConnectedHost();
 		if (!host) {
@@ -163,6 +245,8 @@ export function createGuidedGenerationsActionsBridge({
 					host.appendChild(container);
 				}
 			}
+
+			injectIcons();
 		} finally {
 			isSyncing = false;
 		}
@@ -295,6 +379,7 @@ export function createGuidedGenerationsActionsBridge({
 				frameId = null;
 			}
 
+			removeIcons();
 			restore();
 			attachedHost = null;
 		},
