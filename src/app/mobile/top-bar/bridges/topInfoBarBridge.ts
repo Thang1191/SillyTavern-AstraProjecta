@@ -92,11 +92,21 @@ export function createTopInfoBarBridge({
 			return;
 		}
 
-		if (bar.parentElement !== host) {
+		const wasMoved = bar.parentElement !== host;
+		if (wasMoved) {
 			host.appendChild(bar);
 		}
 
 		iconSlots.sync();
+
+		/*
+		 * Reparenting in the same tick as the extension's own insertion can leave
+		 * the icon pass looking at a bar that is still settling. One follow-up
+		 * sync converges; it cannot loop because the bar is already in the host.
+		 */
+		if (wasMoved) {
+			scheduleSync();
+		}
 	}
 
 	function scheduleSync() {

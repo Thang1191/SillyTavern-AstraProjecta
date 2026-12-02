@@ -42,6 +42,11 @@ describe("createTopInfoBarBridge", () => {
 
 		expect(bar.parentElement).toBe(host);
 		expect(sheld.children).toHaveLength(1);
+		expect(
+			(bar as HTMLElement).querySelector(
+				'i [data-astra-icon-slot="true"] svg',
+			),
+		).not.toBeNull();
 
 		bridge.dispose();
 	});
