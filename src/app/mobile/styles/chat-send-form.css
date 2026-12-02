@@ -562,15 +562,6 @@ body.astra-projecta-mobile-layout {
 		stroke-width: 2;
 	}
 
-	/*
-	 * GuidedGenerations' Persistent Guides shortcut (`#pg_menu_button`, a book
-	 * icon with a live injection counter). Hidden on request: the number reads as
-	 * noise next to the action icons.
-	 */
-	.mobile-send-form-shortcuts__extension-group #pg_menu_button {
-		display: none;
-	}
-
 	.mobile-send-form-shortcuts__context-slot {
 		flex: 0 0 auto;
 		min-width: 0;
@@ -599,7 +590,6 @@ body.astra-projecta-mobile-layout {
 	}
 
 	.mobile-send-form-shortcuts__extension-group #gg_menu_button,
-	.mobile-send-form-shortcuts__extension-group #pg_menu_button,
 	.mobile-send-form-shortcuts__extension-group .gg-action-button {
 		display: inline-flex;
 		align-items: center;
@@ -619,16 +609,19 @@ body.astra-projecta-mobile-layout {
 	}
 
 	.mobile-send-form-shortcuts__extension-group #gg_menu_button:hover,
-	.mobile-send-form-shortcuts__extension-group #pg_menu_button:hover,
 	.mobile-send-form-shortcuts__extension-group .gg-action-button:hover {
 		background: var(--color-base-t10);
 		color: var(--color-base-t90);
 	}
 
-	.mobile-send-form-shortcuts__extension-group .pg-guide-counter {
-		margin-left: 2px;
-		color: var(--color-muted-t70);
-		font-size: var(--text-xs);
+	/*
+	 * GuidedGenerations' Persistent Guides shortcut (`#pg_menu_button`, a book
+	 * icon carrying a live injection counter). Hidden on request — the count read
+	 * as noise next to the action icons — but GG keeps the node, so the feature
+	 * still works if this rule is removed.
+	 */
+	.mobile-send-form-shortcuts__extension-group #pg_menu_button {
+		display: none;
 	}
 
 	/*

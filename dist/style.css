@@ -5330,9 +5330,6 @@ body.astra-projecta-mobile-layout {
     height: 17px;
     stroke-width: 2;
   }
-  .mobile-send-form-shortcuts__extension-group #pg_menu_button {
-    display: none;
-  }
   .mobile-send-form-shortcuts__context-slot {
     flex: 0 0 auto;
     min-width: 0;
@@ -5351,7 +5348,7 @@ body.astra-projecta-mobile-layout {
     margin: 0;
     padding: 0;
   }
-  .mobile-send-form-shortcuts__extension-group #gg_menu_button,	.mobile-send-form-shortcuts__extension-group #pg_menu_button,	.mobile-send-form-shortcuts__extension-group .gg-action-button {
+  .mobile-send-form-shortcuts__extension-group #gg_menu_button,	.mobile-send-form-shortcuts__extension-group .gg-action-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -5368,14 +5365,12 @@ body.astra-projecta-mobile-layout {
     font-size: 14px;
     line-height: 1;
   }
-  .mobile-send-form-shortcuts__extension-group #gg_menu_button:hover,	.mobile-send-form-shortcuts__extension-group #pg_menu_button:hover,	.mobile-send-form-shortcuts__extension-group .gg-action-button:hover {
+  .mobile-send-form-shortcuts__extension-group #gg_menu_button:hover,	.mobile-send-form-shortcuts__extension-group .gg-action-button:hover {
     background: var(--color-base-t10);
     color: var(--color-base-t90);
   }
-  .mobile-send-form-shortcuts__extension-group .pg-guide-counter {
-    margin-left: 2px;
-    color: var(--color-muted-t70);
-    font-size: var(--text-xs);
+  .mobile-send-form-shortcuts__extension-group #pg_menu_button {
+    display: none;
   }
   .astra-chat-composer:has(.gg-tools-menu.shown) {
     overflow: visible;
