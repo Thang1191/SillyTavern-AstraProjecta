@@ -541,11 +541,34 @@ body.astra-projecta-mobile-layout {
 	}
 
 	/*
-	 * Icon-only trigger: it opens the SillyTavern interface drawer, so the label
-	 * lives in aria-label instead of a pill border + text that ate the strip.
+	 * Icon-only trigger, but kept as a bordered capsule so it reads as the door to
+	 * the SillyTavern interface instead of blending into the action icons. The
+	 * label lives in aria-label; there is no text to widen the strip.
 	 */
 	#sillytavern-interface-panel-trigger.mobile-send-form-shortcuts__featured-button {
+		width: auto;
+		min-width: 0;
+		margin-right: 4px;
+		padding-inline: 12px;
+		border: 1px solid var(--color-base-t10);
+		border-radius: var(--radius-full);
 		color: var(--color-base-t80);
+	}
+
+	#sillytavern-interface-panel-trigger.mobile-send-form-shortcuts__featured-button
+		svg {
+		width: 17px;
+		height: 17px;
+		stroke-width: 2;
+	}
+
+	/*
+	 * GuidedGenerations' Persistent Guides shortcut (`#pg_menu_button`, a book
+	 * icon with a live injection counter). Hidden on request: the number reads as
+	 * noise next to the action icons.
+	 */
+	.mobile-send-form-shortcuts__extension-group #pg_menu_button {
+		display: none;
 	}
 
 	.mobile-send-form-shortcuts__context-slot {
