@@ -4,10 +4,9 @@
 	"loading_order": 1,
 	"requires": [],
 	"optional": [],
-	"js": "dist/index.js",
-	"css": "dist/style.css",
+	"js": "bootstrap.js",
 	"author": "RivelleDays",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"homePage": "https://github.com/Thang1191/SillyTavern-AstraProjecta",
 	"license": "AGPL-3.0",
 	"auto_update": true
