@@ -109,21 +109,20 @@ export function createTopInfoBarBridge({
 		}
 	}
 
+	/**
+	 * Run on a timeout rather than requestAnimationFrame: the bar is inserted by a
+	 * third-party script at an arbitrary time and rAF is throttled while the tab is
+	 * in the background, which left the bar unmoved until the next user action.
+	 */
 	function scheduleSync() {
 		if (frameId !== null) {
-			view.cancelAnimationFrame?.(frameId);
-			view.clearTimeout(frameId);
+			return;
 		}
 
-		frameId =
-			view.requestAnimationFrame?.(() => {
-				frameId = null;
-				sync();
-			}) ??
-			view.setTimeout(() => {
-				frameId = null;
-				sync();
-			}, 0);
+		frameId = view.setTimeout(() => {
+			frameId = null;
+			sync();
+		}, 0);
 	}
 
 	/**
@@ -166,13 +165,23 @@ export function createTopInfoBarBridge({
 		attachTo(host: HTMLElement) {
 			attachedHost = host;
 			sync();
+
+			/*
+			 * Extension scripts load after Astra boots, and some paths replace
+			 * #sheld without a childList change on the node we watch. A couple of
+			 * cheap retries converge without a polling loop.
+			 */
+			for (const delay of [250, 1000]) {
+				view.setTimeout(() => {
+					sync();
+				}, delay);
+			}
 		},
 		dispose() {
 			sheldObserver?.disconnect();
 			sheldObserver = null;
 
 			if (frameId !== null) {
-				view.cancelAnimationFrame?.(frameId);
 				view.clearTimeout(frameId);
 				frameId = null;
 			}
