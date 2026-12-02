@@ -241,6 +241,7 @@ export function AstraMobileSendForm({
 	documentRef = document,
 	onPageReload = reloadPage,
 	onQuickReplyHostChange,
+	onExtensionActionsHostChange,
 	onTextareaHostChange,
 	primarySendActionStore,
 	quickReplyEnabledStore,
@@ -257,6 +258,7 @@ export function AstraMobileSendForm({
 	currentUserAvatarStore: CurrentUserAvatarStore;
 	documentRef?: Document;
 	onPageReload?: () => void;
+	onExtensionActionsHostChange(host: HTMLDivElement | null): void;
 	onQuickReplyHostChange(host: HTMLDivElement | null): void;
 	onTextareaHostChange(host: HTMLDivElement | null): void;
 	primarySendActionStore: PrimarySendActionStore;
@@ -533,6 +535,13 @@ export function AstraMobileSendForm({
 			onTextareaHostChange(host);
 		},
 		[onTextareaHostChange],
+	);
+
+	const handleExtensionActionsHostRef = React.useCallback(
+		(host: HTMLDivElement | null) => {
+			onExtensionActionsHostChange(host);
+		},
+		[onExtensionActionsHostChange],
 	);
 
 	const handlePrimarySendActionClick = React.useCallback(() => {
@@ -950,6 +959,7 @@ export function AstraMobileSendForm({
 	const shortcutsToolbar = showShortcutsToolbar ? (
 		<MobileSendFormShortcutsToolbar
 			contextUsageSnapshot={contextUsageSnapshot}
+			extensionActionsHostRef={handleExtensionActionsHostRef}
 			label={shortcutsToolbarLabel}
 			permanentShortcutActions={permanentShortcutActions}
 			sillyTavernInterfaceTriggerLabel={sillyTavernInterfaceTriggerLabel}

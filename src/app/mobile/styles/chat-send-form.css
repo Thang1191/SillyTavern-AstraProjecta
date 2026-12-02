@@ -568,6 +568,70 @@ body.astra-projecta-mobile-layout {
 		min-width: 0;
 	}
 
+	/*
+	 * Host for third-party chat-action buttons (currently GuidedGenerations).
+	 * It lives outside the scrolling strip so absolutely-positioned dropdown
+	 * menus inside those buttons are not clipped by the strip's overflow.
+	 */
+	.mobile-send-form-shortcuts__extension-group {
+		display: flex;
+		align-items: center;
+		flex: 0 0 auto;
+		gap: 4px;
+	}
+
+	.mobile-send-form-shortcuts__extension-group .gg-menu-buttons-container,
+	.mobile-send-form-shortcuts__extension-group .gg-regular-buttons-container {
+		display: flex;
+		align-items: center;
+		flex: 0 0 auto;
+		gap: 2px;
+		margin: 0;
+		padding: 0;
+	}
+
+	.mobile-send-form-shortcuts__extension-group #gg_menu_button,
+	.mobile-send-form-shortcuts__extension-group #pg_menu_button,
+	.mobile-send-form-shortcuts__extension-group .gg-action-button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 4px;
+		box-sizing: border-box;
+		height: 30px;
+		min-width: 30px;
+		margin: 0;
+		padding: 0 6px;
+		border: 0;
+		border-radius: var(--radius-full);
+		background: transparent;
+		color: var(--color-base-t80);
+		font-size: 14px;
+		line-height: 1;
+	}
+
+	.mobile-send-form-shortcuts__extension-group #gg_menu_button:hover,
+	.mobile-send-form-shortcuts__extension-group #pg_menu_button:hover,
+	.mobile-send-form-shortcuts__extension-group .gg-action-button:hover {
+		background: var(--color-base-t10);
+		color: var(--color-base-t90);
+	}
+
+	.mobile-send-form-shortcuts__extension-group .pg-guide-counter {
+		margin-left: 2px;
+		color: var(--color-muted-t70);
+		font-size: var(--text-xs);
+	}
+
+	/*
+	 * GuidedGenerations opens its tool menus with position: absolute inside the
+	 * button. The composer clips its children, so release the clipping while a
+	 * menu is open instead of portalling a foreign dropdown.
+	 */
+	.astra-chat-composer:has(.gg-tools-menu.shown) {
+		overflow: visible;
+	}
+
 	.astra-chat-context-usage-shortcut__trigger {
 		--context-usage-color: var(--primary);
 		--context-usage-track: var(--color-base-t20);

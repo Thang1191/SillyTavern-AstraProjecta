@@ -26,6 +26,10 @@ import {
 	createNativeQuickReplyBarBridge,
 	type NativeQuickReplyBarBridge,
 } from "@/packages/features/chat-session/send-form/bridges/nativeQuickReplyBarBridge";
+import {
+	createGuidedGenerationsActionsBridge,
+	type GuidedGenerationsActionsBridge,
+} from "@/packages/features/chat-session/send-form/bridges/guidedGenerationsActionsBridge";
 import { createNativeQuickReplyEnabledStore } from "@/packages/features/chat-session/send-form/bridges/nativeQuickReplyEnabledStore";
 import { SEND_FORM_SHORTCUTS } from "@/packages/features/chat-session/send-form/contracts/shortcuts";
 import {
@@ -98,6 +102,8 @@ export function createMobileSendFormFeature({
 	let composerHost: HTMLDivElement | null = null;
 	let composerShell: HTMLDivElement | null = null;
 	let quickReplyBarBridge: NativeQuickReplyBarBridge | null = null;
+	let guidedGenerationsActionsBridge: GuidedGenerationsActionsBridge | null =
+		null;
 	let quickReplyHost: HTMLDivElement | null = null;
 	let root: Root | null = null;
 	let managedTextarea: HTMLTextAreaElement | null = null;
@@ -391,6 +397,9 @@ export function createMobileSendFormFeature({
 						currentUserAvatarStore={stores.currentUserAvatarStore}
 						documentRef={documentRef}
 						onPageReload={onPageReload}
+						onExtensionActionsHostChange={
+							handleExtensionActionsHostChange
+						}
 						onQuickReplyHostChange={handleQuickReplyHostChange}
 						onTextareaHostChange={moveTextareaIntoHost}
 						primarySendActionStore={stores.primarySendActionStore}
@@ -404,9 +413,23 @@ export function createMobileSendFormFeature({
 		);
 	}
 
+	function handleExtensionActionsHostChange(nextHost: HTMLDivElement | null) {
+		if (!(nextHost instanceof HTMLDivElement) || !nextHost.isConnected) {
+			guidedGenerationsActionsBridge?.restore();
+			return;
+		}
+
+		guidedGenerationsActionsBridge ??= createGuidedGenerationsActionsBridge(
+			{ documentRef },
+		);
+		guidedGenerationsActionsBridge.attachTo(nextHost);
+	}
+
 	function unmount() {
 		restoreTextareaToNativeRow();
 		quickReplyBarBridge?.restore();
+		guidedGenerationsActionsBridge?.dispose();
+		guidedGenerationsActionsBridge = null;
 		root?.unmount();
 		root = null;
 		quickReplyBarBridge?.dispose();

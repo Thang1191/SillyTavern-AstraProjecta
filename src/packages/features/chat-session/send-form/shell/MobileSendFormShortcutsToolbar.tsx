@@ -6,6 +6,7 @@ import { BrainCircuit, ChevronDown } from "@/components/ui/shared/icons";
 import type { LucideIcon } from "@/components/ui/shared/icons";
 import type { ChatContextUsageSnapshot } from "@/packages/core/st/chatContextUsage";
 import {
+	ASTRA_SEND_FORM_EXTENSION_ACTIONS_HOST_ID,
 	ASTRA_SEND_FORM_SILLYTAVERN_INTERFACE_SHORTCUT_ITEM_ID,
 	getSendFormShortcutWrapperId,
 	SILLYTAVERN_INTERFACE_TRIGGER_ID,
@@ -20,6 +21,7 @@ export interface VisibleMobileSendFormShortcut {
 
 export interface MobileSendFormShortcutsToolbarProps {
 	contextUsageSnapshot: ChatContextUsageSnapshot;
+	extensionActionsHostRef?: React.Ref<HTMLDivElement>;
 	label: string;
 	onPermanentShortcutClick(shortcutId: string): void;
 	onSillyTavernInterfaceOpen(): void;
@@ -32,6 +34,7 @@ export interface MobileSendFormShortcutsToolbarProps {
 
 export function MobileSendFormShortcutsToolbar({
 	contextUsageSnapshot,
+	extensionActionsHostRef,
 	label,
 	onPermanentShortcutClick,
 	onSillyTavernInterfaceOpen,
@@ -140,6 +143,17 @@ export function MobileSendFormShortcutsToolbar({
 					})}
 				</div>
 			</div>
+			{/*
+			 * Host for third-party chat-action buttons that are re-parented out of
+			 * their own rows (currently GuidedGenerations). It sits outside the
+			 * scrolling strip so absolute dropdown menus are not clipped by it.
+			 */}
+			<div
+				className="mobile-send-form-shortcuts__extension-group"
+				data-slot="mobile-send-form-extension-actions"
+				id={ASTRA_SEND_FORM_EXTENSION_ACTIONS_HOST_ID}
+				ref={extensionActionsHostRef}
+			/>
 			{showContextUsageShortcut ? (
 				<div className="mobile-send-form-shortcuts__context-slot">
 					<MobileChatContextUsageShortcut
