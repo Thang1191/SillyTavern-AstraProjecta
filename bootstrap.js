@@ -11,6 +11,62 @@ const manifestUrl = new URL("./manifest.json", import.meta.url);
 
 const styleUrl = new URL("./dist/style.css", import.meta.url);
 
+/**
+ * `?astra-diag` paints the measured geometry of the header shell and any
+ * third-party header bar. Remote layout reports ("the bar sits on top of the
+ * header") are otherwise guesswork — this turns them into numbers.
+ */
+function reportGeometryOnRequest(version) {
+	if (!new URLSearchParams(window.location.search).has("astra-diag")) {
+		return;
+	}
+
+	window.setTimeout(() => {
+		const selectors = [
+			"#astra-chat-top-bar-host",
+			"#astra-chat-top-info-bar-host",
+			"#extensionTopBar",
+			"#sheld",
+			"#chat",
+		];
+
+		const rows = selectors.map((selector) => {
+			const element = document.querySelector(selector);
+			if (!element) {
+				return `${selector}: missing`;
+			}
+
+			const rect = element.getBoundingClientRect();
+			const style = window.getComputedStyle(element);
+			const parent = element.parentElement;
+
+			return `${selector}: top=${Math.round(rect.top)} h=${Math.round(rect.height)} pos=${style.position} z=${style.zIndex} parent=${parent?.id || parent?.nodeName}`;
+		});
+
+		rows.push(
+			`vw=${window.innerWidth} vh=${window.innerHeight} scrollY=${Math.round(window.scrollY)} v=${version}`,
+		);
+
+		const panel = document.createElement("pre");
+		panel.id = "astra-projecta-diag";
+		panel.textContent = rows.join("\n");
+		Object.assign(panel.style, {
+			position: "fixed",
+			insetInline: "6px",
+			bottom: "6px",
+			zIndex: "99999",
+			margin: "0",
+			padding: "8px",
+			borderRadius: "10px",
+			background: "rgba(0, 0, 0, 0.82)",
+			color: "#9ef",
+			font: "10px/1.35 monospace",
+			whiteSpace: "pre-wrap",
+		});
+		document.body.appendChild(panel);
+	}, 4000);
+}
+
 fetch(manifestUrl, { cache: "no-cache" })
 	.then((response) => response.json())
 	.then((manifest) => {
@@ -21,7 +77,9 @@ fetch(manifestUrl, { cache: "no-cache" })
 		link.href = `${styleUrl.href}?v=${version}`;
 		document.head.appendChild(link);
 
-		return import(`./dist/index.js?v=${version}`);
+		import(`./dist/index.js?v=${version}`).then(() => {
+			reportGeometryOnRequest(version);
+		});
 	})
 	.catch((error) => {
 		console.error("[AstraProjecta] failed to load the bundle", error);

@@ -238,6 +238,12 @@ body.astra-projecta-mobile-layout {
  * instead of floating inside the message shell, and is restyled from ST's native
  * dark panel to Astra's chrome (transparent, tint ramp, pill controls).
  */
+.astra-chat-top-bar-host {
+	/* Nothing may paint over Astra's header. */
+	position: relative;
+	z-index: 40;
+}
+
 .astra-chat-top-info-bar-host {
 	box-sizing: border-box;
 	position: relative;
@@ -264,6 +270,13 @@ body.astra-projecta-mobile-layout {
 
 body.astra-projecta-mobile-layout #extensionTopBar {
 	box-sizing: border-box;
+	/*
+	 * TopInfoBar's own stylesheet allows this bar to stick/fix itself against the
+	 * viewport, which drew it over Astra's header. It is a header row here: always
+	 * in flow, always one line.
+	 */
+	position: static !important;
+	inset: auto !important;
 	display: flex;
 	flex: 0 0 auto;
 	flex-wrap: nowrap;
@@ -273,6 +286,7 @@ body.astra-projecta-mobile-layout #extensionTopBar {
 	width: 100%;
 	height: 40px;
 	min-height: 40px;
+	max-height: 40px;
 	margin: 0;
 	padding: 0 6px;
 	overflow: hidden;
