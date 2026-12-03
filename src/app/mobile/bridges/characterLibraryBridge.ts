@@ -19,6 +19,47 @@
  *     extension's tokens and chrome are restyled inside the iframe rather than
  *     editing it.
  *
+ * Bridge contract (per `src/app/mobile/AGENTS.md`, SillyTavern Touchpoints):
+ *   - source: Astra owns the launcher (`.charlib-launcher-item[data-action]`) and
+ *     the host nodes `#charlib-embedded-container` / `#charlib-embedded-iframe`;
+ *     everything under the iframe is the extension's own DOM — `html.cl-mobile`,
+ *     `#charModal`, `#chatPreviewModal`, provider `.browse-char-modal` previews,
+ *     `#mobileOnlineSearchOverlay`, and the tab strips.
+ *   - target: the iframe document itself — one `<style id="astra-charlib-theme">`
+ *     plus class and node injection. Nothing is reparented out of the iframe.
+ *   - restore: remove the style, disconnect every observer, un-wrap
+ *     `closeModal` / `maybeCloseModal`, drop injected classes, ghost nodes, and
+ *     inline overrides.
+ *   - trigger: attach on launcher activation, re-`sync` on iframe load, `dispose`
+ *     on close; a MutationObserver carries it from there, with no polling.
+ *   - fallback / no-op: every install step is conditional on the node it targets,
+ *     so a missing container, iframe, or sheet skips that step and mounts nothing.
+ *   - cleanup: observers disconnect in `dispose`, exit timers live in a WeakMap
+ *     and are cleared on re-open, and `.astra-cl-exit-ghost` nodes are gone within
+ *     420 ms.
+ *
+ * Motion invariants — each one cost a shipped regression:
+ *   - Never write a class unconditionally from inside a `class` MutationObserver.
+ *     Blink queues a record for `attributeName="class"` even when the removed
+ *     classes were never there, so the callback re-enters itself and starves the
+ *     main thread. That is the "tap does nothing / phone overheats" bug: track
+ *     state in `openState` and only write when it disagrees.
+ *   - The exit must be ungated when the entry is. Entry is a CSS keyframe, so
+ *     gating the JS exit on `prefers-reduced-motion` snaps on phones that report
+ *     `reduce`.
+ *   - Never touch the app's `hidden` class during an exit. Un-hiding and re-hiding
+ *     on a timer leaves an invisible full-screen overlay eating every tap;
+ *     `astra-cl-closing` forces the sheet back on screen instead.
+ *   - Animate a snapshot, not the live sheet: `closeModal()` empties the sheet
+ *     synchronously. The ghost sheds `modal-glass` and every id, because the
+ *     sheet's geometry rules are id-scoped, and its close control leaves
+ *     `.modal-controls` so the mirrored chrome survives the id-scoped hide rule.
+ *   - The online search sheet has no close button and is dismissed by scrim tap,
+ *     submit, or Back, so it needs its own exit: the panel slides while the scrim
+ *     carries the only fade (fading both halves the perceived duration).
+ *   - No backticks inside the CSS template literal, comments included. One opens a
+ *     nested template, the build fails `TS1005`, and `dist` keeps the old bundle.
+ *
  * Everything here is a no-op when the extension is not installed or never opened.
  */
 import * as Icons from "@/components/ui/shared/icons";

@@ -119,10 +119,10 @@ If the UI becomes unusable, open SillyTavern's **Extensions** manager, then disa
 
 ## Compatibility
 
-| Target  | Status                                                                    |
-| ------- | ------------------------------------------------------------------------- |
-| Mobile  | Phase 1 priority; mobile shell activates at widths of 1000px and below.   |
-| Desktop | Planned; reference range: 1280×720 to 1920×1080.                          |
+| Target  | Status                                                                   |
+| ------- | ------------------------------------------------------------------------ |
+| Mobile  | Phase 1 priority; mobile shell activates at widths of 1000px and below.  |
+| Desktop | Planned; reference range: 1280×720 to 1920×1080.                         |
 | Tablet  | Supported through the mobile shell range, but not a primary test target. |
 
 **Tested environment:** Chrome is the main browser, with testing on macOS and iPhone via Safari/PWA. Coverage is limited during alpha; broader browser and device support comes once the core UI settles.
@@ -184,7 +184,7 @@ AstraProjecta is largely an independent reimplementation with substantial rewrit
 
 ### Current References & Foundations
 
-- **[Sillyanonymous / SillyTavern-CharacterLibrary](https://github.com/Sillyanonymous/SillyTavern-CharacterLibrary)**: A SillyTavern third-party extension used as a reference for target-first chat jump and loading behavior for inactive character and group chat opens. AstraProjecta does not depend on it at runtime.
+- **[Sillyanonymous / SillyTavern-CharacterLibrary](https://github.com/Sillyanonymous/SillyTavern-CharacterLibrary)**: A SillyTavern third-party extension used as a reference for target-first chat jump and loading behavior for inactive character and group chat opens, and supported on mobile through an optional bridge that restyles its embedded UI in AstraProjecta's design language. AstraProjecta does not depend on it at runtime, and the bridge no-ops when the extension is absent.
 - **[LenAnderson / SillyTavern-MoreFlexibleContinues](https://github.com/LenAnderson/SillyTavern-MoreFlexibleContinues/)** (no license published; independently reimplemented): A core inspiration behind AstraProjecta's continue-generation workflow. The implementation has been completely rewritten with more advanced and complete functionality, but the original idea remains an indispensable foundation for this part of the experience.
 - **[SoFizzticated / SillyTavern-ChatPlus](https://github.com/SoFizzticated/SillyTavern-ChatPlus)** (AGPLv3 License): Inspiration behind AstraProjecta's current global and per-character/group chat categorization feature.
 - **[NeoTavern / NeoTavern-Frontend](https://github.com/NeoTavern/NeoTavern-Frontend)**: Reference for AstraProjecta's typed-key i18n management approach.
