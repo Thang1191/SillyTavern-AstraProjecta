@@ -46,6 +46,17 @@ body.astra-projecta-mobile-layout #astra-chat-top-bar-host {
 	transition: background-color 220ms ease;
 }
 
+/* The header's own glass gradient goes with the chat wallpaper: hide it while
+   the library is open, restore it when the chat comes back. */
+body.astra-projecta-mobile-layout #astra-chat-top-bar-host::before {
+	transition: opacity 220ms ease;
+}
+
+body.astra-projecta-mobile-layout.astra-charlib-open
+	#astra-chat-top-bar-host::before {
+	opacity: 0;
+}
+
 body.astra-projecta-mobile-layout.astra-charlib-open #astra-chat-top-bar-host {
 	background-color: var(--astra-projecta-theme-surface-base);
 }
@@ -54,6 +65,22 @@ body.astra-projecta-mobile-layout.astra-charlib-open #astra-chat-top-bar-host {
 	body.astra-projecta-mobile-layout #charlib-embedded-container {
 		animation: astra-charlib-pane-in 280ms cubic-bezier(0.32, 0.72, 0, 1)
 			both;
+	}
+}
+
+body.astra-projecta-mobile-layout
+	#charlib-embedded-container.astra-charlib-closing {
+	animation: astra-charlib-pane-out 260ms cubic-bezier(0.32, 0.72, 0, 1) both;
+	pointer-events: none;
+}
+
+@keyframes astra-charlib-pane-out {
+	from {
+		transform: translateX(0);
+	}
+
+	to {
+		transform: translateX(-100%);
 	}
 }
 

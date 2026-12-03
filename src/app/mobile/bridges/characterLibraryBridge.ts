@@ -28,6 +28,11 @@ export const CHARACTER_LIBRARY_CONTAINER_ID = "charlib-embedded-container";
 export const CHARACTER_LIBRARY_IFRAME_ID = "charlib-embedded-iframe";
 export const ASTRA_CHARACTER_LIBRARY_CLOSE_ID = "astra-charlib-close";
 export const ASTRA_CHARACTER_LIBRARY_THEME_ID = "astra-charlib-theme";
+export const ASTRA_CHARACTER_LIBRARY_EXIT_CLASS = "astra-charlib-closing";
+
+/** Matches `astra-charlib-pane-out` in `mobile-chat-top-bar.css`. */
+const CHAR_LIBRARY_EXIT_MS = 260;
+const EXIT_CLASS = ASTRA_CHARACTER_LIBRARY_EXIT_CLASS;
 
 /**
  * Palette, mirroring `--astra-projecta-theme-*` and the canonical tint ramp in
@@ -560,7 +565,9 @@ export function createCharacterLibraryBridge({
 	let containerObserver: MutationObserver | null = null;
 	let shellObserver: MutationObserver | null = null;
 	let observedContainer: HTMLElement | null = null;
+	let previousOpen = false;
 	let retryTimer: number | null = null;
+	let exitTimer: number | null = null;
 
 	const view = documentRef.defaultView ?? window;
 
@@ -660,7 +667,7 @@ export function createCharacterLibraryBridge({
 
 	function sync() {
 		const container = resolveContainer();
-		const open = isPaneOpen(container);
+		const open = isPaneOpen(container) && !isClosing();
 
 		syncBodyState(open);
 		syncCloseButton(open);
@@ -668,6 +675,39 @@ export function createCharacterLibraryBridge({
 		if (open) {
 			installTheme();
 		}
+	}
+
+	function isClosing(): boolean {
+		return observedContainer?.classList.contains(EXIT_CLASS) ?? false;
+	}
+
+	/**
+	 * The extension closes by setting `display: none` outright, which leaves no room
+	 * for an exit transition. Catch that, hand the pane back to the browser long
+	 * enough to play the slide-out, then let it go. Mutation callbacks run before
+	 * the next paint, so the hidden frame never reaches the screen.
+	 */
+	function playExitAnimation(container: HTMLElement) {
+		if (isClosing()) {
+			return;
+		}
+
+		container.classList.add(EXIT_CLASS);
+		container.style.display = "block";
+
+		const finish = () => {
+			if (exitTimer !== null) {
+				view.clearTimeout(exitTimer);
+				exitTimer = null;
+			}
+
+			container.classList.remove(EXIT_CLASS);
+			container.removeEventListener("animationend", finish);
+			container.style.display = "none";
+		};
+
+		container.addEventListener("animationend", finish, { once: true });
+		exitTimer = view.setTimeout(finish, CHAR_LIBRARY_EXIT_MS + 120);
 	}
 
 	/** The pane's iframe is created lazily and loads its app after insertion. */
@@ -699,6 +739,15 @@ export function createCharacterLibraryBridge({
 		observedContainer = container;
 
 		containerObserver = new MutationObserver(() => {
+			const closed = container.style.display === "none";
+			const wasOpen = previousOpen;
+
+			previousOpen = !closed;
+
+			if (closed && wasOpen) {
+				playExitAnimation(container);
+			}
+
 			sync();
 			scheduleRetry();
 		});
@@ -707,6 +756,7 @@ export function createCharacterLibraryBridge({
 			attributes: true,
 		});
 
+		previousOpen = isPaneOpen(container);
 		sync();
 	}
 
@@ -746,12 +796,22 @@ export function createCharacterLibraryBridge({
 			containerObserver = null;
 			shellObserver?.disconnect();
 			shellObserver = null;
+
+			if (observedContainer) {
+				observedContainer.classList.remove(EXIT_CLASS);
+			}
+
 			observedContainer = null;
 			documentRef.removeEventListener("load", onFrameLoad, true);
 
 			if (retryTimer !== null) {
 				view.clearTimeout(retryTimer);
 				retryTimer = null;
+			}
+
+			if (exitTimer !== null) {
+				view.clearTimeout(exitTimer);
+				exitTimer = null;
 			}
 
 			documentRef
