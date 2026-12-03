@@ -95,59 +95,183 @@ const CHARACTER_LIBRARY_TOKENS_CSS = `
  * as a mask in `currentColor`, so sizing, colour and hover states keep working.
  */
 const FA_ICON_BY_CLASS: Record<string, LucideIcon> = {
+	"fa-align-left": Icons.AlignLeft,
+	"fa-arrow-down": Icons.ArrowDown,
+	"fa-arrow-down-a-z": Icons.ArrowDownAZ,
+	"fa-arrow-down-short-wide": Icons.ArrowDownNarrowWide,
+	"fa-arrow-down-wide-short": Icons.ArrowDownWideNarrow,
 	"fa-arrow-left": Icons.ArrowLeft,
 	"fa-arrow-right": Icons.ArrowRight,
+	"fa-arrow-right-arrow-left": Icons.ArrowLeftRight,
+	"fa-arrow-up": Icons.ArrowUp,
+	"fa-arrow-up-right-from-square": Icons.ExternalLink,
+	"fa-arrow-up-z-a": Icons.ArrowUpZA,
 	"fa-arrows-rotate": Icons.RefreshCw,
+	"fa-asterisk": Icons.Asterisk,
 	"fa-ban": Icons.Ban,
+	"fa-bell": Icons.Bell,
+	"fa-book": Icons.BookOpen,
+	"fa-book-bookmark": Icons.BookMarked,
+	"fa-bookmark": Icons.Bookmark,
+	"fa-broom": Icons.Brush,
+	"fa-calendar": Icons.Calendar,
+	"fa-calendar-plus": Icons.CalendarPlus,
+	"fa-camera": Icons.Camera,
+	"fa-cat": Icons.Cat,
+	"fa-chart-bar": Icons.ChartColumn,
 	"fa-check": Icons.Check,
 	"fa-check-circle": Icons.CircleCheck,
+	"fa-check-double": Icons.CheckCheck,
 	"fa-chevron-down": Icons.ChevronDown,
 	"fa-chevron-left": Icons.ChevronLeft,
 	"fa-chevron-right": Icons.ChevronRight,
+	"fa-circle": Icons.Circle,
 	"fa-circle-check": Icons.CircleCheck,
+	"fa-circle-exclamation": Icons.CircleAlert,
 	"fa-circle-info": Icons.Info,
-	"fa-clone": Icons.Copy,
+	"fa-circle-notch": Icons.LoaderCircle,
+	"fa-circle-question": Icons.CircleHelp,
+	"fa-circle-xmark": Icons.CircleX,
+	"fa-clipboard-check": Icons.ClipboardCheck,
+	"fa-clock": Icons.Clock,
 	"fa-clock-rotate-left": Icons.History,
+	"fa-cloud-arrow-down": Icons.CloudDownload,
+	"fa-cloud-arrow-up": Icons.CloudUpload,
+	"fa-code": Icons.Code,
+	"fa-code-branch": Icons.GitBranch,
+	"fa-comment": Icons.MessageSquare,
 	"fa-comments": Icons.MessagesSquare,
+	"fa-compass": Icons.Compass,
+	"fa-cookie-bite": Icons.Cookie,
 	"fa-copy": Icons.Copy,
+	"fa-desktop": Icons.Monitor,
 	"fa-download": Icons.Download,
+	"fa-droplet": Icons.Droplet,
 	"fa-ellipsis-vertical": Icons.EllipsisVertical,
+	"fa-eraser": Icons.Eraser,
+	"fa-exclamation-triangle": Icons.TriangleAlert,
 	"fa-expand": Icons.Maximize,
+	"fa-expand-alt": Icons.Maximize2,
+	"fa-external-link-alt": Icons.ExternalLink,
 	"fa-eye": Icons.Eye,
 	"fa-eye-slash": Icons.EyeOff,
+	"fa-feather": Icons.Feather,
+	"fa-file": Icons.FileText,
+	"fa-file-alt": Icons.FileText,
+	"fa-file-code": Icons.FileCode,
+	"fa-file-image": Icons.FileImage,
+	"fa-file-import": Icons.FileInput,
+	"fa-file-lines": Icons.FileText,
+	"fa-file-pen": Icons.FilePen,
 	"fa-filter": Icons.Filter,
+	"fa-filter-circle-xmark": Icons.FilterX,
+	"fa-fingerprint": Icons.Fingerprint,
+	"fa-fire": Icons.Flame,
+	"fa-flask": Icons.FlaskConical,
+	"fa-floppy-disk": Icons.Save,
 	"fa-folder": Icons.FolderOpen,
+	"fa-folder-minus": Icons.FolderMinus,
+	"fa-folder-open": Icons.FolderOpen,
+	"fa-folder-tree": Icons.FolderTree,
+	"fa-forward": Icons.Forward,
 	"fa-gear": Icons.Settings,
+	"fa-ghost": Icons.Ghost,
 	"fa-globe": Icons.Globe,
+	"fa-grip": Icons.GripVertical,
+	"fa-grip-lines": Icons.GripHorizontal,
+	"fa-grip-vertical": Icons.GripVertical,
+	"fa-hand-pointer": Icons.Pointer,
 	"fa-heart": Icons.Heart,
+	"fa-highlighter": Icons.Highlighter,
+	"fa-hourglass": Icons.Hourglass,
 	"fa-image": Icons.Image,
 	"fa-images": Icons.Images,
 	"fa-info-circle": Icons.Info,
 	"fa-key": Icons.Key,
+	"fa-keyboard": Icons.Keyboard,
 	"fa-layer-group": Icons.Layers,
 	"fa-lightbulb": Icons.Lightbulb,
 	"fa-link": Icons.Link,
+	"fa-lock": Icons.Lock,
+	"fa-lock-open": Icons.LockOpen,
 	"fa-magnifying-glass": Icons.Search,
+	"fa-magnifying-glass-minus": Icons.ZoomOut,
+	"fa-magnifying-glass-plus": Icons.ZoomIn,
+	"fa-map": Icons.Map,
+	"fa-microscope": Icons.Microscope,
 	"fa-minus": Icons.Minus,
 	"fa-mobile-screen": Icons.Smartphone,
-	"fa-pencil": Icons.Pencil,
+	"fa-mouse": Icons.Mouse,
+	"fa-mug-hot": Icons.Coffee,
+	"fa-music": Icons.Music,
+	"fa-object-group": Icons.Group,
+	"fa-paintbrush": Icons.Paintbrush,
+	"fa-palette": Icons.Palette,
+	"fa-pen": Icons.Pencil,
+	"fa-pen-nib": Icons.PenTool,
+	"fa-pen-to-square": Icons.SquarePen,
+	"fa-photo-film": Icons.Film,
+	"fa-play": Icons.Play,
+	"fa-plug": Icons.Plug,
 	"fa-plus": Icons.Plus,
+	"fa-plus-circle": Icons.CirclePlus,
 	"fa-puzzle-piece": Icons.Puzzle,
+	"fa-question-circle": Icons.CircleHelp,
+	"fa-quote-left": Icons.Quote,
+	"fa-refresh": Icons.RefreshCw,
+	"fa-right-from-bracket": Icons.LogOut,
+	"fa-right-to-bracket": Icons.LogIn,
+	"fa-robot": Icons.Bot,
+	"fa-rotate": Icons.RotateCw,
+	"fa-rotate-left": Icons.Undo2,
+	"fa-ruler": Icons.Ruler,
+	"fa-save": Icons.Save,
+	"fa-scroll": Icons.Scroll,
 	"fa-search": Icons.Search,
-	"fa-share-nodes": Icons.Share2,
+	"fa-shield-halved": Icons.Shield,
+	"fa-shuffle": Icons.Shuffle,
+	"fa-sign-in-alt": Icons.LogIn,
+	"fa-signature": Icons.Signature,
 	"fa-sliders": Icons.SlidersHorizontal,
+	"fa-sort": Icons.ArrowUpDown,
+	"fa-square": Icons.Square,
+	"fa-square-check": Icons.SquareCheck,
+	"fa-square-minus": Icons.SquareMinus,
 	"fa-star": Icons.Star,
+	"fa-stethoscope": Icons.Stethoscope,
+	"fa-sticky-note": Icons.StickyNote,
 	"fa-stop": Icons.Square,
+	"fa-sync": Icons.RefreshCw,
 	"fa-tag": Icons.Tag,
 	"fa-tags": Icons.Tags,
+	"fa-terminal": Icons.Terminal,
+	"fa-thumbtack": Icons.Pin,
+	"fa-times": Icons.X,
+	"fa-times-circle": Icons.CircleX,
+	"fa-toggle-off": Icons.ToggleLeft,
+	"fa-toggle-on": Icons.ToggleRight,
 	"fa-trash": Icons.Trash2,
+	"fa-trash-can": Icons.Trash2,
 	"fa-triangle-exclamation": Icons.TriangleAlert,
+	"fa-truck-moving": Icons.Truck,
+	"fa-undo": Icons.Undo2,
+	"fa-unlink": Icons.Unlink,
+	"fa-unlock": Icons.Unlock,
+	"fa-up-right-and-down-left-from-center": Icons.Minimize,
+	"fa-up-right-from-square": Icons.ExternalLink,
 	"fa-upload": Icons.Upload,
 	"fa-user": Icons.User,
+	"fa-user-pen": Icons.UserPen,
+	"fa-user-plus": Icons.UserPlus,
 	"fa-users": Icons.Users,
+	"fa-utensils": Icons.Utensils,
+	"fa-video": Icons.Video,
 	"fa-wand-magic-sparkles": Icons.WandSparkles,
+	"fa-weight-hanging": Icons.Weight,
+	"fa-window-maximize": Icons.Maximize,
+	"fa-window-restore": Icons.Minimize,
+	"fa-wrench": Icons.Wrench,
 	"fa-xmark": Icons.X,
-	"fa-times": Icons.X,
 };
 
 type IconNode = Array<[string, Record<string, string>]>;
@@ -214,7 +338,6 @@ function buildIconCss(): string {
 		height: 1em;
 		flex: 0 0 auto;
 		background-color: currentColor;
-		border-radius: 999px;
 		-webkit-mask: var(${variable}) center / contain no-repeat;
 		mask: var(${variable}) center / contain no-repeat;
 	}`);
@@ -528,6 +651,127 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	html.cl-mobile .settings-action-btn.danger,
 	html.cl-mobile .settings-action-btn.danger i {
 		color: rgb(248 113 113) !important;
+	}
+
+	/* ---- Character detail: hero portrait, floating chat, sheet entry ---- */
+	html.cl-mobile #charModal:not(.hidden) .modal-glass {
+		position: relative;
+		background: var(--bg-primary) !important;
+		animation: astra-cl-detail-in 320ms cubic-bezier(0.32, 0.72, 0, 1) both;
+	}
+
+	/* The header rides on top of the portrait instead of pushing it down. */
+	html.cl-mobile #charModal .modal-header {
+		position: absolute;
+		inset: 0 0 auto 0;
+		z-index: 4;
+		border-bottom: 0 !important;
+		background: linear-gradient(
+			to bottom,
+			rgb(0 0 0 / 58%) 0%,
+			rgb(0 0 0 / 18%) 62%,
+			transparent 100%
+		);
+	}
+
+	html.cl-mobile #charModal .modal-header h2 {
+		color: var(--astra-cl-base);
+		text-shadow: 0 1px 12px rgb(0 0 0 / 70%);
+	}
+
+	/* Portraits, not tags and playlists, are what the sidebar is for here. */
+	html.cl-mobile #charModal .modal-sidebar {
+		display: block !important;
+		flex: 0 0 auto;
+	}
+
+	html.cl-mobile #charModal .modal-sidebar > .sidebar-section {
+		display: none !important;
+	}
+
+	html.cl-mobile #charModal .char-portrait-container {
+		width: 100% !important;
+		height: 52vh;
+		min-height: 300px;
+		max-height: 460px;
+		margin: 0 !important;
+		border: 0 !important;
+		border-radius: 0 !important;
+		box-shadow: none !important;
+		background: var(--bg-secondary);
+	}
+
+	html.cl-mobile #charModal .char-portrait-container img {
+		width: 100%;
+		height: 100%;
+		max-height: none;
+		object-fit: cover;
+		object-position: center top;
+	}
+
+	/* The hero already shows the portrait. */
+	html.cl-mobile #charModal .mobile-header-avatar {
+		display: none !important;
+	}
+
+	html.cl-mobile #charModal .modal-body {
+		padding-top: 0 !important;
+	}
+
+	/* Chat becomes a thumb-reachable floating button over the sheet. */
+	html.cl-mobile #charModal #modalChatBtn {
+		position: fixed;
+		right: 18px;
+		bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+		z-index: 6;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		padding: 14px 22px;
+		border: 0;
+		border-radius: 999px;
+		background: var(--astra-cl-base);
+		color: var(--astra-cl-on-accent);
+		font-size: 14px;
+		font-weight: 600;
+		box-shadow: 0 14px 36px rgb(0 0 0 / 58%);
+		animation: astra-cl-fab-in 340ms cubic-bezier(0.2, 0.9, 0.3, 1.15) 140ms
+			both;
+	}
+
+	html.cl-mobile #charModal #modalChatBtn i {
+		background-color: currentColor;
+	}
+
+	@keyframes astra-cl-fab-in {
+		from {
+			opacity: 0;
+			transform: translateY(22px) scale(0.8);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+	}
+
+	@keyframes astra-cl-detail-in {
+		from {
+			opacity: 0.4;
+			transform: translateY(26px) scale(0.985);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html.cl-mobile #charModal:not(.hidden) .modal-glass,
+		html.cl-mobile #charModal #modalChatBtn {
+			animation: none;
+		}
 	}
 
 	/* ---- Scrollbars ---- */
