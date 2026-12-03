@@ -431,7 +431,6 @@ describe("chat-send-form.css", () => {
 			".astra-chat-main-menu-extension-shortcuts__content",
 			".astra-chat-main-menu-extension-shortcuts__grid",
 			".astra-chat-main-menu-extension-shortcuts__icon",
-			".astra-chat-main-menu-extension-shortcuts__placeholder",
 			".astra-chat-main-menu-drawer__tile-shell",
 			".astra-chat-main-menu-drawer__tile",
 			".astra-chat-main-menu-drawer__tile-title",

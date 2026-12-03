@@ -53,6 +53,8 @@ export const ASTRA_CHAT_MAIN_MENU_EXTENSIONS_PANEL_ID =
 	"astra-chat-main-menu-extensions-panel";
 export const ASTRA_CHAT_MAIN_MENU_CHARACTER_LIBRARY_SHORTCUT_ID =
 	"astra-chat-main-menu-character-library-shortcut";
+export const ASTRA_CHAT_MAIN_MENU_MEMORY_GRAPH_SHORTCUT_ID =
+	"astra-chat-main-menu-memory-graph-shortcut";
 export const ASTRA_CHAT_MAIN_MENU_CHARACTER_LIBRARY_MISSING_DIALOG_ID =
 	"astra-chat-main-menu-character-library-missing-dialog";
 export const ASTRA_CHAT_MAIN_MENU_RENAME_DIALOG_ID =

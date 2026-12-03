@@ -425,6 +425,7 @@ export interface I18nMessages {
 	"sendForm.mainMenu.empty": string;
 	"sendForm.mainMenu.extensionShortcuts.characterLibrary": string;
 	"sendForm.mainMenu.extensionShortcuts.github": string;
+	"sendForm.mainMenu.extensionShortcuts.memoryGraph": string;
 	"sendForm.mainMenu.extensionShortcuts.missing.close": string;
 	"sendForm.mainMenu.extensionShortcuts.missing.copied": string;
 	"sendForm.mainMenu.extensionShortcuts.missing.copyRepositoryUrl": string;

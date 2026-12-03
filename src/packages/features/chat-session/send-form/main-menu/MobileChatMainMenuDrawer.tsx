@@ -270,6 +270,7 @@ export function MobileChatMainMenuDrawer({
 	onConnectionProfileChange,
 	onSillyTavernInterfaceShortcutSelect,
 	onRequestCharacterLibrary,
+	onRequestMemoryGraph,
 	onRequestChatSessionSettings,
 	onRequestChatSettingsOverride,
 	open,
@@ -289,6 +290,7 @@ export function MobileChatMainMenuDrawer({
 	onConnectionProfileChange?(profileId: string): void;
 	onOpenChange(nextValue: boolean): void;
 	onRequestCharacterLibrary?(): void;
+	onRequestMemoryGraph?(): void;
 	onSillyTavernInterfaceShortcutSelect?(
 		pageKey: SillyTavernInterfaceRouteKey,
 	): void;
@@ -562,6 +564,9 @@ export function MobileChatMainMenuDrawer({
 				<MobileChatMainMenuExtensionShortcuts
 					onRequestCharacterLibrary={() => {
 						onRequestCharacterLibrary?.();
+					}}
+					onRequestMemoryGraph={() => {
+						onRequestMemoryGraph?.();
 					}}
 				/>
 			),

@@ -1859,12 +1859,14 @@ describe("MobileChatMainMenuDrawer", () => {
 		});
 
 		const onRequestCharacterLibrary = vi.fn();
+		const onRequestMemoryGraph = vi.fn();
 		const { unmount } = render(
 			<MobileChatMainMenuDrawer
 				chatContextUsageSnapshot={createContextUsageSnapshot()}
 				chatInfoSnapshot={createInfoSnapshot()}
 				onOpenChange={() => {}}
 				onRequestCharacterLibrary={onRequestCharacterLibrary}
+				onRequestMemoryGraph={onRequestMemoryGraph}
 				open={true}
 				snapshot={createIdentitySnapshot()}
 			/>,
@@ -1979,6 +1981,32 @@ describe("MobileChatMainMenuDrawer", () => {
 
 		fireEvent.click(characterLibraryButton);
 		expect(onRequestCharacterLibrary).toHaveBeenCalledTimes(1);
+
+		const memoryGraphButton = within(
+			extensionsPanel as HTMLElement,
+		).getByRole("button", {
+			name: "Memory Graph",
+		});
+		expect(memoryGraphButton).toHaveAttribute(
+			"id",
+			"astra-chat-main-menu-memory-graph-shortcut",
+		);
+		expect(memoryGraphButton).toHaveClass(
+			"astra-chat-main-menu-drawer__tile",
+		);
+		expect(
+			memoryGraphButton.querySelector(".fa-solid.fa-diagram-project"),
+		).toBeInTheDocument();
+		expect(
+			Array.from(
+				memoryGraphButton.querySelectorAll(
+					".astra-chat-main-menu-drawer__tile-title-line",
+				),
+			).map((line) => line.textContent),
+		).toEqual(["Memory", "Graph"]);
+
+		fireEvent.click(memoryGraphButton);
+		expect(onRequestMemoryGraph).toHaveBeenCalledTimes(1);
 
 		unmount();
 		render(

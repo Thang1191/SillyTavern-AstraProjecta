@@ -1642,11 +1642,6 @@ body.astra-projecta-mobile-layout {
 		justify-content: center;
 	}
 
-	.astra-chat-main-menu-extension-shortcuts__placeholder {
-		min-width: 0;
-		pointer-events: none;
-	}
-
 	.astra-chat-main-menu-drawer__tile-shell {
 		display: flex;
 		width: 100%;
