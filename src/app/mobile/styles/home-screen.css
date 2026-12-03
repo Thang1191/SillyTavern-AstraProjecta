@@ -72,12 +72,12 @@ body.astra-projecta-mobile-layout {
 		color: var(--color-base);
 	}
 
-	& #chat > .welcomePanel .welcomeHeaderTitle > .mes_button.hideRecentChats {
+	&
+		#chat
+		> .welcomePanel
+		.welcomeHeaderTitle
+		> .mes_button:is(.showRecentChats, .hideRecentChats) {
 		display: none;
-	}
-
-	& #chat > .welcomePanel .welcomeHeaderTitle {
-		padding-right: 38px;
 	}
 
 	& #chat > .welcomePanel .welcomeHeaderTitle > .mes_button {
@@ -444,41 +444,6 @@ body.astra-projecta-mobile-layout {
 		display: none;
 	}
 
-	& #chat > .welcomePanel .openTemporaryChat {
-		position: absolute;
-		top: 14px;
-		right: 14px;
-		display: grid;
-		place-items: center;
-		width: 30px;
-		min-width: 30px;
-		height: 30px;
-		min-height: 30px;
-		padding: 0;
-		border: 1px solid var(--border-color-base);
-		border-radius: var(--radius-lg);
-		background: var(--color-base-t5);
-		color: var(--color-base);
-		cursor: pointer;
-	}
-
-	/* the label stays for screen readers; the button is an icon */
-	& #chat > .welcomePanel .openTemporaryChat > span {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		margin: -1px;
-		padding: 0;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-
-	& #chat > .welcomePanel .openTemporaryChat i {
-		font-size: 12px;
-		color: inherit;
-	}
-
 	& #chat > .welcomePanel .welcomeShortcuts > a.menu_button,
 	& #chat > .welcomePanel #announcement-bell-button {
 		display: grid;
@@ -604,23 +569,17 @@ body.astra-projecta-mobile-layout #chat.astra-home-active > .astra-mesDate {
 }
 
 /*
- * Masthead controls.
+ * Masthead control.
  *
- * ST renders Font Awesome glyphs inside bordered squares here. Astra's icons are
- * Lucide line icons on bare surface, so the glyph is swapped for a mask and the
- * chrome is dropped — same 32px hit area, nothing drawn behind it.
+ * One toggle left: recent-chat settings. ST renders a Font Awesome gear inside a
+ * bordered square; Astra's icon language is Lucide lines on bare surface, so the
+ * glyph is swapped for a mask and the chrome is dropped.
  */
 body.astra-projecta-mobile-layout
 	#chat
 	> .welcomePanel
 	.welcomeHeaderTitle
-	> .mes_button,
-body.astra-projecta-mobile-layout
-	#chat
-	> .welcomePanel
-	.openTemporaryChat {
-	position: absolute;
-	top: 12px;
+	> .mes_button {
 	display: grid;
 	place-items: center;
 	width: 32px;
@@ -638,20 +597,7 @@ body.astra-projecta-mobile-layout
 	#chat
 	> .welcomePanel
 	.welcomeHeaderTitle
-	> .mes_button {
-	position: static;
-}
-
-/* each toggle sits where ST put it, only the drawing changes */
-body.astra-projecta-mobile-layout
-	#chat
-	> .welcomePanel
-	.welcomeHeaderTitle
-	> .mes_button::before,
-body.astra-projecta-mobile-layout
-	#chat
-	> .welcomePanel
-	.openTemporaryChat::before {
+	> .mes_button::before {
 	content: "";
 	width: 18px;
 	height: 18px;
@@ -664,21 +610,8 @@ body.astra-projecta-mobile-layout
 	> .welcomePanel
 	.welcomeHeaderTitle
 	> .mes_button
-	> i,
-body.astra-projecta-mobile-layout
-	#chat
-	> .welcomePanel
-	.openTemporaryChat
 	> i {
 	display: none;
-}
-
-body.astra-projecta-mobile-layout
-	#chat
-	> .welcomePanel
-	.welcomeHeaderTitle
-	> .showRecentChats {
-	--home-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3Cpath d='M12 7v5l4 2'/%3E%3C/svg%3E");
 }
 
 body.astra-projecta-mobile-layout
@@ -689,13 +622,12 @@ body.astra-projecta-mobile-layout
 	--home-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
 }
 
+/* temporary chat is gone from this screen */
 body.astra-projecta-mobile-layout
 	#chat
 	> .welcomePanel
 	.openTemporaryChat {
-	top: 10px;
-	--home-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3Cpath d='M12 8v6'/%3E%3Cpath d='M9 11h6'/%3E%3C/svg%3E");
-	right: 14px;
+	display: none;
 }
 
 @media (hover: hover) {
@@ -703,11 +635,7 @@ body.astra-projecta-mobile-layout
 		#chat
 		> .welcomePanel
 		.welcomeHeaderTitle
-		> .mes_button:hover,
-	body.astra-projecta-mobile-layout
-		#chat
-		> .welcomePanel
-		.openTemporaryChat:hover {
+		> .mes_button:hover {
 		color: var(--color-base);
 	}
 }

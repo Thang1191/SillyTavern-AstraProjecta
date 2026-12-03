@@ -7135,11 +7135,8 @@ body.astra-projecta-mobile-layout {
     letter-spacing: -0.01em;
     color: var(--color-base);
   }
-  & #chat > .welcomePanel .welcomeHeaderTitle > .mes_button.hideRecentChats {
+  &	#chat	> .welcomePanel	.welcomeHeaderTitle	> .mes_button:is(.showRecentChats, .hideRecentChats) {
     display: none;
-  }
-  & #chat > .welcomePanel .welcomeHeaderTitle {
-    padding-right: 38px;
   }
   & #chat > .welcomePanel .welcomeHeaderTitle > .mes_button {
     flex: 0 0 auto;
@@ -7426,37 +7423,6 @@ body.astra-projecta-mobile-layout {
   & #chat > .welcomePanel .welcomeShortcutsSeparator {
     display: none;
   }
-  & #chat > .welcomePanel .openTemporaryChat {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    display: grid;
-    place-items: center;
-    width: 30px;
-    min-width: 30px;
-    height: 30px;
-    min-height: 30px;
-    padding: 0;
-    border: 1px solid var(--border-color-base);
-    border-radius: var(--radius-lg);
-    background: var(--color-base-t5);
-    color: var(--color-base);
-    cursor: pointer;
-  }
-  & #chat > .welcomePanel .openTemporaryChat > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  & #chat > .welcomePanel .openTemporaryChat i {
-    font-size: 12px;
-    color: inherit;
-  }
   & #chat > .welcomePanel .welcomeShortcuts > a.menu_button,	& #chat > .welcomePanel #announcement-bell-button {
     display: grid;
     place-items: center;
@@ -7538,9 +7504,7 @@ body.astra-projecta-mobile-layout #chat.astra-home-active > .mes {
 body.astra-projecta-mobile-layout #chat.astra-home-active > .astra-mesDate {
   display: none !important;
 }
-body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.welcomeHeaderTitle	> .mes_button, body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.openTemporaryChat {
-  position: absolute;
-  top: 12px;
+body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.welcomeHeaderTitle	> .mes_button {
   display: grid;
   place-items: center;
   width: 32px;
@@ -7553,32 +7517,24 @@ body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.welcomeHeaderTitle	> .m
   color: var(--color-muted);
   cursor: pointer;
 }
-body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.welcomeHeaderTitle	> .mes_button {
-  position: static;
-}
-body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.welcomeHeaderTitle	> .mes_button::before, body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.openTemporaryChat::before {
+body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.welcomeHeaderTitle	> .mes_button::before {
   content: "";
   width: 18px;
   height: 18px;
   background-color: currentColor;
   mask: var(--home-icon) center / contain no-repeat;
 }
-body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.welcomeHeaderTitle	> .mes_button	> i, body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.openTemporaryChat	> i {
+body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.welcomeHeaderTitle	> .mes_button	> i {
   display: none;
-}
-body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.welcomeHeaderTitle	> .showRecentChats {
-  --home-icon: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8%27/%3E%3Cpath d=%27M3 3v5h5%27/%3E%3Cpath d=%27M12 7v5l4 2%27/%3E%3C/svg%3E");
 }
 body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.welcomeHeaderTitle	> .recentChatsSettings {
   --home-icon: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%273%27/%3E%3C/svg%3E");
 }
 body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.openTemporaryChat {
-  top: 10px;
-  --home-icon: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z%27/%3E%3Cpath d=%27M12 8v6%27/%3E%3Cpath d=%27M9 11h6%27/%3E%3C/svg%3E");
-  right: 14px;
+  display: none;
 }
 @media (hover: hover) {
-  body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.welcomeHeaderTitle	> .mes_button:hover,	body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.openTemporaryChat:hover {
+  body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.welcomeHeaderTitle	> .mes_button:hover {
     color: var(--color-base);
   }
 }
