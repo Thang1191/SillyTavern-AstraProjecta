@@ -1258,14 +1258,15 @@ export function createCharacterLibraryBridge({
 					nextIndex < currentIndex ? "prev" : "next";
 			}
 
-			// The app flips `active` after this handler; measure once it has.
-			win.requestAnimationFrame(() => syncTabLine(nav));
-			win.setTimeout(() => syncTabLine(nav), 60);
+			// Position on the tab that was just tapped, right now — this does not
+			// wait for the app to flip `active`, so it cannot miss a switch.
+			syncTabLine(nav, button);
+			win.setTimeout(() => syncTabLine(nav), 80);
 		};
 
 		doc.addEventListener("click", onTabClick, true);
 
-		const syncTabLine = (nav: HTMLElement) => {
+		const syncTabLine = (nav: HTMLElement, target?: HTMLElement) => {
 			let line = nav.querySelector<HTMLElement>(`.${TAB_LINE_CLASS}`);
 
 			if (!line) {
@@ -1275,7 +1276,8 @@ export function createCharacterLibraryBridge({
 				nav.appendChild(line);
 			}
 
-			const active = nav.querySelector<HTMLElement>(".tab-btn.active");
+			const active =
+				target ?? nav.querySelector<HTMLElement>(".tab-btn.active");
 
 			if (!active) {
 				return;
@@ -1296,7 +1298,9 @@ export function createCharacterLibraryBridge({
 		};
 
 		const syncAllTabLines = () => {
-			doc.querySelectorAll<HTMLElement>(".tab-nav").forEach(syncTabLine);
+			doc.querySelectorAll<HTMLElement>(".tab-nav").forEach((nav) =>
+				syncTabLine(nav),
+			);
 		};
 
 		const reduceMotion = () =>
