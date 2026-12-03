@@ -42,7 +42,7 @@ import {
 } from "@/app/mobile/astra-main-interface-panel";
 import {
 	ASTRA_CHAT_TOP_BAR_HOST_ID,
-	ASTRA_CHAT_TOP_INFO_BAR_HOST_ID,
+	ASTRA_CHAT_TOP_BAR_FOREIGN_ACTIONS_ID,
 	ASTRA_CHAT_SESSION_SHELL_ID,
 	ASTRA_CHAT_TOP_BAR_ACTIONS_ID,
 } from "@/app/mobile/top-bar/contracts/dom";
@@ -74,7 +74,7 @@ export {
 } from "@/app/mobile/astra-main-interface-panel";
 export {
 	ASTRA_CHAT_TOP_BAR_HOST_ID,
-	ASTRA_CHAT_TOP_INFO_BAR_HOST_ID,
+	ASTRA_CHAT_TOP_BAR_FOREIGN_ACTIONS_ID,
 	ASTRA_CHAT_SESSION_SHELL_ID,
 	ASTRA_CHAT_TOP_BAR_ACTIONS_ID,
 } from "@/app/mobile/top-bar/contracts/dom";
@@ -272,6 +272,15 @@ function MobileChatTopBar({
 								size="sm"
 							/>
 						</Button>
+						{/*
+						 * Chat Top Bar (Extension-TopInfoBar) controls adopted by
+						 * topInfoBarBridge: rename, delete, close. Rendered empty so
+						 * React never fights the bridge over these nodes.
+						 */}
+						<span
+							className="astra-chat-top-bar__foreign-actions"
+							id={ASTRA_CHAT_TOP_BAR_FOREIGN_ACTIONS_ID}
+						/>
 					</div>
 				</>
 			)}
@@ -440,23 +449,12 @@ export function createMobileChatTopBarFeature({
 		topBarHost.id = ASTRA_CHAT_TOP_BAR_HOST_ID;
 		topBarHost.className = "astra-chat-top-bar-host";
 
-		/*
-		 * Slot for Chat Top Bar (`#extensionTopBar`). It sits between Astra's top
-		 * bar and the message shell so the third-party bar cannot overlap the
-		 * header or float inside the scroll area.
-		 */
-		const topInfoBarHost = markAstraProjectaUiRoot(
-			documentRef.createElement("div"),
-		);
-		topInfoBarHost.id = ASTRA_CHAT_TOP_INFO_BAR_HOST_ID;
-		topInfoBarHost.className = "astra-chat-top-info-bar-host";
-
 		originalParent.insertBefore(shell, sheld);
-		shell.append(topBarHost, topInfoBarHost, sheld);
+		shell.append(topBarHost, sheld);
 
 		topInfoBarBridge?.dispose();
 		topInfoBarBridge = createTopInfoBarBridge({ documentRef });
-		topInfoBarBridge.attachTo(topInfoBarHost);
+		topInfoBarBridge.sync();
 
 		currentChatIdentityStore = createIdentityStore({ documentRef });
 		root = createRoot(topBarHost);

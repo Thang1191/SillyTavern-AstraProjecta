@@ -233,166 +233,89 @@ body.astra-projecta-mobile-layout {
 }
 
 /*
- * Slot for Chat Top Bar (`#extensionTopBar`, from Extension-TopInfoBar).
- * The bar is re-parented here so it always sits directly under Astra's header
- * instead of floating inside the message shell, and is restyled from ST's native
- * dark panel to Astra's chrome (transparent, tint ramp, pill controls).
+ * Chat Top Bar (`#extensionTopBar`, from Extension-TopInfoBar).
+ *
+ * Astra keeps only the chat-scoped controls from it: the chat picker lives on the
+ * chat name, and rename / delete / close sit in the header action group. The bar
+ * itself is never shown.
  */
-.astra-chat-top-bar-host {
-	/* Nothing may paint over Astra's header. */
-	position: relative;
-	z-index: 40;
+body.astra-projecta-mobile-layout #extensionTopBar {
+	display: none !important;
 }
 
-.astra-chat-top-info-bar-host {
-	box-sizing: border-box;
-	position: relative;
-	/*
-	 * #sheld carries z-index 30 and paints its own glass fade over the top of the
-	 * message area; sitting below it dimmed the whole bar.
-	 */
-	z-index: 31;
+.astra-chat-top-bar__foreign-actions {
+	display: inline-flex;
 	flex: 0 0 auto;
-	min-width: 0;
-	width: 100%;
-	/*
-	 * Same glass as Astra's header: the bar floats over the chat wallpaper, so a
-	 * transparent surface left its controls washed out on bright backgrounds.
-	 */
-	background: var(--astra-mobile-glass-top-surface);
-	backdrop-filter: blur(8px) saturate(1.2);
-	-webkit-backdrop-filter: blur(8px) saturate(1.2);
+	align-items: center;
+	gap: 2px;
 }
 
-.astra-chat-top-info-bar-host:empty {
+.astra-chat-top-bar__foreign-actions i {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	width: var(--astra-button-min-size);
+	height: var(--astra-button-min-size);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-full);
+	background: var(--surface-muted-t50);
+	box-shadow: none;
+	color: var(--muted-foreground);
+	font-size: 0;
+	cursor: pointer;
+	opacity: 0.85;
+	transition:
+		background-color 120ms ease,
+		opacity 120ms ease;
+}
+
+.astra-chat-top-bar__foreign-actions i:hover {
+	background: var(--surface-muted-t70);
+	opacity: 1;
+}
+
+.astra-chat-top-bar__foreign-actions i.not-in-chat,
+.astra-chat-top-bar__foreign-actions i.displayNone {
 	display: none;
 }
 
-body.astra-projecta-mobile-layout #extensionTopBar {
-	box-sizing: border-box;
-	/*
-	 * TopInfoBar's own stylesheet allows this bar to stick/fix itself against the
-	 * viewport, which drew it over Astra's header. It is a header row here: always
-	 * in flow, always one line.
-	 */
-	position: static !important;
-	inset: auto !important;
-	display: flex;
-	flex: 0 0 auto;
-	flex-wrap: nowrap;
-	align-items: center;
-	align-content: center;
-	gap: 2px;
-	width: 100%;
-	height: 40px;
-	min-height: 40px;
-	max-height: 40px;
-	margin: 0;
-	padding: 0 6px;
-	overflow: hidden;
-	border: 0;
-	border-radius: 0;
-	background: transparent;
-	color: var(--color-muted-t90);
-	font-size: var(--text-xs);
-}
-
-/* GG-style suppression: TopInfoBar paints Font Awesome glyphs on <i> controls. */
-body.astra-projecta-mobile-layout #extensionTopBar i::before {
+/* TopInfoBar paints Font Awesome glyphs; Astra's icons are injected instead. */
+.astra-chat-top-bar__foreign-actions i::before {
 	content: none !important;
 }
 
-body.astra-projecta-mobile-layout #extensionTopBar i,
-body.astra-projecta-mobile-layout #extensionTopBar [data-astra-icon-slot] {
+.astra-chat-top-bar__foreign-actions [data-astra-icon-slot] {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 }
 
-body.astra-projecta-mobile-layout #extensionTopBar i {
-	flex: 0 0 auto;
-	width: 30px;
-	height: 30px;
-	margin: 0;
+.astra-chat-top-bar__foreign-actions [data-astra-icon-slot] svg {
+	width: 16px;
+	height: 16px;
+	stroke-width: 2;
+}
+
+/* The chat name now opens the chat list; the chrome stays Astra's. */
+.astra-chat-top-bar__name[data-astra-chat-picker="true"] {
+	cursor: pointer;
+}
+
+/*
+ * The real <select> from TopInfoBar, parked inside the name. Invisible but
+ * focusable: tapping the name calls showPicker() on it.
+ */
+.astra-chat-top-bar__chat-picker {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
 	padding: 0;
-	border-radius: var(--radius-full);
-	color: inherit;
-	font-size: 0;
-	cursor: pointer;
-	transition:
-		background-color 120ms ease,
-		color 120ms ease;
-}
-
-body.astra-projecta-mobile-layout #extensionTopBar i:hover {
-	background: var(--color-base-t10);
-	color: var(--color-base-t90);
-}
-
-body.astra-projecta-mobile-layout #extensionTopBar i.not-in-chat {
-	opacity: 0.4;
-}
-
-/* Chat name dropdown: same pill language as Astra's own chips. */
-body.astra-projecta-mobile-layout #extensionTopBar #extensionTopBarChatName {
-	box-sizing: border-box;
-	flex: 1 1 auto;
-	min-width: 0;
-	max-width: 34%;
-	height: 30px;
-	margin: 0;
-	padding: 0 8px;
-	border: 1px solid var(--color-base-t10);
-	border-radius: var(--radius-full);
-	background: var(--color-base-t5);
-	color: var(--color-base-t80);
-	font-size: var(--text-xs);
-	font-weight: var(--font-weight-semibold);
-	appearance: none;
-	cursor: pointer;
-}
-
-body.astra-projecta-mobile-layout
-	#extensionTopBar
-	#extensionTopBarChatName:hover {
-	background: var(--color-base-t10);
-}
-
-/* Search field: borderless, muted, fills the middle. */
-body.astra-projecta-mobile-layout #extensionTopBar #extensionTopBarSearchInput {
-	box-sizing: border-box;
-	flex: 1 1 auto;
-	min-width: 0;
-	max-width: 100%;
-	height: 30px;
-	margin: 0;
-	padding: 0 10px;
-	border: 1px solid transparent;
-	border-radius: var(--radius-full);
-	background: transparent;
-	color: var(--color-base-t90);
-	font-size: var(--text-xs);
-	font-style: normal;
-	opacity: 1;
-}
-
-.astra-chat-top-info-bar-host
-	#extensionTopBar
-	#extensionTopBarSearchInput::placeholder {
-	color: var(--color-muted-t70);
-	font-style: italic;
-}
-
-.astra-chat-top-info-bar-host
-	#extensionTopBar
-	#extensionTopBarSearchInput:focus {
-	border-color: var(--color-base-t20);
-	outline: none;
-}
-
-/* TopInfoBar's own small print (connection status) never shows in the bar. */
-.astra-chat-top-info-bar-host
-	#extensionTopBar
-	#extensionConnectionProfilesStatus {
-	display: none;
+	overflow: hidden;
+	border: 0;
+	opacity: 0;
+	pointer-events: none;
 }

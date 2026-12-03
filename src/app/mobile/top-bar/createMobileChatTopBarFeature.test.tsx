@@ -22,7 +22,6 @@ import {
 	ASTRA_CHAT_TOP_BAR_ACTIONS_ID,
 	ASTRA_MAIN_INTERFACE_SECONDARY_TABS_LIST_FRAME_ID,
 	ASTRA_CHAT_TOP_BAR_HOST_ID,
-	ASTRA_CHAT_TOP_INFO_BAR_HOST_ID,
 	ASTRA_CHAT_SESSION_SHELL_ID,
 } from "@/app/mobile/top-bar/createMobileChatTopBarFeature";
 
@@ -116,21 +115,14 @@ describe("createMobileChatTopBarFeature", () => {
 
 		const shell = document.getElementById(ASTRA_CHAT_SESSION_SHELL_ID);
 		const topBarHost = document.getElementById(ASTRA_CHAT_TOP_BAR_HOST_ID);
-		const topInfoBarHost = document.getElementById(
-			ASTRA_CHAT_TOP_INFO_BAR_HOST_ID,
-		);
 		const sheld = document.getElementById("sheld");
 
 		expect(shell?.parentElement).toBe(document.body);
 		expect(shell?.previousElementSibling?.id).toBe("before");
 		expect(shell?.nextElementSibling?.id).toBe("after");
 		expect(shell?.children[0]).toBe(topBarHost);
-		expect(shell?.children[1]).toBe(topInfoBarHost);
-		expect(shell?.children[2]).toBe(sheld);
+		expect(shell?.children[1]).toBe(sheld);
 		expect(topBarHost?.parentElement).toBe(shell);
-		// The slot exists even without Chat Top Bar installed; it stays empty.
-		expect(topInfoBarHost?.parentElement).toBe(shell);
-		expect(topInfoBarHost?.childElementCount).toBe(0);
 
 		act(() => {
 			feature.unmount();

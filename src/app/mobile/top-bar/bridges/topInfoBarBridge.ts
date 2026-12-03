@@ -1,52 +1,53 @@
 /**
- * Chat Top Bar (Cohee's "Extension-TopInfoBar") builds `#extensionTopBar` and
- * inserts it into `#sheld` right before `#chat`. Astra re-hosts `#sheld` inside
- * its own shell, so that bar ends up stacked against the message list instead of
- * sitting under Astra's top bar — and because it keeps its native panel styling
- * it reads as a foreign slab.
+ * Chat Top Bar (Cohee's "Extension-TopInfoBar") ships a second header row inside
+ * `#sheld`: sidebar toggle, connection profiles, chat picker, in-chat search,
+ * chat manager, new chat, rename, delete, close.
  *
- * This bridge moves the bar into a dedicated host slot directly under Astra's top
- * bar and keeps it in sync (the extension may load before or after Astra boots).
- * Styling lives in `mobile-chat-top-bar.css`; icons are swapped to Astra's set
- * through `foreignIconSlots`.
+ * Astra keeps only the chat-scoped controls, and not as a second row:
+ *   - the chat picker moves onto Astra's own chat name — tapping the name opens
+ *     the same native `<select>` popup, so the look stays Astra's
+ *   - rename / delete / close join the header's action group, right of search
+ *   - the rest of the bar is hidden by `mobile-chat-top-bar.css`
  *
- * Absent extension ⇒ every lookup returns null and every operation is a no-op.
- * `restore()` returns the bar to `#sheld` before `#chat`, where TopInfoBar put it.
+ * The controls are the extension's own nodes: its listeners, i18n and
+ * `not-in-chat` state keep working because it holds module-level references
+ * rather than querying inside the bar. `restore()` puts every node back where
+ * TopInfoBar built it.
+ *
+ * Absent extension ⇒ every lookup misses and every operation is a no-op.
  */
 import { createForeignIconSlots } from "@/packages/core/dom/foreignIconSlots";
+import { SquarePen, Trash2, X } from "@/components/ui/shared/icons";
 import {
-	BookUser,
-	MessagesSquare,
-	PanelLeft,
-	Plug,
-	SquarePen,
-	Trash2,
-	X,
-} from "@/components/ui/shared/icons";
-import {
+	ASTRA_CHAT_TOP_BAR_FOREIGN_ACTIONS_ID,
 	ASTRA_CHAT_SESSION_SHELL_ID,
 	NATIVE_SHELD_ID,
 } from "@/app/mobile/top-bar/contracts/dom";
 
 export const TOP_INFO_BAR_ID = "extensionTopBar";
+export const TOP_INFO_BAR_CHAT_PICKER_ID = "extensionTopBarChatName";
 export const NATIVE_CHAT_ID = "chat";
+export const ASTRA_CHAT_NAME_SELECTOR = ".astra-chat-top-bar__name";
+export const ASTRA_CHAT_PICKER_CLASS = "astra-chat-top-bar__chat-picker";
+
+/** Adopted controls, in header order (rename → delete → close). */
+export const TOP_INFO_BAR_ACTION_IDS = [
+	"extensionTopBarRenameChat",
+	"extensionTopBarDeleteChat",
+	"extensionTopBarCloseChat",
+] as const;
 
 /**
- * TopInfoBar paints Font Awesome glyphs on `<i>` controls. These are the Lucide
+ * TopInfoBar paints Font Awesome glyphs on `<i>` controls; these are the Lucide
  * equivalents, by control id.
  */
 export const TOP_INFO_BAR_ICON_BY_CONTROL_ID = {
-	extensionTopBarToggleSidebar: PanelLeft,
-	extensionTopBarToggleConnectionProfiles: Plug,
-	extensionTopBarChatManager: BookUser,
-	extensionTopBarNewChat: MessagesSquare,
-	extensionTopBarRenameChat: SquarePen,
 	extensionTopBarDeleteChat: Trash2,
+	extensionTopBarRenameChat: SquarePen,
 	extensionTopBarCloseChat: X,
 } as const;
 
 export interface TopInfoBarBridge {
-	attachTo(host: HTMLElement): void;
 	dispose(): void;
 	restore(): void;
 	sync(): void;
@@ -61,143 +62,193 @@ export function createTopInfoBarBridge({
 }: {
 	documentRef?: Document;
 } = {}): TopInfoBarBridge {
-	let attachedHost: HTMLElement | null = null;
-	let sheldObserver: MutationObserver | null = null;
-	let frameId: number | null = null;
+	let observer: MutationObserver | null = null;
+	let timerId: number | null = null;
+	let chatNameElement: HTMLElement | null = null;
+	let pickerHandler: ((event: Event) => void) | null = null;
 
 	const view = documentRef.defaultView ?? window;
 
 	const iconSlots = createForeignIconSlots({
 		documentRef,
 		iconByElementId: TOP_INFO_BAR_ICON_BY_CONTROL_ID,
-		rootsIn: () =>
-			isHTMLElement(attachedHost) && attachedHost.isConnected
-				? attachedHost
-				: null,
 	});
 
-	function resolveBar(): HTMLElement | null {
-		const bars = Array.from(
-			documentRef.querySelectorAll(`[id="${TOP_INFO_BAR_ID}"]`),
+	function resolve(id: string): HTMLElement | null {
+		const nodes = Array.from(
+			documentRef.querySelectorAll(`[id="${id}"]`),
 		).filter(isHTMLElement);
 
-		return bars[0] ?? null;
+		return nodes[0] ?? null;
 	}
 
-	function sync() {
-		const host =
-			isHTMLElement(attachedHost) && attachedHost.isConnected
-				? attachedHost
-				: null;
-		const bar = resolveBar();
+	function resolveActionsHost(): HTMLElement | null {
+		return documentRef.getElementById(
+			ASTRA_CHAT_TOP_BAR_FOREIGN_ACTIONS_ID,
+		);
+	}
 
-		if (!host || !bar) {
-			return;
-		}
+	function resolveChatName(): HTMLElement | null {
+		const node = documentRef.querySelector(ASTRA_CHAT_NAME_SELECTOR);
+		return isHTMLElement(node) ? node : null;
+	}
 
-		const wasMoved = bar.parentElement !== host;
-		if (wasMoved) {
-			host.appendChild(bar);
-		}
-
-		iconSlots.sync();
-
-		/*
-		 * Reparenting in the same tick as the extension's own insertion can leave
-		 * the icon pass looking at a bar that is still settling. One follow-up
-		 * sync converges; it cannot loop because the bar is already in the host.
-		 */
-		if (wasMoved) {
-			scheduleSync();
-		}
+	function resolvePicker(): HTMLSelectElement | null {
+		const node = resolve(TOP_INFO_BAR_CHAT_PICKER_ID);
+		return node instanceof HTMLSelectElement ? node : null;
 	}
 
 	/**
-	 * Run on a timeout rather than requestAnimationFrame: the bar is inserted by a
-	 * third-party script at an arbitrary time and rAF is throttled while the tab is
-	 * in the background, which left the bar unmoved until the next user action.
+	 * The picker stays a real `<select>` so the extension's `change` listener keeps
+	 * working, but it is parked invisibly inside the chat name and opened through
+	 * `showPicker()` — the shown list is the extension's own chat list.
 	 */
-	function scheduleSync() {
-		if (frameId !== null) {
+	function adoptPicker(picker: HTMLSelectElement, name: HTMLElement) {
+		picker.classList.add(ASTRA_CHAT_PICKER_CLASS);
+
+		if (picker.parentElement !== name) {
+			name.appendChild(picker);
+		}
+
+		if (chatNameElement === name && pickerHandler) {
 			return;
 		}
 
-		frameId = view.setTimeout(() => {
-			frameId = null;
+		detachPickerHandler();
+		chatNameElement = name;
+		pickerHandler = (event: Event) => {
+			if (event.type === "keydown") {
+				const key = (event as KeyboardEvent).key;
+				if (key !== "Enter" && key !== " ") {
+					return;
+				}
+			}
+
+			event.preventDefault();
+			event.stopPropagation();
+
+			try {
+				picker.showPicker?.();
+			} catch {
+				// showPicker only opens inside a user gesture; the click already is one.
+			}
+		};
+
+		name.dataset.astraChatPicker = "true";
+		name.setAttribute("aria-haspopup", "listbox");
+		name.addEventListener("click", pickerHandler);
+		name.addEventListener("keydown", pickerHandler);
+	}
+
+	function detachPickerHandler() {
+		if (chatNameElement && pickerHandler) {
+			chatNameElement.removeEventListener("click", pickerHandler);
+			chatNameElement.removeEventListener("keydown", pickerHandler);
+			delete chatNameElement.dataset.astraChatPicker;
+			chatNameElement.removeAttribute("aria-haspopup");
+		}
+
+		chatNameElement = null;
+		pickerHandler = null;
+	}
+
+	function sync() {
+		const host = resolveActionsHost();
+
+		if (host) {
+			for (const id of TOP_INFO_BAR_ACTION_IDS) {
+				const control = resolve(id);
+				if (!control || control.parentElement === host) {
+					continue;
+				}
+
+				host.appendChild(control);
+			}
+		}
+
+		const picker = resolvePicker();
+		const name = resolveChatName();
+		if (picker && name) {
+			adoptPicker(picker, name);
+		}
+
+		iconSlots.sync();
+	}
+
+	function scheduleSync() {
+		if (timerId !== null) {
+			return;
+		}
+
+		timerId = view.setTimeout(() => {
+			timerId = null;
 			sync();
 		}, 0);
 	}
 
 	/**
-	 * TopInfoBar builds the bar when its script runs, which can be before or after
-	 * Astra mounts — and SillyTavern's chat reconciler can replace `#sheld`
-	 * wholesale, detaching an observer pinned to the old node. Watching Astra's own
-	 * shell covers both: it is our markup, so the subtree stays put.
+	 * Astra renders the header from React and TopInfoBar loads on its own schedule,
+	 * so either side can arrive first. Watch Astra's own shell: that subtree is ours
+	 * and survives `#sheld` being replaced by the chat reconciler.
 	 */
-	function startObserving() {
-		const shell = documentRef.getElementById(ASTRA_CHAT_SESSION_SHELL_ID);
-		const scope = isHTMLElement(shell)
-			? shell
-			: documentRef.getElementById(NATIVE_SHELD_ID);
+	const shell = documentRef.getElementById(ASTRA_CHAT_SESSION_SHELL_ID);
+	const scope = isHTMLElement(shell)
+		? shell
+		: documentRef.getElementById(NATIVE_SHELD_ID);
 
-		if (!isHTMLElement(scope)) {
-			return;
-		}
-
-		sheldObserver = new MutationObserver(() => {
+	if (isHTMLElement(scope)) {
+		observer = new MutationObserver(() => {
 			scheduleSync();
 		});
-		sheldObserver.observe(scope, { childList: true, subtree: true });
+		observer.observe(scope, { childList: true, subtree: true });
 	}
 
 	function restore() {
-		const bar = resolveBar();
+		detachPickerHandler();
+
+		const bar = resolve(TOP_INFO_BAR_ID);
 		const sheld = documentRef.getElementById(NATIVE_SHELD_ID);
 		if (!bar || !isHTMLElement(sheld)) {
 			return;
 		}
 
-		if (bar.parentElement === sheld) {
-			return;
+		for (const id of TOP_INFO_BAR_ACTION_IDS) {
+			const control = resolve(id);
+			if (!control || control.parentElement === bar) {
+				continue;
+			}
+
+			bar.appendChild(control);
 		}
 
-		const chat = documentRef.getElementById(NATIVE_CHAT_ID);
-		sheld.insertBefore(
-			bar,
-			isHTMLElement(chat) && chat.parentElement === sheld ? chat : null,
-		);
+		const picker = resolvePicker();
+		if (picker && picker.parentElement !== bar) {
+			bar.insertBefore(picker, bar.firstChild);
+		}
+
+		if (bar.parentElement !== sheld) {
+			const chat = documentRef.getElementById(NATIVE_CHAT_ID);
+			sheld.insertBefore(
+				bar,
+				isHTMLElement(chat) && chat.parentElement === sheld
+					? chat
+					: null,
+			);
+		}
 	}
 
-	startObserving();
-
 	return {
-		attachTo(host: HTMLElement) {
-			attachedHost = host;
-			sync();
-
-			/*
-			 * Extension scripts load after Astra boots, and some paths replace
-			 * #sheld without a childList change on the node we watch. A couple of
-			 * cheap retries converge without a polling loop.
-			 */
-			for (const delay of [250, 1000, 2500, 5000]) {
-				view.setTimeout(() => {
-					sync();
-				}, delay);
-			}
-		},
 		dispose() {
-			sheldObserver?.disconnect();
-			sheldObserver = null;
+			observer?.disconnect();
+			observer = null;
 
-			if (frameId !== null) {
-				view.clearTimeout(frameId);
-				frameId = null;
+			if (timerId !== null) {
+				view.clearTimeout(timerId);
+				timerId = null;
 			}
 
 			iconSlots.dispose();
 			restore();
-			attachedHost = null;
 		},
 		restore,
 		sync,
