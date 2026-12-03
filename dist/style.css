@@ -7296,6 +7296,9 @@ body.astra-projecta-mobile-layout {
   & #chat > .welcomePanel .chatName > span:first-of-type {
     display: none;
   }
+  & #chat > .welcomePanel .recentChat:not(:first-of-type) .chatName > span {
+    display: none;
+  }
   & #chat > .welcomePanel .chatDate {
     flex: 0 0 auto;
     font-size: 11px;
@@ -7451,7 +7454,7 @@ body.astra-projecta-mobile-layout {
     white-space: nowrap;
   }
   & #chat.astra-home-active {
-    background: linear-gradient(	rgb(0 0 0 / 0.5),	rgb(0 0 0 / 0.68) 42%,	rgb(0 0 0 / 0.78)	);
+    background: linear-gradient(	rgb(0 0 0 / 0.58),	rgb(0 0 0 / 0.76) 38%,	rgb(0 0 0 / 0.9)	);
   }
   & #chat.astra-home-active > .astra-mesDate {
     display: none;
@@ -7469,6 +7472,9 @@ body.astra-projecta-mobile-layout {
   & #chat.astra-home-active > .mes .mesAvatarWrapper,	& #chat.astra-home-active > .mes .astra-mesHeaderActions,	& #chat.astra-home-active > .mes .astra-mesPortraitFrame {
     display: none;
   }
+  & #chat.astra-home-active > .mes .astra-mesMeta__index,	& #chat.astra-home-active > .mes .mes_counter {
+    display: none;
+  }
   & #chat.astra-home-active > .mes .astra-mesNameText {
     font-size: 11px;
     font-weight: 600;
@@ -7477,6 +7483,12 @@ body.astra-projecta-mobile-layout {
     color: var(--color-muted);
   }
   & #chat.astra-home-active > .mes .astra-mesActions button,	& #chat.astra-home-active > .mes .astra-mesActions a {
+    border-color: var(--color-base-t10);
+    background: transparent;
+    font-size: 11px;
+    color: var(--color-muted);
+  }
+  & #chat.astra-home-active > .mes .mes_text .menu_button {
     border-color: var(--color-base-t10);
     background: transparent;
     font-size: 11px;
