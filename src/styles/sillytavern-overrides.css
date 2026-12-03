@@ -12,7 +12,10 @@ img.avatar,
 .avatar_collage img,
 #avatar_load_preview,
 .astra-chat-avatar__image,
-.astra-chat-avatar__collage-image {
+.astra-chat-avatar__collage-image,
+/* Any other avatar image by class name — the persona button under the composer
+   (`astra-chat-input__avatar-image`) and whatever host gets added next. */
+img[class*="avatar" i] {
 	object-position: center top;
 }
 
