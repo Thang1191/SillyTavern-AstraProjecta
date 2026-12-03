@@ -400,14 +400,33 @@ body.astra-projecta-mobile-layout {
 	}
 
 	/* ---- action bar: start something, or leave ---- */
+	/*
+	 * The bar is a fixed grid, not a wrapping flex row: with four icons and a
+	 * label button, wrapping strands one icon on its own line at narrow widths.
+	 */
 	& #chat > .welcomePanel .welcomeShortcuts {
 		grid-area: actions;
-		display: flex;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) repeat(4, 32px);
 		align-items: center;
 		gap: 6px;
 		margin-top: 14px;
 		padding-top: 12px;
 		border-top: 1px solid var(--color-base-t10);
+	}
+
+	/* Under ~380px the label button takes its own row and the icons spread. */
+	@media (max-width: 380px) {
+		& #chat > .welcomePanel .welcomeShortcuts {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			place-items: center;
+			row-gap: 8px;
+		}
+
+		& #chat > .welcomePanel .openTemporaryChat {
+			grid-column: 1 / -1;
+			justify-self: stretch;
+		}
 	}
 
 	& #chat > .welcomePanel .welcomeShortcutsSeparator {
@@ -416,6 +435,7 @@ body.astra-projecta-mobile-layout {
 
 	& #chat > .welcomePanel .openTemporaryChat {
 		order: -1;
+		justify-self: stretch;
 		display: flex;
 		align-items: center;
 		justify-content: flex-start;
@@ -527,22 +547,54 @@ body.astra-projecta-mobile-layout #chat.astra-home-active > .astra-mesDate {
 	display: none !important;
 }
 
+body.astra-projecta-mobile-layout #chat.astra-home-active > .mes {
+	margin-block: 4px;
+}
+
 body.astra-projecta-mobile-layout
 	#chat.astra-home-active
 	> .mes
 	> .astra-mesHeader {
-	padding: 6px 12px 0;
+	display: block;
+	padding: 4px 2px 0;
 	border-color: transparent;
 	background: none;
+}
+
+/* name and time sit on one baseline instead of stacking */
+body.astra-projecta-mobile-layout
+	#chat.astra-home-active
+	> .mes
+	.astra-mesHeader__name {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
 }
 
 body.astra-projecta-mobile-layout
 	#chat.astra-home-active
 	> .mes
 	> .mes_block.astra-mesBody {
-	padding: 0 12px 6px;
+	padding: 0 2px 6px;
 	border-color: transparent;
 	background: none;
+}
+
+/* the hint buttons flow as chips instead of stacking full width */
+body.astra-projecta-mobile-layout
+	#chat.astra-home-active
+	> .mes
+	.mes_text
+	.custom-flex-container {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+body.astra-projecta-mobile-layout #chat.astra-home-active > .mes .mes_text a {
+	color: var(--color-muted);
+	text-decoration: underline;
+	text-underline-offset: 2px;
 }
 
 body.astra-projecta-mobile-layout
