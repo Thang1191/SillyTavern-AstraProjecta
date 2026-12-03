@@ -49,6 +49,25 @@ export const CHARACTER_LIBRARY_THEME_CSS = `
 		--glass-border: rgb(255 255 255 / 8%);
 		--card-bg: rgb(255 255 255 / 4%);
 		--modal-bg: rgb(23 23 23 / 92%);
+
+		/* Astra's radii scale from 10px, not 8px. */
+		--radius-sm: 6px;
+		--radius-sm-alt: 6px;
+		--radius-md: 8px;
+		--radius-lg: 10px;
+		--radius-xl: 12px;
+		--radius-2xl: 14px;
+		--radius-2xl-alt: 16px;
+	}
+
+	/* Same stack as --astra-projecta-font-sans. */
+	body,
+	button,
+	input,
+	select,
+	textarea {
+		font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+			"Segoe UI", sans-serif;
 	}
 `;
 
