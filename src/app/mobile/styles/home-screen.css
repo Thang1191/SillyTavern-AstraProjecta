@@ -557,11 +557,7 @@ body.astra-projecta-mobile-layout
 	flex: 1 1 auto;
 	min-height: 0;
 	max-height: none;
-	mask-image: linear-gradient(
-		to bottom,
-		#000 calc(100% - 26px),
-		transparent
-	);
+	mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
 }
 
 /*
@@ -632,10 +628,7 @@ body.astra-projecta-mobile-layout
 }
 
 /* temporary chat is gone from this screen */
-body.astra-projecta-mobile-layout
-	#chat
-	> .welcomePanel
-	.openTemporaryChat {
+body.astra-projecta-mobile-layout #chat > .welcomePanel .openTemporaryChat {
 	display: none;
 }
 

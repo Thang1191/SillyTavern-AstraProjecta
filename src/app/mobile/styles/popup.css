@@ -1,0 +1,217 @@
+/*
+ * Dialogue popups.
+ *
+ * ST builds every modal from one skeleton (#dialogue_popup > holder > text +
+ * controls) and lets the content grow to fill a fixed 50vh-ish card, which is
+ * why a two-field form lands in a half-empty black slab with centred labels and
+ * a crimson OK button. Here the card hugs its content, the type is left-aligned
+ * and sized like the rest of the app, and the actions are a quiet row.
+ */
+body.astra-projecta-mobile-layout #dialogue_popup {
+	width: min(340px, calc(100vw - 32px));
+	max-width: calc(100vw - 32px);
+	padding: 18px 16px 14px;
+	border: 1px solid var(--border-color-base);
+	border-radius: 22px;
+	background: var(--surface-background-100);
+	box-shadow: 0 28px 56px -24px rgb(0 0 0 / 0.72);
+	text-align: left;
+}
+
+body.astra-projecta-mobile-layout #dialogue_popup_holder {
+	height: auto;
+	gap: 0;
+	padding: 0;
+	overflow: visible;
+}
+
+body.astra-projecta-mobile-layout #dialogue_popup_text {
+	flex-grow: 0;
+	height: auto;
+	overflow: visible;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+body.astra-projecta-mobile-layout #dialogue_popup_text > h3 {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.35;
+	letter-spacing: -0.01em;
+	color: var(--color-base);
+	text-align: left;
+}
+
+body.astra-projecta-mobile-layout #dialogue_popup_text > p,
+body.astra-projecta-mobile-layout #dialogue_popup_text > span {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--color-muted);
+}
+
+body.astra-projecta-mobile-layout #dialogue_popup_text br {
+	display: none;
+}
+
+/* form rows ------------------------------------------------------------- */
+
+body.astra-projecta-mobile-layout #dialogue_popup_controls {
+	display: flex;
+	flex-direction: column;
+	align-self: stretch;
+	gap: 12px;
+	margin-top: 16px;
+}
+
+body.astra-projecta-mobile-layout #dialogue_popup_controls .text_label {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: flex-start;
+	gap: 6px;
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.2;
+	color: var(--color-muted);
+	text-align: left;
+}
+
+body.astra-projecta-mobile-layout #dialogue_popup_controls .text_label > span {
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--color-muted);
+	text-align: left;
+}
+
+body.astra-projecta-mobile-layout #dialogue_popup_controls .text_pole,
+body.astra-projecta-mobile-layout #dialogue_popup_input {
+	width: 100%;
+	min-height: 40px;
+	margin: 0;
+	padding: 8px 12px;
+	border: 1px solid var(--border-color-base);
+	border-radius: 12px;
+	background: var(--color-base-t5);
+	font-size: 14px;
+	line-height: 1.4;
+	color: var(--color-base);
+	text-align: left;
+}
+
+body.astra-projecta-mobile-layout #dialogue_popup_controls .text_pole:focus,
+body.astra-projecta-mobile-layout #dialogue_popup_input:focus {
+	outline: none;
+	border-color: rgb(245 245 245 / 0.28);
+	background: var(--color-base-t10);
+}
+
+/* the two buttons share one row, stacked under the form */
+body.astra-projecta-mobile-layout #dialogue_popup_controls {
+	flex-wrap: wrap;
+}
+
+body.astra-projecta-mobile-layout #dialogue_popup_ok,
+body.astra-projecta-mobile-layout #dialogue_popup_cancel {
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 38px;
+	margin: 0;
+	padding: 0 14px;
+	border: 1px solid transparent;
+	border-radius: 12px;
+	background: var(--color-base-t5);
+	box-shadow: none;
+	font-size: 13.5px;
+	font-weight: 500;
+	line-height: 1;
+	color: var(--color-muted);
+	cursor: pointer;
+}
+
+body.astra-projecta-mobile-layout #dialogue_popup_ok {
+	background: var(--color-base-t10);
+	border-color: rgb(245 245 245 / 0.1);
+	color: var(--color-base);
+}
+
+body.astra-projecta-mobile-layout #dialogue_popup_ok:focus-visible,
+body.astra-projecta-mobile-layout #dialogue_popup_cancel:focus-visible {
+	outline: 2px solid rgb(245 245 245 / 0.35);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+@media (hover: hover) {
+	body.astra-projecta-mobile-layout #dialogue_popup_cancel:hover {
+		background: var(--color-base-t10);
+		color: var(--color-base);
+	}
+
+	body.astra-projecta-mobile-layout #dialogue_popup_ok:hover {
+		background: var(--color-base-t20);
+	}
+}
+
+/* checkbox rows --------------------------------------------------------- */
+
+body.astra-projecta-mobile-layout #dialogue_popup_text .checkbox_label {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	background: none;
+	font-size: 13px;
+	line-height: 1.4;
+	color: var(--color-muted);
+	text-align: left;
+}
+
+body.astra-projecta-mobile-layout
+	#dialogue_popup_text
+	.checkbox_label
+	:is(small, span) {
+	font-size: 13px;
+	color: var(--color-muted);
+}
+
+body.astra-projecta-mobile-layout
+	#dialogue_popup_text
+	.checkbox_label
+	input[type="checkbox"] {
+	appearance: none;
+	-webkit-appearance: none;
+	flex: 0 0 auto;
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	border: 1px solid rgb(245 245 245 / 0.22);
+	border-radius: 6px;
+	background: var(--color-base-t5);
+	cursor: pointer;
+}
+
+body.astra-projecta-mobile-layout
+	#dialogue_popup_text
+	.checkbox_label
+	input[type="checkbox"]:checked {
+	background: var(--color-base);
+	border-color: var(--color-base);
+}
+
+body.astra-projecta-mobile-layout
+	#dialogue_popup_text
+	.checkbox_label
+	input[type="checkbox"]:checked::after {
+	content: "";
+	display: block;
+	width: 100%;
+	height: 100%;
+	background-color: var(--surface-background-100);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+		center / 13px no-repeat;
+}
