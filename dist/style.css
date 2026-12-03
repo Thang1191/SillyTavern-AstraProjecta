@@ -7356,6 +7356,7 @@ body.astra-projecta-mobile-layout {
     display: grid;
     place-items: center;
     width: 26px;
+    min-width: 26px;
     height: 26px;
     padding: 0;
     border: 0;
@@ -7519,6 +7520,12 @@ body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesHeade
   display: flex;
   align-items: baseline;
   gap: 8px;
+  flex-wrap: nowrap;
+}
+body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesHeader__name	> .astra-mesMeta {
+  width: auto;
+  flex: 0 0 auto;
+  margin: 0;
 }
 body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	> .mes_block.astra-mesBody {
   padding: 0 2px 6px;
