@@ -338,8 +338,6 @@
 	"messageActions.more.meta.sent": "Sent",
 	"messageActions.more.meta.tokens": "Message tokens",
 	"messageActions.more.title": "Message Actions",
-	"messageActions.revision.continue": "Continue",
-	"messageActions.revision.regenerate": "Regenerate",
 	"messageActions.revision.undo": "Revert one step",
 	"messageActions.revisionHistory.activeCheckbox.apply": "Apply message up to this segment",
 	"messageActions.revisionHistory.activeCheckbox.current": "Currently included in this message",

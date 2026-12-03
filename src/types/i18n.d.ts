@@ -341,8 +341,6 @@ export interface I18nMessages {
 	"messageActions.more.meta.sent": string;
 	"messageActions.more.meta.tokens": string;
 	"messageActions.more.title": string;
-	"messageActions.revision.continue": string;
-	"messageActions.revision.regenerate": string;
 	"messageActions.revision.undo": string;
 	"messageActions.revisionHistory.activeCheckbox.apply": string;
 	"messageActions.revisionHistory.activeCheckbox.current": string;
