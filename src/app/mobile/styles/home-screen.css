@@ -567,6 +567,13 @@ body.astra-projecta-mobile-layout
 body.astra-projecta-mobile-layout
 	#chat.astra-home-active
 	> .mes
+	.astra-mesMeta__separator {
+	display: none !important;
+}
+
+body.astra-projecta-mobile-layout
+	#chat.astra-home-active
+	> .mes
 	.mes_counter {
 	display: none !important;
 }

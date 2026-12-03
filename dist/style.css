@@ -7505,6 +7505,9 @@ body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesPortr
 body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.mesIDDisplay {
   display: none !important;
 }
+body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesMeta__separator {
+  display: none !important;
+}
 body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.mes_counter {
   display: none !important;
 }
