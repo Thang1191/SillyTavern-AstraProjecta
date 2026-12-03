@@ -1172,6 +1172,10 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	html.cl-mobile
 		.mobile-online-search-overlay.astra-cl-closing
 		.mobile-online-search-panel {
+		/* The sheet's own hidden rule pre-fades the panel to zero; the scrim is
+		   what should carry the fade, so the panel is only sliding here. */
+		opacity: 1;
+		transition: none !important;
 		animation: astra-cl-sheet-up-out 240ms cubic-bezier(0.4, 0, 0.2, 1)
 			forwards;
 	}
