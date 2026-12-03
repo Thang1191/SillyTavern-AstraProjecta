@@ -683,6 +683,9 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	html.cl-mobile #charModal .modal-sidebar {
 		display: block !important;
 		flex: 0 0 auto;
+		width: 100% !important;
+		max-width: none !important;
+		min-width: 0 !important;
 	}
 
 	html.cl-mobile #charModal .modal-sidebar > .sidebar-section {
@@ -716,6 +719,7 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 
 	html.cl-mobile #charModal .modal-body {
 		padding-top: 0 !important;
+		padding-bottom: 108px !important;
 	}
 
 	/* Chat becomes a thumb-reachable floating button over the sheet. */
