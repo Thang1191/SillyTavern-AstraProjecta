@@ -4623,6 +4623,7 @@ body.astra-projecta-mobile-layout[data-astra-projecta-native-popup-active="true"
   pointer-events: none !important;
 }
 .astra-chat-avatar.astra-chat-avatar--empty {
+  position: relative;
   display: grid;
   width: 100%;
   height: 100%;
@@ -4633,8 +4634,11 @@ body.astra-projecta-mobile-layout[data-astra-projecta-native-popup-active="true"
   color: var(--muted-foreground);
 }
 .astra-chat-avatar--empty .astra-chat-avatar__empty-icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
   color: inherit;
-  opacity: 0.5;
+  opacity: 0.45;
 }
 body.astra-projecta-mobile-layout {
   & .text_muted {

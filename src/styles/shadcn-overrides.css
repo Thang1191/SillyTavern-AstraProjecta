@@ -1694,6 +1694,7 @@ body.astra-projecta-mobile-layout[data-astra-projecta-native-popup-active="true"
  * top bar, the sidebar scope and the main menu.
  */
 .astra-chat-avatar.astra-chat-avatar--empty {
+	position: relative;
 	display: grid;
 	width: 100%;
 	height: 100%;
@@ -1704,7 +1705,13 @@ body.astra-projecta-mobile-layout[data-astra-projecta-native-popup-active="true"
 	color: var(--muted-foreground);
 }
 
+/* Absolute centring: the main menu's avatar rule re-declares `display: block`
+   with a body-scoped selector that out-ranks this one, so grid placement alone
+   left the mark sitting high in that circle. */
 .astra-chat-avatar--empty .astra-chat-avatar__empty-icon {
+	position: absolute;
+	inset: 0;
+	margin: auto;
 	color: inherit;
-	opacity: 0.5;
+	opacity: 0.45;
 }
