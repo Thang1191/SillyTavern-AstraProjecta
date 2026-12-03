@@ -223,22 +223,10 @@ function buildIconCss(): string {
  * for controls, muted labels, no lift-on-hover, no accent underlines.
  */
 const CHARACTER_LIBRARY_CHROME_CSS = `
-	/*
-	 * The host frosts the pane (blur over the chat behind it), so the app has to
-	 * stay transparent for that to show — it ships an opaque base colour plus two
-	 * accent radial gradients as the page background.
-	 */
 	html.cl-mobile body {
-		background: transparent !important;
-		background-image: none !important;
+		background: var(--bg-primary);
 		color: var(--text-primary);
 		-webkit-tap-highlight-color: transparent;
-	}
-
-	html.cl-mobile .app-container,
-	html.cl-mobile .gallery-main,
-	html.cl-mobile .gallery-content {
-		background: transparent !important;
 	}
 
 	/* ---- Bottom navigation: glass bar, tinted pill instead of an underline ---- */
@@ -608,6 +596,11 @@ export function createCharacterLibraryBridge({
 	}
 
 	/** Astra's header gains a back button while the pane is open. */
+	/** While the pane is open the chat header goes dark; the class drives that. */
+	function syncBodyState(open: boolean) {
+		documentRef.body.classList.toggle("astra-charlib-open", open);
+	}
+
 	function syncCloseButton(open: boolean) {
 		const existing = documentRef.getElementById(
 			ASTRA_CHARACTER_LIBRARY_CLOSE_ID,
@@ -669,6 +662,7 @@ export function createCharacterLibraryBridge({
 		const container = resolveContainer();
 		const open = isPaneOpen(container);
 
+		syncBodyState(open);
 		syncCloseButton(open);
 
 		if (open) {

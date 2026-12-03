@@ -7110,9 +7110,27 @@ body.astra-projecta-mobile-layout {
   --topBarBlockSize: 52px;
 }
 body.astra-projecta-mobile-layout #charlib-embedded-container {
-  background: rgb(10 10 10 / 76%) !important;
-  backdrop-filter: blur(40px) saturate(1.15);
-  -webkit-backdrop-filter: blur(40px) saturate(1.15);
+  background: var(--color-base) !important;
+}
+body.astra-projecta-mobile-layout #astra-chat-top-bar-host {
+  background-color: transparent;
+  transition: background-color 220ms ease;
+}
+body.astra-projecta-mobile-layout.astra-charlib-open #astra-chat-top-bar-host {
+  background-color: var(--color-base);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.astra-projecta-mobile-layout #charlib-embedded-container {
+    animation: astra-charlib-pane-in 280ms cubic-bezier(0.32, 0.72, 0, 1)	both;
+  }
+}
+@keyframes astra-charlib-pane-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 #astra-chat-session-shell {
   --astra-chat-top-bar-block-size: 52px;

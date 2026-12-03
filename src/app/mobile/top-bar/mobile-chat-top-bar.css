@@ -32,13 +32,39 @@ body.astra-projecta-mobile-layout {
 }
 
 /*
- * Character Library paints its overlay in ST's navy. Give it Astra's frosted
- * pane instead: a translucent base colour blurred over the chat behind it.
+ * Character Library has no chrome of its own on mobile, so Astra frames it: the
+ * pane is Astra's base surface, it slides in from the left, and while it is open
+ * the chat header goes dark to match instead of showing the chat wallpaper
+ * through its glass.
  */
 body.astra-projecta-mobile-layout #charlib-embedded-container {
-	background: rgb(10 10 10 / 76%) !important;
-	backdrop-filter: blur(40px) saturate(1.15);
-	-webkit-backdrop-filter: blur(40px) saturate(1.15);
+	background: var(--color-base) !important;
+}
+
+body.astra-projecta-mobile-layout #astra-chat-top-bar-host {
+	background-color: transparent;
+	transition: background-color 220ms ease;
+}
+
+body.astra-projecta-mobile-layout.astra-charlib-open #astra-chat-top-bar-host {
+	background-color: var(--color-base);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	body.astra-projecta-mobile-layout #charlib-embedded-container {
+		animation: astra-charlib-pane-in 280ms cubic-bezier(0.32, 0.72, 0, 1)
+			both;
+	}
+}
+
+@keyframes astra-charlib-pane-in {
+	from {
+		transform: translateX(-100%);
+	}
+
+	to {
+		transform: translateX(0);
+	}
 }
 
 #astra-chat-session-shell {
