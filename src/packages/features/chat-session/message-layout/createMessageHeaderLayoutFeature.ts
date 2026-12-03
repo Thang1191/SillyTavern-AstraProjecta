@@ -124,6 +124,12 @@ const PROMPT_EXCLUDED_ATTRIBUTE = "data-astra-message-prompt-excluded";
  */
 const PORTRAIT_SOURCE_ATTRIBUTE = "data-astra-portrait-src";
 const PORTRAIT_FRAME_CLASS = "astra-mesPortraitFrame";
+/**
+ * Marks the prose block as the frame's containing block. Set here rather than
+ * assumed from the layout classes: the CSS must work no matter which layout the
+ * client rendered, or the portrait ends up absolutely positioned somewhere else.
+ */
+const PORTRAIT_HOST_CLASS = "astra-mesPortraitHost";
 const NATIVE_CONTROL_CLASSES = ["mes_buttons", "mes_edit_buttons"] as const;
 const METADATA_CLASSES = [
 	"mesIDDisplay",
@@ -1347,6 +1353,9 @@ export function createMessageHeaderLayoutFeature({
 		message
 			.querySelectorAll(`.${PORTRAIT_FRAME_CLASS}`)
 			.forEach((portrait) => portrait.remove());
+		message
+			.querySelectorAll(`.${PORTRAIT_HOST_CLASS}`)
+			.forEach((host) => host.classList.remove(PORTRAIT_HOST_CLASS));
 	}
 
 	/**
@@ -1369,21 +1378,23 @@ export function createMessageHeaderLayoutFeature({
 				? (avatarImage.getAttribute("src")?.trim() ?? "")
 				: "";
 		const portraitUrl = source ? resolveFullAvatarUrl(source) : "";
-		const textBlock = message.querySelector(
-			":scope > .mes_block.astra-mesBody > .mes_text",
-		);
+		// Deliberately not tied to the layout classes: the prose block is whatever
+		// `.mes_text` the client rendered, marked here so CSS can contain the frame.
+		const textBlock = message.querySelector(".mes_text");
 
 		if (!portraitUrl || !textBlock) {
 			clearMessagePortrait(message);
 			return;
 		}
 
+		textBlock.classList.add(PORTRAIT_HOST_CLASS);
+
 		if (message.getAttribute(PORTRAIT_SOURCE_ATTRIBUTE) !== portraitUrl) {
 			message.setAttribute(PORTRAIT_SOURCE_ATTRIBUTE, portraitUrl);
 		}
 
-		const existingFrame = textBlock.querySelector<HTMLElement>(
-			`:scope > .${PORTRAIT_FRAME_CLASS}`,
+		const existingFrame = message.querySelector<HTMLElement>(
+			`.${PORTRAIT_FRAME_CLASS}`,
 		);
 		if (existingFrame) {
 			const image = existingFrame.querySelector("img");

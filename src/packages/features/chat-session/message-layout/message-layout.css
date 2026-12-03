@@ -42,68 +42,6 @@ body.astra-projecta-mobile-layout {
 		position: relative;
 	}
 
-	/*
-	 * The character portrait hangs off the prose, not the card, so a reasoning
-	 * block above the text never sits on top of it. `.mes_text` is explicitly the
-	 * containing block and isolates a stacking context; the frame rides at
-	 * z-index -1 so it paints above the card fill but under the text.
-	 * Two nested elements rather than `mask-composite`: the frame feathers the
-	 * left/right edges and the image feathers top/bottom, so the fade survives
-	 * engines that ignore mask compositing (Android WebView drops all but the
-	 * first gradient, which is why the top and bottom edges stayed hard).
-	 */
-	& #chat .mes > .mes_block.astra-mesBody > .mes_text {
-		position: relative;
-		isolation: isolate;
-	}
-
-	&
-		#chat
-		.mes
-		> .mes_block.astra-mesBody
-		> .mes_text
-		> .astra-mesPortraitFrame {
-		position: absolute;
-		top: 0;
-		right: 0;
-		display: block;
-		height: min(100%, 520px);
-		max-width: min(70%, 300px);
-		pointer-events: none;
-		user-select: none;
-		z-index: -1;
-		mask-image: linear-gradient(
-			to right,
-			transparent 0%,
-			rgb(0 0 0) 10%,
-			rgb(0 0 0) 86%,
-			transparent 100%
-		);
-	}
-
-	&
-		#chat
-		.mes
-		> .mes_block.astra-mesBody
-		> .mes_text
-		> .astra-mesPortraitFrame
-		> img {
-		display: block;
-		height: 100%;
-		width: auto;
-		max-width: 100%;
-		object-fit: contain;
-		filter: brightness(1.75) contrast(1.1) saturate(0.95);
-		opacity: 0.4;
-		mask-image: linear-gradient(
-			to bottom,
-			transparent 0%,
-			rgb(0 0 0) 9%,
-			rgb(0 0 0) 80%,
-			transparent 100%
-		);
-	}
-
 	& #chat .mes > .astra-mesActions[data-astra-slot="footer"] {
 		margin-top: 6px;
 	}
@@ -502,4 +440,73 @@ body.astra-projecta-mobile-layout {
 		font-weight: var(--font-weight-semibold);
 		text-align: center;
 	}
+}
+
+/*
+ * Character portrait backdrop.
+ *
+ * Kept at the top level on purpose: these rules must not depend on the mobile
+ * layout body class, on `.mes_text` already being positioned, or on the exact
+ * parent chain, because any of those can differ per client and then the image
+ * lands unstyled at the start of the message. The bridge marks the prose block
+ * (`astra-mesPortraitHost`) and the frame is placed against it directly.
+ *
+ * The fade is split across two elements — frame fades left/right, image fades
+ * top/bottom — so it never relies on mask compositing, which Android WebView
+ * silently drops.
+ */
+#chat .mes .mes_text.astra-mesPortraitHost {
+	position: relative !important;
+	isolation: isolate !important;
+}
+
+#chat .mes .astra-mesPortraitFrame {
+	position: absolute !important;
+	top: 0 !important;
+	right: 0 !important;
+	display: block !important;
+	height: min(100%, 520px);
+	max-width: min(70%, 300px);
+	overflow: hidden;
+	pointer-events: none;
+	user-select: none;
+	z-index: -1;
+	-webkit-mask-image: linear-gradient(
+		to right,
+		transparent 0%,
+		rgb(0 0 0) 10%,
+		rgb(0 0 0) 86%,
+		transparent 100%
+	);
+	mask-image: linear-gradient(
+		to right,
+		transparent 0%,
+		rgb(0 0 0) 10%,
+		rgb(0 0 0) 86%,
+		transparent 100%
+	);
+}
+
+#chat .mes .astra-mesPortraitFrame > img {
+	display: block !important;
+	height: 100% !important;
+	width: auto !important;
+	max-width: 100%;
+	object-fit: contain;
+	filter: brightness(1.75) contrast(1.1) saturate(0.95);
+	opacity: 0.4;
+	-webkit-mask-image: linear-gradient(
+		to bottom,
+		transparent 0%,
+		rgb(0 0 0) 9%,
+		rgb(0 0 0) 80%,
+		transparent 100%
+	);
+	mask-image: linear-gradient(
+		to bottom,
+		transparent 0%,
+		rgb(0 0 0) 9%,
+		rgb(0 0 0) 80%,
+		transparent 100%
+	);
 }

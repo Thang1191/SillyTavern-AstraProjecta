@@ -10654,32 +10654,6 @@ body.astra-projecta-mobile-layout {
   & #chat .mes > .mes_block.astra-mesBody > * {
     position: relative;
   }
-  & #chat .mes > .mes_block.astra-mesBody > .mes_text {
-    position: relative;
-    isolation: isolate;
-  }
-  &	#chat	.mes	> .mes_block.astra-mesBody	> .mes_text	> .astra-mesPortraitFrame {
-    position: absolute;
-    top: 0;
-    right: 0;
-    display: block;
-    height: min(100%, 520px);
-    max-width: min(70%, 300px);
-    pointer-events: none;
-    user-select: none;
-    z-index: -1;
-    mask-image: linear-gradient(	to right,	transparent 0%,	rgb(0 0 0) 10%,	rgb(0 0 0) 86%,	transparent 100%	);
-  }
-  &	#chat	.mes	> .mes_block.astra-mesBody	> .mes_text	> .astra-mesPortraitFrame	> img {
-    display: block;
-    height: 100%;
-    width: auto;
-    max-width: 100%;
-    object-fit: contain;
-    filter: brightness(1.75) contrast(1.1) saturate(0.95);
-    opacity: 0.4;
-    mask-image: linear-gradient(	to bottom,	transparent 0%,	rgb(0 0 0) 9%,	rgb(0 0 0) 80%,	transparent 100%	);
-  }
   & #chat .mes > .astra-mesActions[data-astra-slot="footer"] {
     margin-top: 6px;
   }
@@ -10999,6 +10973,35 @@ body.astra-projecta-mobile-layout {
     font-weight: var(--font-weight-semibold);
     text-align: center;
   }
+}
+#chat .mes .mes_text.astra-mesPortraitHost {
+  position: relative !important;
+  isolation: isolate !important;
+}
+#chat .mes .astra-mesPortraitFrame {
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  display: block !important;
+  height: min(100%, 520px);
+  max-width: min(70%, 300px);
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  z-index: -1;
+  -webkit-mask-image: linear-gradient(	to right,	transparent 0%,	rgb(0 0 0) 10%,	rgb(0 0 0) 86%,	transparent 100%	);
+  mask-image: linear-gradient(	to right,	transparent 0%,	rgb(0 0 0) 10%,	rgb(0 0 0) 86%,	transparent 100%	);
+}
+#chat .mes .astra-mesPortraitFrame > img {
+  display: block !important;
+  height: 100% !important;
+  width: auto !important;
+  max-width: 100%;
+  object-fit: contain;
+  filter: brightness(1.75) contrast(1.1) saturate(0.95);
+  opacity: 0.4;
+  -webkit-mask-image: linear-gradient(	to bottom,	transparent 0%,	rgb(0 0 0) 9%,	rgb(0 0 0) 80%,	transparent 100%	);
+  mask-image: linear-gradient(	to bottom,	transparent 0%,	rgb(0 0 0) 9%,	rgb(0 0 0) 80%,	transparent 100%	);
 }
 body.astra-projecta-mobile-layout {
   & #chat {
