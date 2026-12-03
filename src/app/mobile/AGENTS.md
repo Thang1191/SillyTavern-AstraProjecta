@@ -11,6 +11,7 @@
 - `top-bar/` owns the mobile wrapper around native `#sheld`.
 - `astra-main-interface-panel/` owns the left-side mobile Astra main-interface shell; content belongs in `packages/features/astra-main-interface`.
 - `sillytavern-interface-panel/` owns the right-side mobile SillyTavern interface assembly wrapper, including the open/active-route controller and the mobile implementation of the neutral send-form adapter. Panel implementation remains in `packages/features/sillytavern-interface`.
+- `bridges/` owns mobile-only bridges that restyle a third-party extension inside its own iframe; see [bridges/AGENTS.md](bridges/AGENTS.md) for the contract and the motion invariants.
 
 ## Structure Tree
 
@@ -18,6 +19,7 @@
 src/app/mobile/
 ├─ AGENTS.md
 ├─ runtime/         # mobile runtime bootstrapping
+├─ bridges/         # mobile-only bridges into third-party extension iframes
 ├─ top-bar/         # native #sheld wrapper and top bar
 ├─ astra-main-interface-panel/ # left-side Astra main-interface shell
 ├─ sillytavern-interface-panel/ # right-side SillyTavern interface assembly
