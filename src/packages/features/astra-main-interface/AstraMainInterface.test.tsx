@@ -1086,12 +1086,11 @@ describe("AstraMainInterface", () => {
 		).getByRole("tab", { name: "Current Character/Group" });
 
 		expect(
-			currentTab.querySelector(".astra-chat-avatar"),
+			currentTab.querySelector(".astra-chat-avatar--image"),
 		).not.toBeInTheDocument();
-		expect(currentTab.querySelector("img")).toHaveAttribute(
-			"src",
-			"/favicon-dark.svg",
-		);
+		expect(
+			currentTab.querySelector(".astra-chat-avatar--empty"),
+		).toBeInTheDocument();
 	});
 
 	test("keeps section tab values independent while labels can overlap", () => {

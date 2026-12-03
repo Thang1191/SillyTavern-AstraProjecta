@@ -4622,6 +4622,19 @@ body.astra-projecta-mobile-layout[data-astra-projecta-native-popup-active="true"
 body.astra-projecta-mobile-layout[data-astra-projecta-native-popup-active="true"]	[data-vaul-overlay], body.astra-projecta-mobile-layout[data-astra-projecta-native-popup-active="true"]	[data-vaul-drawer], body.astra-projecta-mobile-layout[data-astra-projecta-native-popup-active="true"]	.astra-drawer__overlay, body.astra-projecta-mobile-layout[data-astra-projecta-native-popup-active="true"]	.astra-drawer, body.astra-projecta-mobile-layout[data-astra-projecta-native-popup-active="true"]	.astra-mobile-page-panel {
   pointer-events: none !important;
 }
+.astra-chat-avatar--empty {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border-radius: 9999px;
+  background: var(--astra-projecta-theme-surface-raised);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+  color: var(--muted-foreground);
+}
+.astra-chat-avatar--empty .astra-chat-avatar__empty-icon {
+  color: inherit;
+}
 body.astra-projecta-mobile-layout {
   & .text_muted {
     font-size: var(--text-xs);

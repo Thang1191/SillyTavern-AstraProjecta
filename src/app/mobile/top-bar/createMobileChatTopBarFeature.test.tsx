@@ -628,8 +628,10 @@ describe("createMobileChatTopBarFeature", () => {
 			screen.queryByRole("img", { name: "Current chat avatar" }),
 		).not.toBeInTheDocument();
 		expect(
-			document.querySelector(".astra-chat-top-bar__avatar-frame img"),
-		).toHaveAttribute("src", "/favicon-dark.svg");
+			document.querySelector(
+				".astra-chat-top-bar__avatar-frame .astra-chat-avatar--empty",
+			),
+		).toBeInTheDocument();
 
 		act(() => {
 			feature.dispose();

@@ -1,6 +1,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { UiIcon } from "@/components/ui/shared/icon";
+import { X } from "@/components/ui/shared/icons";
 
 const MAX_GROUP_COLLAGE_IMAGES = 4;
 
@@ -93,6 +95,31 @@ export function AstraChatAvatar({
 					{fallbackText}
 				</span>
 			)}
+		</span>
+	);
+}
+
+/**
+ * The circle that stands in when there is no chat to show at all. A plain X on
+ * the raised surface: the same mark in the top bar, the sidebar scope and the
+ * main menu, sized by whichever frame wraps it.
+ */
+export function AstraEmptyChatAvatar({ className }: { className?: string }) {
+	return (
+		<span
+			aria-hidden={true}
+			className={cn(
+				"astra-chat-avatar",
+				"astra-chat-avatar--empty",
+				className,
+			)}
+		>
+			<UiIcon
+				aria-hidden={true}
+				className="astra-chat-avatar__empty-icon"
+				icon={X}
+				size="sm"
+			/>
 		</span>
 	);
 }

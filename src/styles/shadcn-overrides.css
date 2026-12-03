@@ -1687,3 +1687,23 @@ body.astra-projecta-mobile-layout[data-astra-projecta-native-popup-active="true"
 	.astra-mobile-page-panel {
 	pointer-events: none !important;
 }
+
+/*
+ * No chat behind the avatar: one quiet ring and a plain X, wherever the empty
+ * state appears. Each host frame sizes it, so the mark stays identical in the
+ * top bar, the sidebar scope and the main menu.
+ */
+.astra-chat-avatar--empty {
+	display: grid;
+	width: 100%;
+	height: 100%;
+	place-items: center;
+	border-radius: 9999px;
+	background: var(--astra-projecta-theme-surface-raised);
+	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+	color: var(--muted-foreground);
+}
+
+.astra-chat-avatar--empty .astra-chat-avatar__empty-icon {
+	color: inherit;
+}

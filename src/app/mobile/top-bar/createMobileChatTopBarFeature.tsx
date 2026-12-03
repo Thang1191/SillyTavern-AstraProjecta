@@ -3,11 +3,10 @@ import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
 
 import { Button } from "@/components/ui/shadcn/button";
-import { AstraChatAvatar } from "@/components/ui/shared/chat-avatar";
 import {
-	APP_ICON_FALLBACK_URL,
-	APP_ICON_URL,
-} from "@/packages/core/st/chat-avatar";
+	AstraChatAvatar,
+	AstraEmptyChatAvatar,
+} from "@/components/ui/shared/chat-avatar";
 import { UiIcon } from "@/components/ui/shared/icon";
 import { Equal, Search } from "@/components/ui/shared/icons";
 import { withAstraErrorBoundary } from "@/packages/core/runtime/AstraErrorBoundary";
@@ -249,33 +248,7 @@ function MobileChatTopBar({
 									loading="eager"
 								/>
 							) : (
-								/*
-								 * The empty snapshot points at SillyTavern's default
-								 * avatar, which not every build ships — a dead image
-								 * renders its alt text inside this circle. Show the
-								 * app's own mark instead.
-								 */
-								<img
-									alt=""
-									aria-hidden={true}
-									className="astra-chat-top-bar__avatar-image astra-chat-top-bar__avatar-app-icon"
-									draggable={false}
-									loading="eager"
-									onError={(event) => {
-										const image = event.currentTarget;
-
-										if (
-											image.dataset.fallbackApplied ===
-											"true"
-										) {
-											return;
-										}
-
-										image.dataset.fallbackApplied = "true";
-										image.src = APP_ICON_FALLBACK_URL;
-									}}
-									src={APP_ICON_URL}
-								/>
+								<AstraEmptyChatAvatar className="astra-chat-top-bar__avatar" />
 							)}
 						</div>
 						<div

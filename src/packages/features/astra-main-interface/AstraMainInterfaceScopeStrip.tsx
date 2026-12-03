@@ -1,11 +1,10 @@
 import * as React from "react";
 
 import { ScrollArea } from "@/components/ui/astra/scroll-area";
-import { AstraChatAvatar } from "@/components/ui/shared/chat-avatar";
 import {
-	APP_ICON_FALLBACK_URL,
-	APP_ICON_URL,
-} from "@/packages/core/st/chat-avatar";
+	AstraChatAvatar,
+	AstraEmptyChatAvatar,
+} from "@/components/ui/shared/chat-avatar";
 import { cn } from "@/lib/utils";
 import { translateAstra } from "@/packages/core/i18n";
 import type { ActivateChatEntity } from "@/packages/core/st/chat-catalog";
@@ -265,28 +264,10 @@ export function AstraMainInterfaceScopeStrip({
 						/>
 					) : (
 						/*
-						 * No character or group behind this scope — the app mark
-						 * stands in. A person glyph here read as a chat avatar
-						 * that had failed to load.
+						 * No character or group behind this scope: the shared empty
+						 * mark, not a person glyph that reads as a failed load.
 						 */
-						<img
-							alt=""
-							aria-hidden={true}
-							className="astra-main-interface__scope-avatar-image"
-							draggable={false}
-							loading="eager"
-							onError={(event) => {
-								const image = event.currentTarget;
-
-								if (image.dataset.fallbackApplied === "true") {
-									return;
-								}
-
-								image.dataset.fallbackApplied = "true";
-								image.src = APP_ICON_FALLBACK_URL;
-							}}
-							src={APP_ICON_URL}
-						/>
+						<AstraEmptyChatAvatar className="astra-main-interface__scope-avatar" />
 					)}
 				</ScopeButton>
 			</div>

@@ -2275,12 +2275,11 @@ describe("MobileChatMainMenuDrawer", () => {
 		);
 
 		expect(
-			frame?.querySelector(".astra-chat-avatar"),
+			frame?.querySelector(".astra-chat-avatar--image"),
 		).not.toBeInTheDocument();
-		expect(frame?.querySelector("img")).toHaveAttribute(
-			"src",
-			"/favicon-dark.svg",
-		);
+		expect(
+			frame?.querySelector(".astra-chat-avatar--empty"),
+		).toBeInTheDocument();
 	});
 
 	test("keeps tile clicks inert and leaves native panel roots untouched", async () => {
