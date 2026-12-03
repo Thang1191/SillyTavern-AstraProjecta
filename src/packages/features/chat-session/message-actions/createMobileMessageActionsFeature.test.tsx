@@ -133,9 +133,7 @@ describe("createMobileMessageActionsFeature", () => {
 			updatedAt: 0,
 		});
 		const revisionStore = createRevisionStoreStub({
-			canContinue: true,
-			canRegenerate: true,
-			canUndo: false,
+			canUndo: true,
 			isBusy: false,
 			messageId: 0,
 			status: "ready",
@@ -248,9 +246,7 @@ describe("createMobileMessageActionsFeature", () => {
 			updatedAt: 0,
 		});
 		const revisionStore = createRevisionStoreStub({
-			canContinue: true,
-			canRegenerate: true,
-			canUndo: false,
+			canUndo: true,
 			isBusy: false,
 			messageId: 0,
 			status: "ready",
@@ -521,9 +517,7 @@ describe("createMobileMessageActionsFeature", () => {
 			);
 
 			revisionStore.dispatch({
-				canContinue: true,
-				canRegenerate: true,
-				canUndo: false,
+				canUndo: true,
 				isBusy: false,
 				messageId: 0,
 				status: "ready",
@@ -590,9 +584,7 @@ describe("createMobileMessageActionsFeature", () => {
             </div>
         `;
 		const revisionStore = createRevisionStoreStub({
-			canContinue: true,
-			canRegenerate: true,
-			canUndo: false,
+			canUndo: true,
 			isBusy: false,
 			messageId: 0,
 			status: "ready",
@@ -671,9 +663,7 @@ describe("createMobileMessageActionsFeature", () => {
             </div>
         `;
 		const revisionStore = createRevisionStoreStub({
-			canContinue: true,
-			canRegenerate: true,
-			canUndo: false,
+			canUndo: true,
 			isBusy: false,
 			messageId: 0,
 			status: "ready",
@@ -719,9 +709,7 @@ describe("createMobileMessageActionsFeature", () => {
             </div>
         `;
 		const revisionStore = createRevisionStoreStub({
-			canContinue: true,
-			canRegenerate: true,
-			canUndo: false,
+			canUndo: true,
 			isBusy: false,
 			messageId: 0,
 			status: "ready",
@@ -751,9 +739,7 @@ describe("createMobileMessageActionsFeature", () => {
 		expect(document.querySelector(".astra-mesActions")).toBeNull();
 
 		revisionStore.dispatch({
-			canContinue: true,
-			canRegenerate: true,
-			canUndo: false,
+			canUndo: true,
 			isBusy: false,
 			messageId: 1,
 			status: "ready",
@@ -5097,9 +5083,7 @@ describe("createMobileMessageActionsFeature", () => {
 				},
 			]);
 			const revisionStore = createRevisionStoreStub({
-				canContinue: true,
-				canRegenerate: true,
-				canUndo: false,
+				canUndo: true,
 				isBusy: false,
 				messageId: 0,
 				status: "ready",
@@ -5309,9 +5293,7 @@ describe("createMobileMessageActionsFeature", () => {
                 </div>
             `;
 			const revisionStore = createRevisionStoreStub({
-				canContinue: true,
-				canRegenerate: true,
-				canUndo: false,
+				canUndo: true,
 				isBusy: false,
 				messageId: 0,
 				status: "ready",
@@ -6225,9 +6207,7 @@ describe("createMobileMessageActionsFeature", () => {
 			updatedAt: 0,
 		});
 		const revisionStore = createRevisionStoreStub({
-			canContinue: true,
-			canRegenerate: true,
-			canUndo: false,
+			canUndo: true,
 			isBusy: false,
 			messageId: 0,
 			status: "ready",
@@ -6347,9 +6327,7 @@ describe("createMobileMessageActionsFeature", () => {
 			updatedAt: 0,
 		});
 		const revisionStore = createRevisionStoreStub({
-			canContinue: true,
-			canRegenerate: true,
-			canUndo: false,
+			canUndo: true,
 			isBusy: false,
 			messageId: 0,
 			status: "ready",
@@ -6379,7 +6357,7 @@ describe("createMobileMessageActionsFeature", () => {
 		feature.dispose();
 	});
 
-	test("refreshes history actions after regenerate settles", async () => {
+	test("refreshes history actions after a revision action settles", async () => {
 		document.body.innerHTML = `
             <div id="chat">
                 <div class="mes" mesid="0">
@@ -6414,15 +6392,13 @@ describe("createMobileMessageActionsFeature", () => {
 		};
 		const historyStore = createHistoryStoreStub([]);
 		const revisionStore = createRevisionStoreStub({
-			canContinue: true,
-			canRegenerate: true,
-			canUndo: false,
+			canUndo: true,
 			isBusy: false,
 			messageId: 0,
 			status: "ready",
 			updatedAt: 0,
 		});
-		revisionStore.store.regenerateLastRevision.mockResolvedValue(true);
+		revisionStore.store.undoLastRevision.mockResolvedValue(true);
 		const feature = createMobileMessageActionsFeature({
 			createHistoryStore: () => historyStore.store,
 			createRevisionStore: () => revisionStore.store,
@@ -6430,15 +6406,15 @@ describe("createMobileMessageActionsFeature", () => {
 		});
 
 		feature.mount();
-		const regenerateButton = await screen.findByRole("button", {
-			name: "Regenerate",
+		const undoButton = await screen.findByRole("button", {
+			name: "Revert one step",
 		});
 		historyStore.store.refresh.mockClear();
 		historyStore.store.refresh.mockImplementation(() => {
 			historyStore.dispatch([historyItem]);
 		});
 
-		fireEvent.click(regenerateButton);
+		fireEvent.click(undoButton);
 
 		await waitFor(() => {
 			expect(historyStore.store.refresh).toHaveBeenCalledTimes(1);
@@ -6478,9 +6454,7 @@ describe("createMobileMessageActionsFeature", () => {
 			updatedAt: 0,
 		});
 		const revisionStore = createRevisionStoreStub({
-			canContinue: true,
-			canRegenerate: true,
-			canUndo: false,
+			canUndo: true,
 			isBusy: false,
 			messageId: 0,
 			status: "ready",

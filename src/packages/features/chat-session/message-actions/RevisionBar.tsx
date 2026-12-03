@@ -8,8 +8,6 @@ import { UiIcon } from "@/components/ui/shared/icon";
 import {
 	History,
 	type LucideIcon,
-	RefreshCw,
-	StepForward,
 	UndoDot,
 } from "@/components/ui/shared/icons";
 import { translateAstra } from "@/packages/core/i18n";
@@ -20,13 +18,9 @@ export interface RevisionBarHistoryAction {
 }
 
 export interface RevisionBarProps {
-	canContinue: boolean;
-	canRegenerate: boolean;
 	canUndo: boolean;
 	historyAction?: RevisionBarHistoryAction;
 	isBusy: boolean;
-	onContinue: () => void;
-	onRegenerate: () => void;
 	onUndo: () => void;
 }
 
@@ -65,17 +59,17 @@ function RevisionBarButton({
 	);
 }
 
+/**
+ * Undo and revision history only. Regenerate and continue live on the composer,
+ * so repeating them under each message just doubles the controls.
+ */
 export function RevisionBar({
-	canContinue,
-	canRegenerate,
 	canUndo,
 	historyAction,
 	isBusy,
-	onContinue,
-	onRegenerate,
 	onUndo,
 }: RevisionBarProps) {
-	if (!canContinue && !canRegenerate && !canUndo && !historyAction) {
+	if (!canUndo && !historyAction) {
 		return null;
 	}
 
@@ -98,26 +92,6 @@ export function RevisionBar({
 						icon={UndoDot}
 						label={translateAstra("messageActions.revision.undo")}
 						onClick={onUndo}
-					/>
-				) : null}
-				{canRegenerate ? (
-					<RevisionBarButton
-						disabled={isBusy}
-						icon={RefreshCw}
-						label={translateAstra(
-							"messageActions.revision.regenerate",
-						)}
-						onClick={onRegenerate}
-					/>
-				) : null}
-				{canContinue ? (
-					<RevisionBarButton
-						disabled={isBusy}
-						icon={StepForward}
-						label={translateAstra(
-							"messageActions.revision.continue",
-						)}
-						onClick={onContinue}
 					/>
 				) : null}
 			</div>

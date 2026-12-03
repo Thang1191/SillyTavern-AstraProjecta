@@ -37,8 +37,6 @@ export interface MessageFooterActionsRenderOptions {
 
 function MessageFooterActions({
 	historyAction,
-	onContinue,
-	onRegenerate,
 	onSwipeNext,
 	onSwipePrevious,
 	onUndo,
@@ -46,8 +44,6 @@ function MessageFooterActions({
 	swipeSnapshot,
 }: {
 	historyAction: { disabled?: boolean; onClick(): void } | null;
-	onContinue(): void;
-	onRegenerate(): void;
 	onSwipeNext(): void;
 	onSwipePrevious(): void;
 	onUndo(): void;
@@ -58,13 +54,9 @@ function MessageFooterActions({
 		<>
 			{revisionSnapshot || historyAction ? (
 				<RevisionBar
-					canContinue={revisionSnapshot?.canContinue === true}
-					canRegenerate={revisionSnapshot?.canRegenerate === true}
 					canUndo={revisionSnapshot?.canUndo === true}
 					historyAction={historyAction ?? undefined}
 					isBusy={revisionSnapshot?.isBusy === true}
-					onContinue={onContinue}
-					onRegenerate={onRegenerate}
 					onUndo={onUndo}
 				/>
 			) : null}
@@ -317,8 +309,6 @@ export function createMessageFooterActionsController({
 						}
 						revisionSnapshot={revisionActionsSnapshot}
 						swipeSnapshot={swipeActionsSnapshot}
-						onContinue={onContinue}
-						onRegenerate={onRegenerate}
 						onSwipeNext={onSwipeNext}
 						onSwipePrevious={onSwipePrevious}
 						onUndo={onUndo}

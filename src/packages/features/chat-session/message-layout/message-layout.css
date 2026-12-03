@@ -19,7 +19,7 @@ body.astra-projecta-mobile-layout {
 
 	& #chat .mes > .astra-mesHeader,
 	& #chat .mes > .mes_block.astra-mesBody {
-		border: 2px solid rgb(255 255 255 / 10%);
+		border: 1px solid var(--border-color-base);
 		background: var(--surface-background-t50);
 	}
 
@@ -68,7 +68,7 @@ body.astra-projecta-mobile-layout {
 
 	& #chat .mes .mes_reasoning_details {
 		width: 100%;
-		margin-top: 16px;
+		margin: 6px 0 8px;
 		border: 1px solid var(--border-color-base);
 		border-radius: var(--radius-md);
 		background: var(--surface-background-t60);
