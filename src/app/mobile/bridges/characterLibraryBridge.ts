@@ -998,8 +998,6 @@ export function createCharacterLibraryBridge({
 	let exitTimer: number | null = null;
 	let motionObserver: MutationObserver | null = null;
 	let motionDoc: Document | null = null;
-	/** closing → our slide-out is running; done → the next hide is ours. */
-	const overlayPhase = new WeakMap<Element, "closing" | "done">();
 
 	const view = documentRef.defaultView ?? window;
 
@@ -1106,20 +1104,44 @@ export function createCharacterLibraryBridge({
 				return;
 			}
 
+			const glass = overlay.querySelector<HTMLElement>(".modal-glass");
+
 			// Re-show first: the class mutation is about to become `display: none`.
-			// The exit itself is a CSS animation on EXITING_CLASS — a class flip is
-			// what actually paints here, script animations did not.
+			// Everything here is inline style, so nothing in the stylesheet can
+			// out-rank the animation.
 			overlay.classList.remove("hidden");
-			overlay.classList.add(EXITING_CLASS);
 			overlay.style.pointerEvents = "none";
-			overlayPhase.set(overlay, "closing");
+			overlay.style.transition = "opacity 220ms ease-out";
+			overlay.dataset.astraClosing = "closing";
+
+			if (glass) {
+				glass.style.transition =
+					"opacity 220ms ease-out, transform 260ms cubic-bezier(0.4, 0, 0.2, 1)";
+			}
+
+			win.requestAnimationFrame(() => {
+				overlay.style.opacity = "0";
+
+				if (glass) {
+					glass.style.opacity = "0";
+					glass.style.transform = "translateY(28px) scale(0.985)";
+				}
+			});
 
 			win.setTimeout(() => {
 				overlay.style.pointerEvents = "";
-				overlay.classList.remove(EXITING_CLASS);
-				overlayPhase.set(overlay, "done");
+				overlay.style.transition = "";
+				overlay.style.opacity = "";
+
+				if (glass) {
+					glass.style.transition = "";
+					glass.style.opacity = "";
+					glass.style.transform = "";
+				}
+
+				overlay.dataset.astraClosing = "done";
 				overlay.classList.add("hidden");
-			}, 280);
+			}, 300);
 		};
 
 		motionObserver = new win.MutationObserver((records) => {
@@ -1141,11 +1163,11 @@ export function createCharacterLibraryBridge({
 					continue;
 				}
 
-				const stage = overlayPhase.get(target);
+				const stage = target.dataset.astraClosing;
 
 				if (stage === "done") {
 					// Our own final hide; clear the bookkeeping and stay closed.
-					overlayPhase.delete(target);
+					delete target.dataset.astraClosing;
 					continue;
 				}
 
