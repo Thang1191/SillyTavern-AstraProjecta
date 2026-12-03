@@ -38,39 +38,42 @@ body.astra-projecta-mobile-layout {
 		overflow: hidden;
 	}
 
+	& #chat .mes > .mes_block.astra-mesBody > * {
+		position: relative;
+	}
+
 	/*
-	 * The character portrait: the whole uncropped art, seated in the top-right of
-	 * the body, faded so prose stays the subject. The URL comes from the bridge
-	 * (`--astra-mes-portrait`); this block only decides framing, so a message
-	 * without a portrait paints nothing. Brightness lifts the art out of very dark
-	 * source images — at low opacity a straight copy reads as a flat smudge.
+	 * The character portrait hangs off the prose, not the card, so a reasoning
+	 * block above the text never sits on top of it. `.mes_text` isolates a
+	 * stacking context and the pseudo rides at z-index -1: that paints it above
+	 * the card fill but under the text itself, no per-paragraph wrapping needed.
 	 */
-	& #chat .mes > .mes_block.astra-mesBody::after {
+	& #chat .mes > .mes_block.astra-mesBody > .mes_text {
+		isolation: isolate;
+	}
+
+	& #chat .mes > .mes_block.astra-mesBody > .mes_text::after {
 		content: "";
 		position: absolute;
 		top: 0;
 		right: 0;
-		width: min(52%, 240px);
+		width: min(64%, 300px);
 		height: 100%;
+		min-height: 140px;
 		background-image: var(--astra-mes-portrait, none);
 		background-position: top right;
 		background-repeat: no-repeat;
 		background-size: contain;
-		filter: brightness(1.7) contrast(1.1) saturate(0.95);
-		opacity: 0.3;
+		filter: brightness(1.75) contrast(1.1) saturate(0.95);
+		opacity: 0.45;
 		pointer-events: none;
-		z-index: 0;
+		z-index: -1;
 		mask-image: linear-gradient(
 			to left,
 			rgb(0 0 0) 0%,
-			rgb(0 0 0 / 72%) 58%,
+			rgb(0 0 0 / 74%) 55%,
 			transparent 100%
 		);
-	}
-
-	& #chat .mes > .mes_block.astra-mesBody > * {
-		position: relative;
-		z-index: 1;
 	}
 
 	& #chat .mes > .astra-mesActions[data-astra-slot="footer"] {
