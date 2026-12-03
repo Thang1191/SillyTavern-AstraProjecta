@@ -653,11 +653,37 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		color: rgb(248 113 113) !important;
 	}
 
+	/* ---- Tab switching: the pane comes in with a short lift instead of snapping ---- */
+	html.cl-mobile .tab-pane.active {
+		animation: astra-cl-tab-in 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+	}
+
+	@keyframes astra-cl-tab-in {
+		from {
+			opacity: 0;
+			transform: translateY(14px);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html.cl-mobile .tab-pane.active {
+			animation: none;
+		}
+	}
+
 	/* ---- Character detail: hero portrait, floating chat, sheet entry ---- */
-	html.cl-mobile #charModal:not(.hidden) .modal-glass {
+	html.cl-mobile #charModal .modal-glass {
 		position: relative;
 		background: var(--bg-primary) !important;
-		animation: astra-cl-detail-in 320ms cubic-bezier(0.32, 0.72, 0, 1) both;
+	}
+
+	html.cl-mobile .modal-overlay:not(.hidden) > .modal-glass {
+		animation: astra-cl-detail-in 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
 	}
 
 	/* The header rides on top of the portrait instead of pushing it down. */
@@ -739,7 +765,7 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		font-size: 14px;
 		font-weight: 600;
 		box-shadow: 0 14px 36px rgb(0 0 0 / 58%);
-		animation: astra-cl-fab-in 340ms cubic-bezier(0.2, 0.9, 0.3, 1.15) 140ms
+		animation: astra-cl-fab-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1.15) 160ms
 			both;
 	}
 
@@ -750,7 +776,7 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	@keyframes astra-cl-fab-in {
 		from {
 			opacity: 0;
-			transform: translateY(22px) scale(0.8);
+			transform: translateY(44px) scale(0.62);
 		}
 
 		to {
@@ -804,8 +830,8 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 
 	@keyframes astra-cl-detail-in {
 		from {
-			opacity: 0.4;
-			transform: translateY(26px) scale(0.985);
+			opacity: 0;
+			transform: translateY(64px) scale(0.96);
 		}
 
 		to {
@@ -819,6 +845,130 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		html.cl-mobile #charModal #modalChatBtn {
 			animation: none;
 		}
+	}
+
+	/*
+	 * Online previews are provider-owned modals (chub, saucepan, pygmalion …) with
+	 * their own markup, but they all share browse-char-* classes. Give them the
+	 * same treatment: portrait as hero, name over a scrim, import floating.
+	 */
+	html.cl-mobile .browse-char-modal {
+		position: relative;
+	}
+
+	html.cl-mobile .browse-char-modal .modal-header {
+		display: block;
+		height: 46vh;
+		min-height: 0 !important;
+		padding: 0 !important;
+		overflow: hidden;
+		border-bottom: 0 !important;
+		background: var(--bg-secondary);
+	}
+
+	html.cl-mobile .browse-char-modal .browse-char-header-info {
+		display: block;
+		height: 100%;
+		margin: 0 !important;
+		gap: 0;
+		position: static;
+	}
+
+	html.cl-mobile .browse-char-modal .browse-char-avatar {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: center top;
+		border: 0;
+		border-radius: 0;
+	}
+
+	html.cl-mobile .browse-char-modal .browse-char-header-info > div {
+		position: absolute;
+		inset: auto 0 0 0;
+		padding: 18px 16px 16px;
+		background: linear-gradient(
+			to top,
+			rgb(0 0 0 / 88%) 12%,
+			rgb(0 0 0 / 42%) 62%,
+			transparent 100%
+		);
+	}
+
+	html.cl-mobile .browse-char-modal .browse-char-header-info h2 {
+		color: var(--astra-cl-base);
+		font-size: 17px;
+		text-shadow: 0 1px 14px rgb(0 0 0 / 70%);
+		white-space: normal;
+	}
+
+	html.cl-mobile .browse-char-modal .browse-char-meta {
+		display: flex !important;
+		align-items: center;
+		gap: 6px;
+		color: rgb(245 245 245 / 72%);
+	}
+
+	/* Header controls ride the hero; the primary action becomes the thumb button. */
+	html.cl-mobile .browse-char-modal .modal-controls {
+		position: static;
+		margin: 0;
+	}
+
+	html.cl-mobile .browse-char-modal .modal-controls .close-btn {
+		position: absolute;
+		top: 10px;
+		right: 10px;
+		width: 36px;
+		height: 36px;
+		border-radius: 999px;
+		background: rgb(10 10 10 / 55%);
+		color: var(--astra-cl-base);
+		backdrop-filter: blur(6px);
+		-webkit-backdrop-filter: blur(6px);
+	}
+
+	html.cl-mobile .browse-char-modal .modal-controls > .action-btn:not(.primary) {
+		position: absolute;
+		top: 10px;
+		right: 56px;
+	}
+
+	html.cl-mobile .browse-char-modal .modal-controls > .action-btn.primary {
+		position: fixed;
+		top: auto;
+		left: auto;
+		right: 18px;
+		bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+		z-index: 6;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		padding: 14px 22px;
+		min-width: 0;
+		border: 0;
+		border-radius: 999px;
+		background: var(--astra-cl-base);
+		color: var(--astra-cl-on-accent);
+		font-size: 14px;
+		font-weight: 600;
+		box-shadow: 0 14px 36px rgb(0 0 0 / 58%);
+		animation: astra-cl-fab-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1.15) 160ms
+			both;
+	}
+
+	html.cl-mobile
+		.browse-char-modal
+		.modal-controls
+		> .action-btn.primary
+		i {
+		font-size: inherit;
+	}
+
+	html.cl-mobile .browse-char-modal .browse-char-body {
+		padding-bottom: 104px;
 	}
 
 	/* ---- Scrollbars ---- */
