@@ -5,18 +5,23 @@
 /*
  * Vertical portraits. Characters and personas are drawn head to toe, so the
  * top of the image is where the face lives; a centre crop cuts chins off.
- * One rule for SillyTavern's own avatars and Astra's, so the two can't drift.
+ *
+ * This property is contested: SillyTavern's own style.css sets
+ * `.avatar img { object-position: center center }`, toggle-dependent.css and
+ * the assets extension set it again, and GuidedGenerations sets it on its own
+ * avatar class. Several of those sheets are injected after this one, so at
+ * equal specificity the load order picked the winner and some avatars stayed
+ * centred. `!important` settles it once, here, instead of chasing specificity
+ * per surface.
  */
-.avatar img,
-img.avatar,
-.avatar_collage img,
-#avatar_load_preview,
-.astra-chat-avatar__image,
-.astra-chat-avatar__collage-image,
-/* Any other avatar image by class name — the persona button under the composer
-   (`astra-chat-input__avatar-image`) and whatever host gets added next. */
-img[class*="avatar" i] {
-	object-position: center top;
+body .avatar img,
+body img.avatar,
+body .avatar.avatar_collage img,
+body #avatar_load_preview,
+body .astra-chat-avatar__image,
+body .astra-chat-avatar__collage-image,
+body img[class*="avatar" i] {
+	object-position: center top !important;
 }
 
 /* A few native avatars are painted as a background rather than an <img>. */

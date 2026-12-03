@@ -4640,8 +4640,8 @@ body.astra-projecta-mobile-layout[data-astra-projecta-native-popup-active="true"
   color: inherit;
   opacity: 0.45;
 }
-.avatar img, img.avatar, .avatar_collage img, #avatar_load_preview, .astra-chat-avatar__image, .astra-chat-avatar__collage-image, img[class*="avatar" i] {
-  object-position: center top;
+body .avatar img, body img.avatar, body .avatar.avatar_collage img, body #avatar_load_preview, body .astra-chat-avatar__image, body .astra-chat-avatar__collage-image, body img[class*="avatar" i] {
+  object-position: center top !important;
 }
 .avatar, .avatar_collage {
   background-position: center top;
