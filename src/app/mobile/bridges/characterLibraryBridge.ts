@@ -1539,7 +1539,12 @@ export function createCharacterLibraryBridge({
 				ghost
 					.querySelectorAll("[id]")
 					.forEach((node) => node.removeAttribute("id"));
+				// The ghost must not carry `modal-glass`: the sheet rules (position,
+				// visibility) are id-scoped and would out-rank anything we set here.
+				ghost.classList.remove("modal-glass");
 				ghost.className = `${ghost.className} astra-cl-exit-ghost`;
+				ghost.style.position = "fixed";
+				ghost.style.background = style.backgroundColor;
 				ghost.style.top = `${rect.top}px`;
 				ghost.style.left = `${rect.left}px`;
 				ghost.style.width = `${rect.width}px`;
