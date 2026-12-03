@@ -1166,24 +1166,20 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	html.cl-mobile .mobile-online-search-overlay.astra-cl-closing {
 		display: flex !important;
 		pointer-events: none;
-		animation: astra-cl-overlay-out 300ms ease forwards;
+		animation: astra-cl-overlay-out 240ms ease forwards;
 	}
 
 	html.cl-mobile
 		.mobile-online-search-overlay.astra-cl-closing
 		.mobile-online-search-panel {
-		animation: astra-cl-sheet-up-out 300ms cubic-bezier(0.4, 0, 0.2, 1)
+		animation: astra-cl-sheet-up-out 240ms cubic-bezier(0.4, 0, 0.2, 1)
 			forwards;
 	}
 
+	/* Slide only: the scrim already fades the whole thing, and fading twice
+	   collapses the sheet in half the time it takes to travel. */
 	@keyframes astra-cl-sheet-up-out {
-		from {
-			opacity: 1;
-			transform: translateY(0);
-		}
-
 		to {
-			opacity: 0;
 			transform: translateY(-100%);
 		}
 	}
