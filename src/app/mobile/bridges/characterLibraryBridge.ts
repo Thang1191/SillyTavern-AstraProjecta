@@ -28,6 +28,9 @@ export const CHARACTER_LIBRARY_CONTAINER_ID = "charlib-embedded-container";
 export const CHARACTER_LIBRARY_IFRAME_ID = "charlib-embedded-iframe";
 export const ASTRA_CHARACTER_LIBRARY_CLOSE_ID = "astra-charlib-close";
 export const ASTRA_CHARACTER_LIBRARY_THEME_ID = "astra-charlib-theme";
+
+/** Applied to an overlay for the length of its exit animation. */
+const EXITING_CLASS = "astra-cl-closing";
 export const ASTRA_CHARACTER_LIBRARY_EXIT_CLASS = "astra-charlib-closing";
 
 /** Matches `astra-charlib-pane-out` in `mobile-chat-top-bar.css`. */
@@ -762,8 +765,53 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		}
 	}
 
-	/* Exit choreography lives in the bridge: the app hides overlays instantly, so
-	   the animation is driven with the Web Animations API instead of CSS. */
+	/* The bridge holds the overlay on screen for the length of this animation. */
+	html.cl-mobile .modal-overlay.astra-cl-closing {
+		pointer-events: none;
+		animation: astra-cl-overlay-out 240ms ease forwards;
+	}
+
+	html.cl-mobile .modal-overlay.astra-cl-closing .modal-glass {
+		animation: astra-cl-sheet-out 260ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+	}
+
+	@keyframes astra-cl-overlay-out {
+		to {
+			opacity: 0;
+		}
+	}
+
+	@keyframes astra-cl-sheet-out {
+		to {
+			opacity: 0;
+			transform: translateY(28px) scale(0.985);
+		}
+	}
+
+	/* Tab switching: the pane arrives from below instead of just appearing. */
+	html.cl-mobile .tab-pane.active {
+		animation: astra-cl-tab-in 320ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+	}
+
+	@keyframes astra-cl-tab-in {
+		from {
+			opacity: 0;
+			transform: translateY(24px);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html.cl-mobile .modal-overlay.astra-cl-closing,
+		html.cl-mobile .modal-overlay.astra-cl-closing .modal-glass,
+		html.cl-mobile .tab-pane.active {
+			animation: none;
+		}
+	}
 
 	html.cl-mobile .mobile-online-search-overlay .mobile-online-search-panel {
 		transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1), opacity
@@ -865,9 +913,9 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	/* Header controls sit on the art as glass circles. */
 	html.cl-mobile .browse-char-modal .modal-controls {
 		position: absolute;
-		top: 10px;
+		top: 20px;
 		right: auto;
-		left: 10px;
+		left: 16px;
 		z-index: 4;
 		display: flex;
 		gap: 8px;
@@ -950,7 +998,6 @@ export function createCharacterLibraryBridge({
 	let exitTimer: number | null = null;
 	let motionObserver: MutationObserver | null = null;
 	let motionDoc: Document | null = null;
-	const overlayExits = new WeakMap<Element, Animation[]>();
 	/** closing → our slide-out is running; done → the next hide is ours. */
 	const overlayPhase = new WeakMap<Element, "closing" | "done">();
 
@@ -1054,70 +1101,25 @@ export function createCharacterLibraryBridge({
 			win.matchMedia?.("(prefers-reduced-motion: reduce)").matches ??
 			false;
 
-		const animatePaneIn = (pane: HTMLElement) => {
-			if (reduceMotion()) {
-				return;
-			}
-
-			pane.animate(
-				[
-					{ opacity: 0, transform: "translateY(14px)" },
-					{ opacity: 1, transform: "translateY(0)" },
-				],
-				{
-					duration: 260,
-					easing: "cubic-bezier(0.22, 0.61, 0.36, 1)",
-				},
-			);
-		};
-
 		const playOverlayExit = (overlay: HTMLElement) => {
 			if (reduceMotion()) {
 				return;
 			}
 
-			const glass = overlay.querySelector<HTMLElement>(".modal-glass");
-
 			// Re-show first: the class mutation is about to become `display: none`.
+			// The exit itself is a CSS animation on EXITING_CLASS — a class flip is
+			// what actually paints here, script animations did not.
 			overlay.classList.remove("hidden");
+			overlay.classList.add(EXITING_CLASS);
 			overlay.style.pointerEvents = "none";
-
-			const animations = [
-				overlay.animate([{ opacity: 1 }, { opacity: 0 }], {
-					duration: 200,
-					easing: "ease-out",
-					fill: "forwards",
-				}),
-			];
-
-			if (glass) {
-				animations.push(
-					glass.animate(
-						[
-							{ opacity: 1, transform: "translateY(0) scale(1)" },
-							{
-								opacity: 0,
-								transform: "translateY(28px) scale(0.985)",
-							},
-						],
-						{
-							duration: 260,
-							easing: "cubic-bezier(0.4, 0, 0.2, 1)",
-							fill: "forwards",
-						},
-					),
-				);
-			}
-
-			overlayExits.set(overlay, animations);
 			overlayPhase.set(overlay, "closing");
 
 			win.setTimeout(() => {
-				overlayExits.delete(overlay);
-				animations.forEach((animation) => animation.cancel());
 				overlay.style.pointerEvents = "";
+				overlay.classList.remove(EXITING_CLASS);
+				overlayPhase.set(overlay, "done");
 				overlay.classList.add("hidden");
-			}, 260);
+			}, 280);
 		};
 
 		motionObserver = new win.MutationObserver((records) => {
@@ -1125,14 +1127,6 @@ export function createCharacterLibraryBridge({
 				const target = record.target;
 
 				if (!(target instanceof win.HTMLElement)) {
-					continue;
-				}
-
-				if (target.classList.contains("tab-pane")) {
-					if (target.classList.contains("active")) {
-						animatePaneIn(target);
-					}
-
 					continue;
 				}
 
@@ -1152,7 +1146,6 @@ export function createCharacterLibraryBridge({
 				if (stage === "done") {
 					// Our own final hide; clear the bookkeeping and stay closed.
 					overlayPhase.delete(target);
-					overlayExits.delete(target);
 					continue;
 				}
 
