@@ -93,6 +93,7 @@ const CHARACTER_LIBRARY_TOKENS_CSS = `
 		--astra-cl-surface-t5: rgb(255 255 255 / 5%) !important;
 		--astra-cl-surface-t10: rgb(255 255 255 / 10%) !important;
 		--astra-cl-border: rgb(255 255 255 / 8%) !important;
+		--astra-cl-line: rgb(255 255 255) !important;
 		--astra-cl-border-t20: rgb(255 255 255 / 20%) !important;
 		--astra-cl-on-accent: rgb(10 10 10) !important;
 	}
@@ -822,11 +823,12 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		position: absolute;
 		top: 0;
 		left: 0;
-		z-index: 2;
+		z-index: 3;
 		width: 32px;
 		height: 2px;
 		border-radius: 0 0 2px 2px;
-		background: var(--astra-cl-base);
+		background: var(--astra-cl-line);
+		box-shadow: 0 0 8px rgb(255 255 255 / 40%);
 		pointer-events: none;
 		transition: transform 260ms cubic-bezier(0.22, 0.61, 0.36, 1),
 			width 260ms cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -906,7 +908,8 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		width: 0;
 		height: 2px;
 		border-radius: 999px;
-		background: var(--astra-cl-base);
+		background: var(--astra-cl-line);
+		box-shadow: 0 0 6px rgb(255 255 255 / 35%);
 		pointer-events: none;
 		transition: transform 280ms cubic-bezier(0.22, 0.61, 0.36, 1),
 			width 280ms cubic-bezier(0.22, 0.61, 0.36, 1);
