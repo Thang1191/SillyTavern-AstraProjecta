@@ -43,6 +43,15 @@ export interface ResolveCharacterChatAvatarOptions {
 }
 
 const DEFAULT_CHAT_AVATAR = "/img/five.png";
+
+/**
+ * The mark the app itself wears, for the states that have no character or group
+ * to show. The dark variant is the one that reads on Astra's surfaces; builds
+ * that ship only one favicon fall back to the plain variant.
+ */
+export const APP_ICON_URL = "/favicon-dark.svg";
+export const APP_ICON_FALLBACK_URL = "/favicon.svg";
+
 const AVATAR_REVISION_QUERY_PARAM = "astra_avatar_revision";
 const GROUP_DEFAULT_AVATAR_PATTERNS = [
 	/^\/?img\/ai\d+\.png$/i,

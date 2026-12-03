@@ -2,8 +2,10 @@ import * as React from "react";
 
 import { ScrollArea } from "@/components/ui/astra/scroll-area";
 import { AstraChatAvatar } from "@/components/ui/shared/chat-avatar";
-import { UiIcon } from "@/components/ui/shared/icon";
-import { UserRound } from "@/components/ui/shared/icons";
+import {
+	APP_ICON_FALLBACK_URL,
+	APP_ICON_URL,
+} from "@/packages/core/st/chat-avatar";
 import { cn } from "@/lib/utils";
 import { translateAstra } from "@/packages/core/i18n";
 import type { ActivateChatEntity } from "@/packages/core/st/chat-catalog";
@@ -201,7 +203,7 @@ export function AstraMainInterfaceScopeStrip({
 	);
 	const currentLabel = resolveCurrentScopeLabel(currentIdentitySnapshot);
 	const hasCurrentAvatar =
-		currentIdentitySnapshot.thumbnailUrl ||
+		currentIdentitySnapshot.avatarSource !== "fallback" ||
 		currentIdentitySnapshot.groupAvatarUrls.length > 0;
 	const handleActivationSuccess = React.useCallback(() => {
 		onValueChange(FAVORITE_CHAT_ENTITY_CURRENT_CONTEXT_SCOPE_VALUE);
@@ -262,11 +264,28 @@ export function AstraMainInterfaceScopeStrip({
 							loading="eager"
 						/>
 					) : (
-						<UiIcon
+						/*
+						 * No character or group behind this scope — the app mark
+						 * stands in. A person glyph here read as a chat avatar
+						 * that had failed to load.
+						 */
+						<img
+							alt=""
 							aria-hidden={true}
-							className="astra-main-interface__scope-icon"
-							icon={UserRound}
-							size="sm"
+							className="astra-main-interface__scope-avatar-image"
+							draggable={false}
+							loading="eager"
+							onError={(event) => {
+								const image = event.currentTarget;
+
+								if (image.dataset.fallbackApplied === "true") {
+									return;
+								}
+
+								image.dataset.fallbackApplied = "true";
+								image.src = APP_ICON_FALLBACK_URL;
+							}}
+							src={APP_ICON_URL}
 						/>
 					)}
 				</ScopeButton>

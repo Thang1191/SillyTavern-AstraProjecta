@@ -207,7 +207,7 @@ function createIdentitySnapshot(
 	overrides: Partial<CurrentChatIdentitySnapshot> = {},
 ): CurrentChatIdentitySnapshot {
 	return {
-		avatarSource: "fallback",
+		avatarSource: "character-thumbnail",
 		characterId: 0,
 		chatFileName: "chapter-1",
 		entityName: "Hero",
@@ -1019,6 +1019,7 @@ describe("AstraMainInterface", () => {
 		const storeStub = createStoreStub(createSnapshot());
 		const identityStoreStub = createIdentityStoreStub(
 			createIdentitySnapshot({
+				avatarSource: "group-custom-avatar",
 				entityName: "Castle Party",
 				groupId: "castle-party",
 				hasActiveChat: true,
@@ -1055,9 +1056,11 @@ describe("AstraMainInterface", () => {
 		const storeStub = createStoreStub(createSnapshot());
 		const identityStoreStub = createIdentityStoreStub(
 			createIdentitySnapshot({
+				avatarSource: "fallback",
 				entityName: "",
 				hasActiveChat: false,
 				kind: "none",
+				thumbnailUrl: "/img/five.png",
 			}),
 		);
 
@@ -1075,6 +1078,20 @@ describe("AstraMainInterface", () => {
 				}),
 			).getByRole("tab", { name: "Current Character/Group" }),
 		).toHaveAttribute("data-state", "inactive");
+
+		const currentTab = within(
+			screen.getByRole("tablist", {
+				name: "Main UI sections",
+			}),
+		).getByRole("tab", { name: "Current Character/Group" });
+
+		expect(
+			currentTab.querySelector(".astra-chat-avatar"),
+		).not.toBeInTheDocument();
+		expect(currentTab.querySelector("img")).toHaveAttribute(
+			"src",
+			"/favicon-dark.svg",
+		);
 	});
 
 	test("keeps section tab values independent while labels can overlap", () => {

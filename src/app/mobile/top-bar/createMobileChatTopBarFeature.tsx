@@ -4,6 +4,10 @@ import { createRoot } from "react-dom/client";
 
 import { Button } from "@/components/ui/shadcn/button";
 import { AstraChatAvatar } from "@/components/ui/shared/chat-avatar";
+import {
+	APP_ICON_FALLBACK_URL,
+	APP_ICON_URL,
+} from "@/packages/core/st/chat-avatar";
 import { UiIcon } from "@/components/ui/shared/icon";
 import { Equal, Search } from "@/components/ui/shared/icons";
 import { withAstraErrorBoundary } from "@/packages/core/runtime/AstraErrorBoundary";
@@ -63,12 +67,6 @@ import {
 import type { SendFormSillyTavernInterfaceAdapter } from "@/packages/features/chat-session/send-form/contracts/sillyTavernInterface";
 
 const NATIVE_SHELD_ID = "sheld";
-
-/** Luker's own mark, shown in the top bar while no chat is open. */
-const APP_ICON_URL = "/favicon-dark.svg";
-
-/** SillyTavern builds that ship no dark-mode favicon fall back to this one. */
-const APP_ICON_FALLBACK_URL = "/favicon.svg";
 
 interface MainInterfaceStores {
 	chatCatalogStore: ChatCatalogStore;
