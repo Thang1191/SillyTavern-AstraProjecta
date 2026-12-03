@@ -7296,7 +7296,7 @@ body.astra-projecta-mobile-layout #extensionTopBar {
   border-radius: var(--radius-full);
   background: var(--surface-muted-t50);
   box-shadow: none;
-  color: var(--muted-foreground);
+  color: var(--color-base);
   font-size: 0;
   cursor: pointer;
   opacity: 0.85;
