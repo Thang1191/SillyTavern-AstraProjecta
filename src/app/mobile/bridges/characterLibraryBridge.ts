@@ -566,6 +566,7 @@ export function createCharacterLibraryBridge({
 	let shellObserver: MutationObserver | null = null;
 	let observedContainer: HTMLElement | null = null;
 	let previousOpen = false;
+	let closing = false;
 	let retryTimer: number | null = null;
 	let exitTimer: number | null = null;
 
@@ -678,7 +679,7 @@ export function createCharacterLibraryBridge({
 	}
 
 	function isClosing(): boolean {
-		return observedContainer?.classList.contains(EXIT_CLASS) ?? false;
+		return closing;
 	}
 
 	/**
@@ -688,10 +689,11 @@ export function createCharacterLibraryBridge({
 	 * the next paint, so the hidden frame never reaches the screen.
 	 */
 	function playExitAnimation(container: HTMLElement) {
-		if (isClosing()) {
+		if (closing) {
 			return;
 		}
 
+		closing = true;
 		container.classList.add(EXIT_CLASS);
 		container.style.display = "block";
 
@@ -701,9 +703,13 @@ export function createCharacterLibraryBridge({
 				exitTimer = null;
 			}
 
-			container.classList.remove(EXIT_CLASS);
 			container.removeEventListener("animationend", finish);
+			container.classList.remove(EXIT_CLASS);
+			// Hide before the closing flag drops, or the observer reads this
+			// display:none as a fresh close and re-runs the exit forever.
 			container.style.display = "none";
+			previousOpen = false;
+			closing = false;
 		};
 
 		container.addEventListener("animationend", finish, { once: true });
@@ -740,13 +746,12 @@ export function createCharacterLibraryBridge({
 
 		containerObserver = new MutationObserver(() => {
 			const closed = container.style.display === "none";
-			const wasOpen = previousOpen;
 
-			previousOpen = !closed;
-
-			if (closed && wasOpen) {
+			if (closed && previousOpen && !closing) {
 				playExitAnimation(container);
 			}
+
+			previousOpen = !closed && !closing;
 
 			sync();
 			scheduleRetry();
