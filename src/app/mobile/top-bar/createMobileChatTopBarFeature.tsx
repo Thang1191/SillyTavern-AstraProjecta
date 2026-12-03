@@ -50,6 +50,10 @@ import {
 	createTopInfoBarBridge,
 	type TopInfoBarBridge,
 } from "@/app/mobile/top-bar/bridges/topInfoBarBridge";
+import {
+	createCharacterLibraryBridge,
+	type CharacterLibraryBridge,
+} from "@/app/mobile/bridges/characterLibraryBridge";
 import { createDefaultChatMessageSearchStore } from "@/packages/core/st/chatMessageSearch";
 import {
 	MobileChatMessageSearchPanel,
@@ -412,6 +416,7 @@ export function createMobileChatTopBarFeature({
 	let shell: HTMLDivElement | null = null;
 	let topBarHost: HTMLDivElement | null = null;
 	let topInfoBarBridge: TopInfoBarBridge | null = null;
+	let characterLibraryBridge: CharacterLibraryBridge | null = null;
 
 	function mount() {
 		if (root && shell?.isConnected && topBarHost?.isConnected) {
@@ -455,6 +460,10 @@ export function createMobileChatTopBarFeature({
 		topInfoBarBridge?.dispose();
 		topInfoBarBridge = createTopInfoBarBridge({ documentRef });
 		topInfoBarBridge.sync();
+
+		characterLibraryBridge ??= createCharacterLibraryBridge({
+			documentRef,
+		});
 
 		currentChatIdentityStore = createIdentityStore({ documentRef });
 		root = createRoot(topBarHost);
@@ -504,6 +513,9 @@ export function createMobileChatTopBarFeature({
 
 		topInfoBarBridge?.dispose();
 		topInfoBarBridge = null;
+
+		characterLibraryBridge?.dispose();
+		characterLibraryBridge = null;
 
 		restoreSheld();
 		shell?.remove();

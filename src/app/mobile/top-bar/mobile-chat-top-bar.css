@@ -21,6 +21,16 @@ body.astra-projecta-mobile-layout {
 	}
 }
 
+/*
+ * Third-party overlays dock under SillyTavern's top bar using --topBarBlockSize
+ * (ST publishes ~35px from its own header). Astra's header is taller, so publish
+ * ours: otherwise things like Character Library's pane start inside the header
+ * and cover its lower half.
+ */
+body.astra-projecta-mobile-layout {
+	--topBarBlockSize: 52px;
+}
+
 #astra-chat-session-shell {
 	--astra-chat-top-bar-block-size: 52px;
 	box-sizing: border-box;
