@@ -10657,24 +10657,21 @@ body.astra-projecta-mobile-layout {
   & #chat .mes > .mes_block.astra-mesBody > .mes_text {
     isolation: isolate;
   }
-  & #chat .mes > .mes_block.astra-mesBody > .mes_text::after {
-    content: "";
+  & #chat .mes > .mes_block.astra-mesBody > .mes_text > .astra-mesPortrait {
     position: absolute;
     top: 0;
     right: 0;
+    display: block;
+    height: min(100%, 520px);
     width: auto;
-    max-width: min(72%, 340px);
-    height: min(100%, 720px);
-    aspect-ratio: var(--astra-mes-portrait-ratio, 0.5);
-    background-image: var(--astra-mes-portrait, none);
-    background-position: top right;
-    background-repeat: no-repeat;
-    background-size: contain;
+    max-width: min(70%, 300px);
+    object-fit: contain;
     filter: brightness(1.75) contrast(1.1) saturate(0.95);
     opacity: 0.4;
     pointer-events: none;
+    user-select: none;
     z-index: -1;
-    mask-image: linear-gradient(	to bottom,	transparent 0%,	rgb(0 0 0) 9%,	rgb(0 0 0) 78%,	transparent 100%	),	linear-gradient(	to right,	transparent 0%,	rgb(0 0 0) 10%,	rgb(0 0 0) 88%,	transparent 100%	);
+    mask-image: linear-gradient(	to bottom,	transparent 0%,	rgb(0 0 0) 9%,	rgb(0 0 0) 80%,	transparent 100%	),	linear-gradient(	to right,	transparent 0%,	rgb(0 0 0) 10%,	rgb(0 0 0) 86%,	transparent 100%	);
     mask-composite: intersect;
   }
   & #chat .mes > .astra-mesActions[data-astra-slot="footer"] {

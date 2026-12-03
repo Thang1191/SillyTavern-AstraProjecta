@@ -123,8 +123,7 @@ const PROMPT_EXCLUDED_ATTRIBUTE = "data-astra-message-prompt-excluded";
  * returns the message to ST's own markup untouched.
  */
 const PORTRAIT_SOURCE_ATTRIBUTE = "data-astra-portrait-src";
-const PORTRAIT_STYLE_PROPERTY = "--astra-mes-portrait";
-const PORTRAIT_RATIO_PROPERTY = "--astra-mes-portrait-ratio";
+const PORTRAIT_CLASS = "astra-mesPortrait";
 const NATIVE_CONTROL_CLASSES = ["mes_buttons", "mes_edit_buttons"] as const;
 const METADATA_CLASSES = [
 	"mesIDDisplay",
@@ -1345,51 +1344,19 @@ export function createMessageHeaderLayoutFeature({
 
 	function clearMessagePortrait(message: Element) {
 		message.removeAttribute(PORTRAIT_SOURCE_ATTRIBUTE);
-		if (message instanceof HTMLElement) {
-			message.style.removeProperty(PORTRAIT_STYLE_PROPERTY);
-			message.style.removeProperty(PORTRAIT_RATIO_PROPERTY);
-		}
+		message
+			.querySelectorAll(`.${PORTRAIT_CLASS}`)
+			.forEach((portrait) => portrait.remove());
 	}
 
 	/**
 	 * ST paints 2:3 centre crops into the header circles, so the portrait reads
 	 * the message avatar's own source and asks chat-avatar for the uncropped file
 	 * behind it. Anything that is not a thumbnail URL comes back unchanged.
-	 * The art's own aspect ratio rides along as a custom property so CSS can hug
-	 * the image and feather every edge instead of guessing a box.
+	 * It is a real image rather than a background so the element box is exactly
+	 * the artwork: the CSS mask then feathers the picture's own edges instead of
+	 * a guessed rectangle (a taller box left the art's bottom edge razor sharp).
 	 */
-	function syncPortraitRatio(
-		message: HTMLElement,
-		image: HTMLImageElement | null,
-	) {
-		if (!image) {
-			return;
-		}
-
-		const width = image.naturalWidth;
-		const height = image.naturalHeight;
-		if (width > 0 && height > 0) {
-			message.style.setProperty(
-				PORTRAIT_RATIO_PROPERTY,
-				String(width / height),
-			);
-			return;
-		}
-
-		if (image.dataset.astraPortraitRatioBound === "true") {
-			return;
-		}
-
-		image.dataset.astraPortraitRatioBound = "true";
-		image.addEventListener(
-			"load",
-			() => {
-				syncMessagePortrait(message);
-			},
-			{ once: true },
-		);
-	}
-
 	function syncMessagePortrait(message: Element) {
 		if (isUserMessageElement(message)) {
 			clearMessagePortrait(message);
@@ -1402,28 +1369,37 @@ export function createMessageHeaderLayoutFeature({
 				? (avatarImage.getAttribute("src")?.trim() ?? "")
 				: "";
 		const portraitUrl = source ? resolveFullAvatarUrl(source) : "";
+		const textBlock = message.querySelector(
+			":scope > .mes_block.astra-mesBody > .mes_text",
+		);
 
-		if (!portraitUrl) {
+		if (!portraitUrl || !textBlock) {
 			clearMessagePortrait(message);
-			return;
-		}
-
-		if (!(message instanceof HTMLElement)) {
 			return;
 		}
 
 		if (message.getAttribute(PORTRAIT_SOURCE_ATTRIBUTE) !== portraitUrl) {
 			message.setAttribute(PORTRAIT_SOURCE_ATTRIBUTE, portraitUrl);
-			message.style.setProperty(
-				PORTRAIT_STYLE_PROPERTY,
-				`url("${portraitUrl}")`,
-			);
 		}
 
-		syncPortraitRatio(
-			message,
-			avatarImage instanceof HTMLImageElement ? avatarImage : null,
+		const existing = textBlock.querySelector<HTMLImageElement>(
+			`:scope > .${PORTRAIT_CLASS}`,
 		);
+		if (existing) {
+			if (existing.getAttribute("src") !== portraitUrl) {
+				existing.setAttribute("src", portraitUrl);
+			}
+			return;
+		}
+
+		const portrait = documentRef.createElement("img");
+		portrait.className = PORTRAIT_CLASS;
+		portrait.setAttribute("alt", "");
+		portrait.setAttribute("aria-hidden", "true");
+		portrait.setAttribute("decoding", "async");
+		portrait.setAttribute("loading", "lazy");
+		portrait.src = portraitUrl;
+		textBlock.insertBefore(portrait, textBlock.firstChild);
 	}
 
 	function removeMessagePortraits() {
@@ -1435,15 +1411,17 @@ export function createMessageHeaderLayoutFeature({
 	function syncMessageLayout(message: Element) {
 		syncMessagePromptExclusion(message);
 		syncReasoningIcons(message);
-		syncMessagePortrait(message);
 
 		const existingState = states.get(message);
 		if (existingState) {
 			syncMessageMetadata(message, existingState);
-			return;
+		} else {
+			applyMessageLayout(message);
 		}
 
-		applyMessageLayout(message);
+		// Runs after the layout pass: the portrait hangs off `.astra-mesBody`,
+		// which only exists once this message has been through applyMessageLayout.
+		syncMessagePortrait(message);
 	}
 
 	function removeDateDividers() {
