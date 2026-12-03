@@ -7169,6 +7169,13 @@ body.astra-projecta-mobile-layout {
     display: flex;
     flex-direction: column;
     gap: 2px;
+    max-height: min(46vh, 330px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-base-t20) transparent;
+    padding-inline: 2px;
+    margin-inline: -2px;
   }
   & #chat > .welcomePanel .recentChat {
     position: relative;
@@ -7259,7 +7266,8 @@ body.astra-projecta-mobile-layout {
     white-space: nowrap;
   }
   & #chat > .welcomePanel .chatName strong.characterName {
-    flex: 0 1 auto;
+    flex: 0 0 auto;
+    max-width: 100%;
     overflow: hidden;
     font-size: 14px;
     font-weight: 600;
@@ -7270,6 +7278,8 @@ body.astra-projecta-mobile-layout {
     font-size: 15px;
   }
   & #chat > .welcomePanel .chatName > span {
+    flex: 0 1 auto;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
   }
