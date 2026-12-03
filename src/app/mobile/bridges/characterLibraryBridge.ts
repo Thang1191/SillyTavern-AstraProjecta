@@ -1011,12 +1011,24 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	}
 
 	/* Header controls sit on the art as glass circles. */
+	/* A scrim across the top of the portrait so the controls sit on a dark band
+	   instead of straddling the artwork's corner. */
+	html.cl-mobile .browse-char-modal .modal-header::before {
+		content: "";
+		position: absolute;
+		inset: 0 0 auto 0;
+		height: 132px;
+		z-index: 3;
+		pointer-events: none;
+		background: linear-gradient(to bottom, rgb(0 0 0 / 62%), transparent);
+	}
+
 	html.cl-mobile .browse-char-modal .modal-controls {
 		position: absolute;
-		top: 20px;
+		top: 26px;
 		right: auto;
-		left: 16px;
-		z-index: 4;
+		left: 20px;
+		z-index: 5;
 		display: flex;
 		gap: 8px;
 		margin: 0;
