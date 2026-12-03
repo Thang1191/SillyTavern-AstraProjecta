@@ -129,7 +129,7 @@ export function MobileChatMainMenuExtensionShortcuts({
 						label={translateAstra(
 							"sendForm.mainMenu.extensionShortcuts.characterEditorAssistant",
 						)}
-						labelLines={[1, 2]}
+						labelLines={[1, 1, 1]}
 						onClick={() => {
 							requestTool("characterEditor");
 						}}
@@ -140,7 +140,7 @@ export function MobileChatMainMenuExtensionShortcuts({
 						label={translateAstra(
 							"sendForm.mainMenu.extensionShortcuts.completionPresetAssistant",
 						)}
-						labelLines={[1, 2]}
+						labelLines={[1, 1, 1]}
 						onClick={() => {
 							requestTool("completionPreset");
 						}}
