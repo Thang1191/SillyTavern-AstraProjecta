@@ -38,7 +38,7 @@ body.astra-projecta-mobile-layout {
  * through its glass.
  */
 body.astra-projecta-mobile-layout #charlib-embedded-container {
-	background: var(--color-base) !important;
+	background: var(--astra-projecta-theme-surface-base) !important;
 }
 
 body.astra-projecta-mobile-layout #astra-chat-top-bar-host {
@@ -47,7 +47,7 @@ body.astra-projecta-mobile-layout #astra-chat-top-bar-host {
 }
 
 body.astra-projecta-mobile-layout.astra-charlib-open #astra-chat-top-bar-host {
-	background-color: var(--color-base);
+	background-color: var(--astra-projecta-theme-surface-base);
 }
 
 @media (prefers-reduced-motion: no-preference) {

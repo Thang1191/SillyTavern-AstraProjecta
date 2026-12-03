@@ -7110,14 +7110,14 @@ body.astra-projecta-mobile-layout {
   --topBarBlockSize: 52px;
 }
 body.astra-projecta-mobile-layout #charlib-embedded-container {
-  background: var(--color-base) !important;
+  background: var(--astra-projecta-theme-surface-base) !important;
 }
 body.astra-projecta-mobile-layout #astra-chat-top-bar-host {
   background-color: transparent;
   transition: background-color 220ms ease;
 }
 body.astra-projecta-mobile-layout.astra-charlib-open #astra-chat-top-bar-host {
-  background-color: var(--color-base);
+  background-color: var(--astra-projecta-theme-surface-base);
 }
 @media (prefers-reduced-motion: no-preference) {
   body.astra-projecta-mobile-layout #charlib-embedded-container {
