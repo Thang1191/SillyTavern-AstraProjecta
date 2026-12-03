@@ -2036,7 +2036,7 @@ describe("MobileChatMainMenuDrawer", () => {
 					".astra-chat-main-menu-drawer__tile-title-line",
 				),
 			).map((line) => line.textContent),
-		).toEqual(["Character", "Editor Assistant"]);
+		).toEqual(["Character", "Editor", "Assistant"]);
 		fireEvent.click(characterEditorButton);
 		expect(onRequestWorkbenchTool).toHaveBeenCalledWith("characterEditor");
 
@@ -2049,6 +2049,13 @@ describe("MobileChatMainMenuDrawer", () => {
 			"id",
 			"astra-chat-main-menu-completion-preset-shortcut",
 		);
+		expect(
+			Array.from(
+				completionPresetButton.querySelectorAll(
+					".astra-chat-main-menu-drawer__tile-title-line",
+				),
+			).map((line) => line.textContent),
+		).toEqual(["Completion", "Preset", "Assistant"]);
 		fireEvent.click(completionPresetButton);
 		expect(onRequestWorkbenchTool).toHaveBeenCalledWith("completionPreset");
 
