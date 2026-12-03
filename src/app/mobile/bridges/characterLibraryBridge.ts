@@ -749,12 +749,13 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	}
 
 	/* Chat becomes a thumb-reachable floating button over the sheet. */
-	html.cl-mobile #charModal #modalChatBtn {
+	html.cl-mobile #charModal #modalChatBtn,
+	html.cl-mobile #charModal .astra-cl-exit-fab {
 		position: fixed;
 		right: 18px;
 		bottom: calc(18px + env(safe-area-inset-bottom, 0px));
 		z-index: 6;
-		display: inline-flex;
+		display: inline-flex !important;
 		align-items: center;
 		gap: 8px;
 		padding: 14px 22px;
@@ -769,7 +770,8 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 			both;
 	}
 
-	html.cl-mobile #charModal #modalChatBtn i {
+	html.cl-mobile #charModal #modalChatBtn i,
+	html.cl-mobile #charModal .astra-cl-exit-fab i {
 		/* The glyph sits on a white pill; the app paints it white. */
 		color: var(--astra-cl-on-accent) !important;
 		background-color: currentColor;
@@ -930,7 +932,15 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		   inside an invisible parent and the close reads as a snap. */
 		opacity: 1;
 		pointer-events: none;
+		transition: none !important;
 		animation: astra-cl-overlay-out 380ms ease forwards;
+	}
+
+	html.cl-mobile .modal-overlay.astra-cl-closing.astra-cl-ghosted {
+		/* Let the ghost carry its own opacity curve without multiplying against a
+		   fading parent overlay. */
+		opacity: 1 !important;
+		animation: astra-cl-scrim-out 380ms ease forwards;
 	}
 
 	html.cl-mobile .modal-overlay.astra-cl-closing * {
@@ -957,11 +967,31 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	html.cl-mobile .astra-cl-exit-ghost {
 		position: fixed;
 		z-index: 9;
+		display: flex;
+		flex-direction: column;
 		margin: 0;
 		overflow: hidden;
+		box-sizing: border-box;
 		pointer-events: none;
 		animation: astra-cl-sheet-out 380ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
 		will-change: transform, opacity;
+	}
+
+	html.cl-mobile .astra-cl-exit-ghost * {
+		animation: none !important;
+	}
+
+	html.cl-mobile .astra-cl-exit-ghost .astra-cl-exit-close {
+		display: inline-flex !important;
+	}
+
+	html.cl-mobile .astra-cl-exit-ghost.header-collapsed .modal-header {
+		max-height: 0 !important;
+		min-height: 0 !important;
+		padding-top: 0 !important;
+		padding-bottom: 0 !important;
+		opacity: 0;
+		border-bottom-color: transparent !important;
 	}
 
 	@keyframes astra-cl-overlay-out {
@@ -970,13 +1000,23 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		}
 	}
 
+	@keyframes astra-cl-scrim-out {
+		to {
+			background-color: transparent;
+		}
+	}
+
 	@keyframes astra-cl-sheet-out {
-		from {
+		0% {
 			opacity: 1;
 			transform: translateY(0) scale(1);
 		}
 
-		to {
+		35% {
+			opacity: 0.85;
+		}
+
+		100% {
 			opacity: 0;
 			transform: translateY(64px) scale(0.96);
 		}
@@ -1423,6 +1463,48 @@ export function createCharacterLibraryBridge({
 
 		doc.addEventListener("click", onTabClick, true);
 
+		const openState = new WeakMap<HTMLElement, boolean>();
+		const exitTimers = new WeakMap<HTMLElement, number>();
+
+		doc.querySelectorAll<HTMLElement>(
+			".modal-overlay, .mobile-online-search-overlay",
+		).forEach((overlay) => {
+			openState.set(overlay, !overlay.classList.contains("hidden"));
+		});
+
+		const clearExitState = (overlay: HTMLElement) => {
+			const timer = exitTimers.get(overlay);
+			if (timer !== undefined) {
+				win.clearTimeout(timer);
+				exitTimers.delete(overlay);
+			}
+
+			overlay
+				.querySelectorAll(".astra-cl-exit-ghost")
+				.forEach((node) => node.remove());
+
+			// Guard every classList write: Blink queues a MutationRecord for
+			// attributeName="class" even when classList.remove() is a no-op, which
+			// turns an unconditional remove inside motionObserver into an infinite
+			// synchronous microtask loop on open.
+			const stale: string[] = [];
+			if (overlay.classList.contains(EXITING_CLASS)) {
+				stale.push(EXITING_CLASS);
+			}
+			if (overlay.classList.contains("astra-cl-ghosted")) {
+				stale.push("astra-cl-ghosted");
+			}
+			if (stale.length > 0) {
+				overlay.classList.remove(...stale);
+			}
+
+			if (overlay.style.pointerEvents) {
+				overlay.style.pointerEvents = "";
+			}
+			delete overlay.dataset.astraClosing;
+			delete overlay.dataset.astraGhost;
+		};
+
 		/* Do not wait for the observer: by the time the app has added `hidden` the
 		   sheet may already have painted closed. Starting on the close control
 		   itself means the closing class is in place before that mutation. */
@@ -1443,7 +1525,10 @@ export function createCharacterLibraryBridge({
 				".modal-overlay, .mobile-online-search-overlay",
 			);
 
-			if (overlay instanceof win.HTMLElement) {
+			if (
+				overlay instanceof win.HTMLElement &&
+				!overlay.classList.contains("editing-unlocked")
+			) {
 				playSnapshotExit(overlay);
 			}
 		};
@@ -1458,7 +1543,11 @@ export function createCharacterLibraryBridge({
 
 			doc.querySelectorAll<HTMLElement>(
 				".modal-overlay:not(.hidden), .mobile-online-search-overlay:not(.hidden)",
-			).forEach((overlay) => playOverlayExit(overlay));
+			).forEach((overlay) => {
+				if (!overlay.classList.contains("editing-unlocked")) {
+					playSnapshotExit(overlay);
+				}
+			});
 		};
 
 		doc.addEventListener("click", onCloseClick, true);
@@ -1517,9 +1606,12 @@ export function createCharacterLibraryBridge({
 		 * only ever shows an empty box. Clone it first and animate the clone.
 		 */
 		const playSnapshotExit = (overlay: HTMLElement) => {
-			if (overlay.dataset.astraClosing) {
+			if (overlay.dataset.astraClosing === "closing") {
 				return;
 			}
+
+			clearExitState(overlay);
+			openState.set(overlay, false);
 
 			const glass = overlay.querySelector<HTMLElement>(".modal-glass");
 			let ghost: HTMLElement | null = null;
@@ -1527,22 +1619,31 @@ export function createCharacterLibraryBridge({
 			if (glass) {
 				const rect = glass.getBoundingClientRect();
 				const style = win.getComputedStyle(glass);
+				const liveBody =
+					glass.querySelector<HTMLElement>(".modal-body");
+				const bodyScrollTop = liveBody?.scrollTop ?? 0;
 
 				ghost = glass.cloneNode(true) as HTMLElement;
 				ghost
 					.querySelectorAll<HTMLElement>(
-						"#modalChatBtn, .modal-controls",
+						".modal-controls > *:not(#modalClose):not(#modalChatBtn)",
 					)
 					.forEach((node) => {
 						node.remove();
 					});
+				ghost
+					.querySelector("#modalChatBtn")
+					?.classList.add("astra-cl-exit-fab");
+				ghost
+					.querySelector("#modalClose")
+					?.classList.add("astra-cl-exit-close");
 				ghost
 					.querySelectorAll("[id]")
 					.forEach((node) => node.removeAttribute("id"));
 				// The ghost must not carry `modal-glass`: the sheet rules (position,
 				// visibility) are id-scoped and would out-rank anything we set here.
 				ghost.classList.remove("modal-glass");
-				ghost.className = `${ghost.className} astra-cl-exit-ghost`;
+				ghost.classList.add("astra-cl-exit-ghost");
 				ghost.style.position = "fixed";
 				ghost.style.background = style.backgroundColor;
 				ghost.style.top = `${rect.top}px`;
@@ -1551,6 +1652,13 @@ export function createCharacterLibraryBridge({
 				ghost.style.height = `${rect.height}px`;
 				ghost.style.borderRadius = style.borderTopLeftRadius;
 				overlay.appendChild(ghost);
+				if (bodyScrollTop > 0) {
+					const ghostBody =
+						ghost.querySelector<HTMLElement>(".modal-body");
+					if (ghostBody) {
+						ghostBody.scrollTop = bodyScrollTop;
+					}
+				}
 				overlay.classList.add("astra-cl-ghosted");
 			}
 
@@ -1559,35 +1667,11 @@ export function createCharacterLibraryBridge({
 			overlay.dataset.astraClosing = "closing";
 			overlay.dataset.astraGhost = ghost ? "1" : "";
 
-			win.setTimeout(() => {
-				overlay
-					.querySelectorAll(".astra-cl-exit-ghost")
-					.forEach((node) => node.remove());
-				overlay.classList.remove("astra-cl-ghosted");
-				overlay.style.pointerEvents = "";
-				delete overlay.dataset.astraGhost;
-				overlay.dataset.astraClosing = "done";
-				overlay.classList.remove(EXITING_CLASS);
+			const timer = win.setTimeout(() => {
+				exitTimers.delete(overlay);
+				clearExitState(overlay);
 			}, 420);
-		};
-
-		const playOverlayExit = (overlay: HTMLElement) => {
-			if (overlay.dataset.astraClosing) {
-				return;
-			}
-
-			// Never touch the app's `hidden` class: it stays exactly as the app set
-			// it, so a re-open cannot race our timer. The closing class only forces
-			// the sheet back on screen long enough for the keyframes to paint.
-			overlay.classList.add(EXITING_CLASS);
-			overlay.style.pointerEvents = "none";
-			overlay.dataset.astraClosing = "closing";
-
-			win.setTimeout(() => {
-				overlay.style.pointerEvents = "";
-				overlay.dataset.astraClosing = "done";
-				overlay.classList.remove(EXITING_CLASS);
-			}, 420);
+			exitTimers.set(overlay, timer);
 		};
 
 		motionObserver = new win.MutationObserver((records) => {
@@ -1626,26 +1710,27 @@ export function createCharacterLibraryBridge({
 					continue;
 				}
 
-				if (!target.classList.contains("modal-overlay")) {
+				if (
+					!target.matches(
+						".modal-overlay, .mobile-online-search-overlay",
+					)
+				) {
 					continue;
 				}
 
-				const hidden = target.classList.contains("hidden");
+				const nowOpen = !target.classList.contains("hidden");
+				const prevOpen = openState.get(target);
 
-				if (!hidden) {
+				if (prevOpen === nowOpen) {
+					continue;
+				}
+
+				openState.set(target, nowOpen);
+
+				if (nowOpen) {
 					// The app is opening it: drop any exit still in flight so the new
 					// card is not stuck mid slide-out.
-					if (target instanceof win.HTMLElement) {
-						target
-							.querySelectorAll(".astra-cl-exit-ghost")
-							.forEach((node) => node.remove());
-						target.classList.remove(
-							EXITING_CLASS,
-							"astra-cl-ghosted",
-						);
-						target.style.pointerEvents = "";
-						delete target.dataset.astraClosing;
-					}
+					clearExitState(target);
 
 					// A freshly opened sheet re-renders the tab strip, which drops the
 					// injected underline, so put it back once layout settles.
@@ -1655,20 +1740,9 @@ export function createCharacterLibraryBridge({
 					continue;
 				}
 
-				const stage = target.dataset.astraClosing;
-
-				if (stage === "done") {
-					// Our own final hide; clear the bookkeeping and stay closed.
-					delete target.dataset.astraClosing;
-					continue;
+				if (!target.dataset.astraClosing) {
+					playSnapshotExit(target);
 				}
-
-				if (stage === "closing") {
-					// Our own class flip while the exit is running.
-					continue;
-				}
-
-				playSnapshotExit(target);
 			}
 		});
 
@@ -1686,7 +1760,12 @@ export function createCharacterLibraryBridge({
 			const wrapped = function (this: unknown, ...args: unknown[]) {
 				const overlay = doc.getElementById("charModal");
 
-				if (overlay && !overlay.classList.contains("hidden")) {
+				if (
+					overlay &&
+					!overlay.classList.contains("hidden") &&
+					(name === "closeModal" ||
+						!overlay.classList.contains("editing-unlocked"))
+				) {
 					playSnapshotExit(overlay);
 				}
 
