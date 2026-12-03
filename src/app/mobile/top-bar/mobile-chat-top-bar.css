@@ -300,29 +300,30 @@ body.astra-projecta-mobile-layout #extensionTopBar {
 	stroke-width: 2;
 }
 
-/* The chat name now opens the chat list; the chrome stays Astra's. */
-.astra-chat-top-bar__name[data-astra-chat-picker="true"] {
-	cursor: pointer;
+/* The chat name opens the chat list; the chrome stays Astra's. */
+.astra-chat-top-bar__identity {
+	position: relative;
 }
 
 /*
- * The real <select> from TopInfoBar, parked inside the name. Invisible but
- * focusable: tapping the name calls showPicker() on it.
+ * The real <select> from TopInfoBar, laid transparently over the chat name: a tap
+ * lands on the select itself, so the browser opens its own chat list. `showPicker()`
+ * is missing in some mobile browsers, and this needs no gesture rules.
  */
 body.astra-projecta-mobile-layout
 	#extensionTopBarChatName.astra-chat-top-bar__chat-picker {
 	position: absolute;
-	inset: 0 auto auto 0;
-	width: 100%;
-	height: 100%;
+	inset: 0 0 0 42px;
+	z-index: 2;
+	width: auto;
+	height: auto;
 	min-width: 0;
 	margin: 0;
 	padding: 0;
-	overflow: hidden;
 	border: 0;
 	background: transparent;
+	appearance: none;
 	color: transparent;
 	opacity: 0;
-	pointer-events: none;
-	appearance: none;
+	cursor: pointer;
 }

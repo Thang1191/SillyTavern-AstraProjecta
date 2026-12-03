@@ -4,15 +4,22 @@
  * chat manager, new chat, rename, delete, close.
  *
  * Astra keeps only the chat-scoped controls, and not as a second row:
- *   - the chat picker moves onto Astra's own chat name — tapping the name opens
- *     the same native `<select>` popup, so the look stays Astra's
+ *   - the chat picker becomes the chat name: the extension's own `<select>` is
+ *     parked invisibly over the name, so tapping the name opens the native chat
+ *     list while the look stays Astra's
  *   - rename / delete / close join the header's action group, right of search
  *   - the rest of the bar is hidden by `mobile-chat-top-bar.css`
  *
- * The controls are the extension's own nodes: its listeners, i18n and
+ * The controls are the extension's own nodes — its listeners, i18n and
  * `not-in-chat` state keep working because it holds module-level references
- * rather than querying inside the bar. `restore()` puts every node back where
- * TopInfoBar built it.
+ * rather than querying inside the bar. `restore()` puts every node back.
+ *
+ * Two things this has to survive:
+ *   - React owning the header: opening the message-search panel unmounts the
+ *     whole row, detaching these nodes. They are held by reference and re-adopted
+ *     on the next sync instead of being looked up again.
+ *   - TopInfoBar loading before or after Astra boots: hence the observer plus the
+ *     retries.
  *
  * Absent extension ⇒ every lookup misses and every operation is a no-op.
  */
@@ -27,7 +34,7 @@ import {
 export const TOP_INFO_BAR_ID = "extensionTopBar";
 export const TOP_INFO_BAR_CHAT_PICKER_ID = "extensionTopBarChatName";
 export const NATIVE_CHAT_ID = "chat";
-export const ASTRA_CHAT_NAME_SELECTOR = ".astra-chat-top-bar__name";
+export const ASTRA_CHAT_IDENTITY_SELECTOR = ".astra-chat-top-bar__identity";
 export const ASTRA_CHAT_PICKER_CLASS = "astra-chat-top-bar__chat-picker";
 
 /** Adopted controls, in header order (rename → delete → close). */
@@ -64,8 +71,13 @@ export function createTopInfoBarBridge({
 } = {}): TopInfoBarBridge {
 	let observer: MutationObserver | null = null;
 	let timerId: number | null = null;
-	let chatNameElement: HTMLElement | null = null;
-	let pickerHandler: ((event: Event) => void) | null = null;
+
+	/**
+	 * Nodes are captured once and then owned by reference: the header unmounts
+	 * while the message-search panel is open, and a document lookup would lose
+	 * them for good.
+	 */
+	const captured = new Map<string, HTMLElement>();
 
 	const view = documentRef.defaultView ?? window;
 
@@ -82,74 +94,55 @@ export function createTopInfoBarBridge({
 		return nodes[0] ?? null;
 	}
 
+	function capture(id: string): HTMLElement | null {
+		const existing = captured.get(id);
+		if (existing) {
+			return existing;
+		}
+
+		const found = resolve(id);
+		if (found) {
+			captured.set(id, found);
+		}
+
+		return found;
+	}
+
 	function resolveActionsHost(): HTMLElement | null {
 		return documentRef.getElementById(
 			ASTRA_CHAT_TOP_BAR_FOREIGN_ACTIONS_ID,
 		);
 	}
 
-	function resolveChatName(): HTMLElement | null {
-		const node = documentRef.querySelector(ASTRA_CHAT_NAME_SELECTOR);
+	function resolveIdentity(): HTMLElement | null {
+		const node = documentRef.querySelector(ASTRA_CHAT_IDENTITY_SELECTOR);
 		return isHTMLElement(node) ? node : null;
 	}
 
-	function resolvePicker(): HTMLSelectElement | null {
-		const node = resolve(TOP_INFO_BAR_CHAT_PICKER_ID);
-		return node instanceof HTMLSelectElement ? node : null;
-	}
-
 	/**
-	 * The picker stays a real `<select>` so the extension's `change` listener keeps
-	 * working, but it is parked invisibly inside the chat name and opened through
-	 * `showPicker()` — the shown list is the extension's own chat list.
+	 * The picker is a real `<select>` so the extension's `change` listener keeps
+	 * working. It is laid over the chat name at full size but fully transparent,
+	 * so a tap lands on the select itself and the browser opens the native list —
+	 * `showPicker()` is unavailable in some mobile browsers, and this needs no
+	 * gesture rules to work.
+	 *
+	 * It hangs off the identity row rather than inside the name element: React
+	 * rewrites that div's text when the chat changes, which would wipe it.
 	 */
-	function adoptPicker(picker: HTMLSelectElement, name: HTMLElement) {
+	function adoptPicker(): HTMLSelectElement | null {
+		const picker = capture(TOP_INFO_BAR_CHAT_PICKER_ID);
+		if (!(picker instanceof HTMLSelectElement)) {
+			return null;
+		}
+
 		picker.classList.add(ASTRA_CHAT_PICKER_CLASS);
 
-		if (picker.parentElement !== name) {
-			name.appendChild(picker);
+		const identity = resolveIdentity();
+		if (identity && picker.parentElement !== identity) {
+			identity.appendChild(picker);
 		}
 
-		if (chatNameElement === name && pickerHandler) {
-			return;
-		}
-
-		detachPickerHandler();
-		chatNameElement = name;
-		pickerHandler = (event: Event) => {
-			if (event.type === "keydown") {
-				const key = (event as KeyboardEvent).key;
-				if (key !== "Enter" && key !== " ") {
-					return;
-				}
-			}
-
-			event.preventDefault();
-			event.stopPropagation();
-
-			try {
-				picker.showPicker?.();
-			} catch {
-				// showPicker only opens inside a user gesture; the click already is one.
-			}
-		};
-
-		name.dataset.astraChatPicker = "true";
-		name.setAttribute("aria-haspopup", "listbox");
-		name.addEventListener("click", pickerHandler);
-		name.addEventListener("keydown", pickerHandler);
-	}
-
-	function detachPickerHandler() {
-		if (chatNameElement && pickerHandler) {
-			chatNameElement.removeEventListener("click", pickerHandler);
-			chatNameElement.removeEventListener("keydown", pickerHandler);
-			delete chatNameElement.dataset.astraChatPicker;
-			chatNameElement.removeAttribute("aria-haspopup");
-		}
-
-		chatNameElement = null;
-		pickerHandler = null;
+		return picker;
 	}
 
 	function sync() {
@@ -157,7 +150,7 @@ export function createTopInfoBarBridge({
 
 		if (host) {
 			for (const id of TOP_INFO_BAR_ACTION_IDS) {
-				const control = resolve(id);
+				const control = capture(id);
 				if (!control || control.parentElement === host) {
 					continue;
 				}
@@ -166,12 +159,7 @@ export function createTopInfoBarBridge({
 			}
 		}
 
-		const picker = resolvePicker();
-		const name = resolveChatName();
-		if (picker && name) {
-			adoptPicker(picker, name);
-		}
-
+		adoptPicker();
 		iconSlots.sync();
 	}
 
@@ -204,36 +192,35 @@ export function createTopInfoBarBridge({
 	}
 
 	function restore() {
-		detachPickerHandler();
-
 		const bar = resolve(TOP_INFO_BAR_ID);
 		const sheld = documentRef.getElementById(NATIVE_SHELD_ID);
-		if (!bar || !isHTMLElement(sheld)) {
-			return;
-		}
 
-		for (const id of TOP_INFO_BAR_ACTION_IDS) {
-			const control = resolve(id);
-			if (!control || control.parentElement === bar) {
-				continue;
+		if (bar) {
+			for (const id of TOP_INFO_BAR_ACTION_IDS) {
+				const control = captured.get(id) ?? resolve(id);
+				if (!control || control.parentElement === bar) {
+					continue;
+				}
+
+				bar.appendChild(control);
 			}
 
-			bar.appendChild(control);
-		}
+			const picker = captured.get(TOP_INFO_BAR_CHAT_PICKER_ID);
+			if (picker && picker.parentElement !== bar) {
+				bar.insertBefore(picker, bar.firstChild);
+			}
 
-		const picker = resolvePicker();
-		if (picker && picker.parentElement !== bar) {
-			bar.insertBefore(picker, bar.firstChild);
-		}
+			picker?.classList.remove(ASTRA_CHAT_PICKER_CLASS);
 
-		if (bar.parentElement !== sheld) {
-			const chat = documentRef.getElementById(NATIVE_CHAT_ID);
-			sheld.insertBefore(
-				bar,
-				isHTMLElement(chat) && chat.parentElement === sheld
-					? chat
-					: null,
-			);
+			if (isHTMLElement(sheld) && bar.parentElement !== sheld) {
+				const chat = documentRef.getElementById(NATIVE_CHAT_ID);
+				sheld.insertBefore(
+					bar,
+					isHTMLElement(chat) && chat.parentElement === sheld
+						? chat
+						: null,
+				);
+			}
 		}
 	}
 
@@ -249,6 +236,7 @@ export function createTopInfoBarBridge({
 
 			iconSlots.dispose();
 			restore();
+			captured.clear();
 		},
 		restore,
 		sync,

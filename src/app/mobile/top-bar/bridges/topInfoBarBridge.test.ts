@@ -10,7 +10,9 @@ function buildDocument() {
 	document.body.innerHTML = `
 		<div id="astra-chat-session-shell">
 			<div id="astra-chat-top-bar-host">
-				<div class="astra-chat-top-bar__name">Hero</div>
+				<div class="astra-chat-top-bar__identity">
+					<div class="astra-chat-top-bar__name">Hero</div>
+				</div>
 				<div id="astra-chat-top-bar-actions">
 					<button type="button" id="astra-search-action"></button>
 					<span id="astra-chat-top-bar-foreign-actions"></span>
@@ -36,6 +38,9 @@ function buildDocument() {
 			"astra-chat-top-bar-foreign-actions",
 		) as HTMLElement,
 		bar: document.getElementById(TOP_INFO_BAR_ID) as HTMLElement,
+		identity: document.querySelector(
+			".astra-chat-top-bar__identity",
+		) as HTMLElement,
 		chat: document.getElementById("chat") as HTMLElement,
 		name: document.querySelector(
 			".astra-chat-top-bar__name",
@@ -76,25 +81,63 @@ describe("createTopInfoBarBridge", () => {
 		bridge.dispose();
 	});
 
-	test("parks the chat picker inside the chat name and opens it on tap", () => {
-		const { name, picker } = buildDocument();
+	test("lays the chat picker over the chat name", () => {
+		const { identity, picker } = buildDocument();
 		const bridge = createTopInfoBarBridge({ documentRef: document });
-		const showPicker = vi.fn();
-		Object.assign(picker, { showPicker });
 
 		bridge.sync();
 
-		expect(picker.parentElement).toBe(name);
+		// Not inside the name: React rewrites that div's text on chat changes.
+		expect(picker.parentElement).toBe(identity);
 		expect(picker.classList.contains(ASTRA_CHAT_PICKER_CLASS)).toBe(true);
-		expect(name.dataset.astraChatPicker).toBe("true");
-
-		name.click();
-
-		expect(showPicker).toHaveBeenCalledTimes(1);
 
 		bridge.dispose();
 
-		expect(name.dataset.astraChatPicker).toBeUndefined();
+		expect(picker.classList.contains(ASTRA_CHAT_PICKER_CLASS)).toBe(false);
+	});
+
+	test("re-adopts the controls when the header is unmounted and rebuilt", () => {
+		const { actionsHost, picker } = buildDocument();
+		const bridge = createTopInfoBarBridge({ documentRef: document });
+		bridge.sync();
+
+		// Message-search panel replaces the whole header row, then closes again.
+		actionsHost.remove();
+		document
+			.querySelector(".astra-chat-top-bar__identity")
+			?.replaceWith(document.createElement("div"));
+
+		bridge.sync();
+
+		const rebuilt = document.createElement("div");
+		rebuilt.id = "astra-chat-top-bar-foreign-actions";
+		document
+			.getElementById("astra-chat-top-bar-actions")
+			?.appendChild(rebuilt);
+
+		const identity = document.querySelector(
+			".astra-chat-top-bar__identity",
+		);
+		if (!identity) {
+			const fresh = document.createElement("div");
+			fresh.className = "astra-chat-top-bar__identity";
+			document
+				.getElementById("astra-chat-top-bar-host")
+				?.appendChild(fresh);
+		}
+
+		bridge.sync();
+
+		expect(Array.from(rebuilt.children).map((node) => node.id)).toEqual([
+			"extensionTopBarRenameChat",
+			"extensionTopBarDeleteChat",
+			"extensionTopBarCloseChat",
+		]);
+		expect(picker.parentElement?.className).toBe(
+			"astra-chat-top-bar__identity",
+		);
+
+		bridge.dispose();
 	});
 
 	test("swaps the Font Awesome glyph for an Astra icon", () => {

@@ -7322,24 +7322,24 @@ body.astra-projecta-mobile-layout #extensionTopBar {
   height: 16px;
   stroke-width: 2;
 }
-.astra-chat-top-bar__name[data-astra-chat-picker="true"] {
-  cursor: pointer;
+.astra-chat-top-bar__identity {
+  position: relative;
 }
 body.astra-projecta-mobile-layout	#extensionTopBarChatName.astra-chat-top-bar__chat-picker {
   position: absolute;
-  inset: 0 auto auto 0;
-  width: 100%;
-  height: 100%;
+  inset: 0 0 0 42px;
+  z-index: 2;
+  width: auto;
+  height: auto;
   min-width: 0;
   margin: 0;
   padding: 0;
-  overflow: hidden;
   border: 0;
   background: transparent;
+  appearance: none;
   color: transparent;
   opacity: 0;
-  pointer-events: none;
-  appearance: none;
+  cursor: pointer;
 }
 .astra-main-interface-panel__header {
   display: flex;
