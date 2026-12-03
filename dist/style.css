@@ -7355,7 +7355,7 @@ body.astra-projecta-mobile-layout {
     border-radius: 8px;
     background: transparent;
     color: var(--color-muted);
-    opacity: 0.72;
+    opacity: 0.88;
     cursor: pointer;
     transition: opacity 140ms ease,	background 140ms ease,	color 140ms ease;
   }

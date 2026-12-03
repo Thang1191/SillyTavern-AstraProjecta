@@ -6,7 +6,7 @@
 	"optional": [],
 	"js": "bootstrap.js",
 	"author": "RivelleDays",
-	"version": "2.0.2",
+	"version": "2.0.3",
 	"homePage": "https://github.com/Thang1191/SillyTavern-AstraProjecta",
 	"license": "AGPL-3.0",
 	"auto_update": true
