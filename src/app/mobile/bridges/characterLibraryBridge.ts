@@ -717,6 +717,8 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		position: absolute;
 		top: 10px;
 		left: 12px;
+		/* The app centres it with translateY(-50%) from top: 32px. */
+		transform: none;
 		display: flex;
 		align-items: center;
 		justify-content: center;
