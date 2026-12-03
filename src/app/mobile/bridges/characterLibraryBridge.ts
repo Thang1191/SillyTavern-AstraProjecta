@@ -760,9 +760,9 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	}
 
 	/*
-	 * Exit choreography. The extension closes by adding `.hidden`, whose
-	 * `display: none` paints instantly and would swallow any animation, so display
-	 * itself is transitioned with `allow-discrete`: the flip to `display: none` is
+	 * Exit choreography. The extension closes by adding the hidden class, whose
+	 * display:none paints instantly and would swallow any animation, so display
+	 * itself is transitioned with allow-discrete: the flip to display:none is
 	 * deferred until the fade has finished. Browsers without support simply snap,
 	 * as before.
 	 */
