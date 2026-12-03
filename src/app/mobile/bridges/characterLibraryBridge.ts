@@ -1223,6 +1223,12 @@ export function createCharacterLibraryBridge({
 				return;
 			}
 
+			// A hidden sheet measures zero; try again once it has layout.
+			if (active.offsetWidth < 24) {
+				win.requestAnimationFrame(() => syncTabLine(nav));
+				return;
+			}
+
 			// Inset the underline so it reads as a line under the label, not the
 			// full width of the hit target.
 			const inset = 12;
@@ -1343,6 +1349,13 @@ export function createCharacterLibraryBridge({
 
 		syncAllTabLines();
 		win.addEventListener("resize", syncAllTabLines);
+
+		if (typeof win.ResizeObserver === "function") {
+			const tabResize = new win.ResizeObserver(syncAllTabLines);
+			doc.querySelectorAll(".tab-nav").forEach((nav) =>
+				tabResize.observe(nav),
+			);
+		}
 		win.setTimeout(syncAllTabLines, 120);
 		win.setTimeout(syncAllTabLines, 600);
 
