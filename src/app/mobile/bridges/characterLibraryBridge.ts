@@ -243,10 +243,10 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 
 	/* ---- Bottom navigation: glass bar, tinted pill instead of an underline ---- */
 	html.cl-mobile .mobile-bottom-nav {
-		background: var(--glass-bg);
+		background: rgb(23 23 23 / 62%);
 		border-top: 1px solid var(--astra-cl-border);
-		backdrop-filter: blur(14px) saturate(1.1);
-		-webkit-backdrop-filter: blur(14px) saturate(1.1);
+		backdrop-filter: blur(24px) saturate(1.1);
+		-webkit-backdrop-filter: blur(24px) saturate(1.1);
 	}
 
 	html.cl-mobile .mobile-bottom-nav-tab,
@@ -390,10 +390,12 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	html.cl-mobile .mobile-filters-sheet,
 	html.cl-mobile .mobile-more-sheet,
 	html.cl-mobile .mobile-online-search-panel {
-		background: var(--bg-secondary);
+		background: rgb(23 23 23 / 82%);
 		border: 1px solid var(--astra-cl-border);
 		border-radius: var(--radius-2xl);
 		box-shadow: 0 24px 60px rgb(0 0 0 / 55%);
+		backdrop-filter: blur(22px) saturate(1.1);
+		-webkit-backdrop-filter: blur(22px) saturate(1.1);
 	}
 
 	html.cl-mobile .mobile-filters-sheet,
@@ -425,7 +427,9 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 
 	/* ---- Toasts ---- */
 	html.cl-mobile .toast {
-		background: var(--bg-secondary);
+		background: rgb(23 23 23 / 86%);
+		backdrop-filter: blur(18px);
+		-webkit-backdrop-filter: blur(18px);
 		border: 1px solid var(--astra-cl-border);
 		border-radius: var(--radius-xl);
 		box-shadow: 0 16px 40px rgb(0 0 0 / 50%);
