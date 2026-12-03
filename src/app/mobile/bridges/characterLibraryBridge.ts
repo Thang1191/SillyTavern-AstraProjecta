@@ -922,12 +922,22 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		/* The app has already set .hidden; paint the sheet one last time without
 		   touching that class, so its open/close state never desyncs from ours. */
 		display: flex !important;
+		/* .modal-overlay.hidden sets opacity: 0 — without this the sheet animates
+		   inside an invisible parent and the close reads as a snap. */
+		opacity: 1;
 		pointer-events: none;
 		animation: astra-cl-overlay-out 240ms ease forwards;
 	}
 
 	html.cl-mobile .modal-overlay.astra-cl-closing * {
 		pointer-events: none !important;
+	}
+
+	/* The chat list's CURRENT pill is `background: var(--accent); color: white`,
+	   and Astra's accent is the white foreground — white on white. */
+	html.cl-mobile .chat-card.active::before {
+		background: var(--astra-cl-line);
+		color: var(--astra-cl-on-accent);
 	}
 
 	html.cl-mobile .modal-overlay.astra-cl-closing .modal-glass {
