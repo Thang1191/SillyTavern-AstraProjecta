@@ -36,42 +36,42 @@ export const ASTRA_CHARACTER_LIBRARY_THEME_ID = "astra-charlib-theme";
 const CHARACTER_LIBRARY_TOKENS_CSS = `
 	:root {
 		color-scheme: dark;
-		--bg-primary: rgb(10 10 10);
-		--bg-secondary: rgb(23 23 23);
-		--text-primary: rgb(245 245 245);
-		--text-secondary: rgb(163 163 163);
-		--text-faint: rgb(143 143 143);
-		--text-muted: rgb(111 111 111);
-		--accent: rgb(245 245 245);
-		--accent-rgb: 245, 245, 245;
-		--accent-hover: rgb(255 255 255);
-		--accent-glow: rgb(245 245 245 / 12%);
-		--accent-secondary: rgb(212 212 212);
-		--accent-secondary-rgb: 212, 212, 212;
-		--accent-text: rgb(10 10 10);
-		--glass-bg: rgb(23 23 23 / 84%);
-		--glass-border: rgb(255 255 255 / 8%);
-		--card-bg: rgb(255 255 255 / 4%);
-		--modal-bg: rgb(23 23 23 / 96%);
+		--bg-primary: rgb(10 10 10) !important;
+		--bg-secondary: rgb(23 23 23) !important;
+		--text-primary: rgb(245 245 245) !important;
+		--text-secondary: rgb(163 163 163) !important;
+		--text-faint: rgb(143 143 143) !important;
+		--text-muted: rgb(111 111 111) !important;
+		--accent: rgb(245 245 245) !important;
+		--accent-rgb: 245, 245, 245 !important;
+		--accent-hover: rgb(255 255 255) !important;
+		--accent-glow: rgb(245 245 245 / 12%) !important;
+		--accent-secondary: rgb(212 212 212) !important;
+		--accent-secondary-rgb: 212, 212, 212 !important;
+		--accent-text: rgb(10 10 10) !important;
+		--glass-bg: rgb(23 23 23 / 84%) !important;
+		--glass-border: rgb(255 255 255 / 8%) !important;
+		--card-bg: rgb(255 255 255 / 4%) !important;
+		--modal-bg: rgb(23 23 23 / 96%) !important;
 
 		/* Astra's radius scale is derived from 10px. */
-		--radius-sm: 6px;
-		--radius-sm-alt: 6px;
-		--radius-md: 8px;
-		--radius-lg: 10px;
-		--radius-xl: 12px;
-		--radius-2xl: 14px;
-		--radius-2xl-alt: 16px;
-		--radius-3xl: 18px;
+		--radius-sm: 6px !important;
+		--radius-sm-alt: 6px !important;
+		--radius-md: 8px !important;
+		--radius-lg: 10px !important;
+		--radius-xl: 12px !important;
+		--radius-2xl: 14px !important;
+		--radius-2xl-alt: 16px !important;
+		--radius-3xl: 18px !important;
 
-		--astra-cl-base: rgb(245 245 245);
-		--astra-cl-base-t80: rgb(245 245 245 / 80%);
-		--astra-cl-muted: rgb(163 163 163);
-		--astra-cl-surface-t5: rgb(255 255 255 / 5%);
-		--astra-cl-surface-t10: rgb(255 255 255 / 10%);
-		--astra-cl-border: rgb(255 255 255 / 8%);
-		--astra-cl-border-t20: rgb(255 255 255 / 20%);
-		--astra-cl-on-accent: rgb(10 10 10);
+		--astra-cl-base: rgb(245 245 245) !important;
+		--astra-cl-base-t80: rgb(245 245 245 / 80%) !important;
+		--astra-cl-muted: rgb(163 163 163) !important;
+		--astra-cl-surface-t5: rgb(255 255 255 / 5%) !important;
+		--astra-cl-surface-t10: rgb(255 255 255 / 10%) !important;
+		--astra-cl-border: rgb(255 255 255 / 8%) !important;
+		--astra-cl-border-t20: rgb(255 255 255 / 20%) !important;
+		--astra-cl-on-accent: rgb(10 10 10) !important;
 	}
 
 	body,
@@ -456,6 +456,69 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		border-color: var(--astra-cl-border-t20);
 		box-shadow: none;
 		outline: none;
+	}
+
+	/* ---- Literals the extension hardcodes outside its token system ---- */
+	html.cl-mobile .provider-link-search-btn,
+	html.cl-mobile .provider-link-search-btn i,
+	html.cl-mobile .import-source-btn.active,
+	html.cl-mobile .import-source-btn.active i,
+	html.cl-mobile .help-nav-item.active,
+	html.cl-mobile .help-nav-item.active i,
+	html.cl-mobile .settings-nav-item.active,
+	html.cl-mobile .settings-nav-item.active i {
+		color: var(--astra-cl-base) !important;
+	}
+
+	html.cl-mobile .import-source-btn.active,
+	html.cl-mobile .help-nav-item.active,
+	html.cl-mobile .settings-nav-item.active {
+		background: var(--astra-cl-surface-t10) !important;
+		border-color: var(--astra-cl-border-t20) !important;
+	}
+
+	html.cl-mobile .settings-action-btn.primary {
+		background: var(--astra-cl-base) !important;
+		border-color: transparent !important;
+		color: var(--astra-cl-on-accent) !important;
+	}
+
+	html.cl-mobile .char-card .playlist-indicator {
+		border-color: var(--astra-cl-border) !important;
+	}
+
+	html.cl-mobile .diff-badge.tags-diff {
+		background: var(--astra-cl-surface-t10) !important;
+		border-color: var(--astra-cl-border-t20) !important;
+		color: var(--astra-cl-base) !important;
+	}
+
+	html.cl-mobile .scrolling-text code,
+	html.cl-mobile .content-fullscreen-body .content-wrapper code,
+	html.cl-mobile .content-fullscreen-body .greeting-content code {
+		color: var(--astra-cl-base-t80) !important;
+	}
+
+	html.cl-mobile .scrolling-text a:hover,
+	html.cl-mobile .content-fullscreen-body .content-wrapper a:hover {
+		color: var(--astra-cl-base) !important;
+	}
+
+	html.cl-mobile .bulk-summary-source.embedded .source-header,
+	html.cl-mobile .bulk-summary-source.gallery .source-header,
+	html.cl-mobile .bulk-summary-source .source-stat.renamed,
+	html.cl-mobile .bulk-summary-item .char-stats .renamed,
+	html.cl-mobile .bulk-summary-item .media-source-group.embedded .source-icon,
+	html.cl-mobile .bulk-summary-item .media-source-group.gallery .source-icon,
+	html.cl-mobile .related-pill.creator,
+	html.cl-mobile .orphaned-file-icon.audio {
+		color: var(--astra-cl-muted) !important;
+	}
+
+	/* Status hues, mapped onto Astra's destructive/warning tokens. */
+	html.cl-mobile .settings-action-btn.danger,
+	html.cl-mobile .settings-action-btn.danger i {
+		color: rgb(248 113 113) !important;
 	}
 
 	/* ---- Scrollbars ---- */
