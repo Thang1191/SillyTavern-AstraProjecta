@@ -1448,7 +1448,11 @@ export function createCharacterLibraryBridge({
 		doc.addEventListener("click", onCloseClick, true);
 		doc.addEventListener("keydown", onEscape, true);
 
-		const syncTabLine = (nav: HTMLElement, target?: HTMLElement) => {
+		const syncTabLine = (
+			nav: HTMLElement,
+			target?: HTMLElement,
+			retries = 0,
+		) => {
 			let line = nav.querySelector<HTMLElement>(`.${TAB_LINE_CLASS}`);
 
 			if (!line) {
@@ -1465,9 +1469,16 @@ export function createCharacterLibraryBridge({
 				return;
 			}
 
-			// A hidden sheet measures zero; try again once it has layout.
+			// A hidden sheet measures zero. Retry a couple of frames at most — an
+			// unbounded retry here is an infinite rAF loop that thrashes layout on
+			// every tap once the sheet is closed.
 			if (active.offsetWidth < 24) {
-				win.requestAnimationFrame(() => syncTabLine(nav));
+				if (retries < 2 && active.getClientRects().length > 0) {
+					win.requestAnimationFrame(() =>
+						syncTabLine(nav, target, retries + 1),
+					);
+				}
+
 				return;
 			}
 
@@ -1614,6 +1625,16 @@ export function createCharacterLibraryBridge({
 		}
 
 		installMotion(doc);
+
+		// A sheet left mid-exit from a previous session would keep its closing class
+		// and never paint when reopened.
+		doc.querySelectorAll<HTMLElement>(".astra-cl-closing").forEach(
+			(overlay) => {
+				overlay.classList.remove(EXITING_CLASS);
+				overlay.style.pointerEvents = "";
+				delete overlay.dataset.astraClosing;
+			},
+		);
 
 		return true;
 	}
