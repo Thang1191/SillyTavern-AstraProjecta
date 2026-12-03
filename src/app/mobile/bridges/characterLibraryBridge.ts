@@ -31,6 +31,15 @@ export const ASTRA_CHARACTER_LIBRARY_THEME_ID = "astra-charlib-theme";
 
 /** Applied to an overlay for the length of its exit animation. */
 const EXITING_CLASS = "astra-cl-closing";
+
+/** Marks the library view that just became visible, so CSS can animate it in. */
+const VIEW_CLASS = "astra-cl-view-in";
+
+const VIEW_ELEMENT_BY_KEY: Record<string, string> = {
+	characters: "characterGrid",
+	chats: "chatsView",
+	online: "onlineView",
+};
 export const ASTRA_CHARACTER_LIBRARY_EXIT_CLASS = "astra-charlib-closing";
 
 /** Matches `astra-charlib-pane-out` in `mobile-chat-top-bar.css`. */
@@ -765,6 +774,79 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		}
 	}
 
+	/* ---- Library view switch: Characters / Chats / Online ---- */
+	html.cl-mobile .astra-cl-view-in {
+		animation: astra-cl-view-in 280ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+	}
+
+	@keyframes astra-cl-view-in {
+		from {
+			opacity: 0;
+			transform: translateY(16px);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	/* ---- Detail tabs, in Astra's segmented-control idiom ---- */
+	html.cl-mobile #charModal .tab-nav {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+		height: 36px;
+		width: calc(100% - 24px);
+		margin: 0 12px 12px;
+		padding: 3px;
+		background: rgb(255 255 255 / 5%);
+		border: 1px solid var(--astra-cl-border) !important;
+		border-bottom: 1px solid var(--astra-cl-border) !important;
+		border-radius: var(--radius-md);
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	html.cl-mobile #charModal .tab-nav::-webkit-scrollbar {
+		display: none;
+	}
+
+	html.cl-mobile #charModal .tab-btn {
+		flex: 1 0 auto;
+		min-width: max-content;
+		height: 100%;
+		padding: 0 12px;
+		border: 1px solid transparent !important;
+		border-radius: var(--radius-sm);
+		background: transparent !important;
+		color: rgb(245 245 245 / 60%) !important;
+		font-size: 13px;
+		font-weight: 500;
+		line-height: 1;
+		white-space: nowrap;
+		transition: color 150ms ease, background-color 150ms ease,
+			border-color 150ms ease, box-shadow 150ms ease;
+	}
+
+	html.cl-mobile #charModal .tab-btn:hover {
+		background: transparent !important;
+		color: var(--astra-cl-base) !important;
+	}
+
+	html.cl-mobile #charModal .tab-btn.active {
+		background: var(--astra-cl-surface-t10) !important;
+		border-color: var(--astra-cl-border) !important;
+		color: var(--astra-cl-base) !important;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 45%);
+	}
+
+	html.cl-mobile #charModal .tab-btn.hidden {
+		display: none !important;
+	}
+
 	/* The bridge holds the overlay on screen for the length of this animation. */
 	html.cl-mobile .modal-overlay.astra-cl-closing {
 		pointer-events: none;
@@ -808,7 +890,8 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	@media (prefers-reduced-motion: reduce) {
 		html.cl-mobile .modal-overlay.astra-cl-closing,
 		html.cl-mobile .modal-overlay.astra-cl-closing .modal-glass,
-		html.cl-mobile .tab-pane.active {
+		html.cl-mobile .tab-pane.active,
+		html.cl-mobile .astra-cl-view-in {
 			animation: none;
 		}
 	}
@@ -1149,6 +1232,28 @@ export function createCharacterLibraryBridge({
 				const target = record.target;
 
 				if (!(target instanceof win.HTMLElement)) {
+					continue;
+				}
+
+				if (
+					target.matches(".view-toggle-btn, .mobile-bottom-nav-tab")
+				) {
+					if (!target.classList.contains("active")) {
+						continue;
+					}
+
+					const view = doc.getElementById(
+						VIEW_ELEMENT_BY_KEY[
+							target.getAttribute("data-view") ?? ""
+						] ?? "",
+					);
+
+					if (view) {
+						view.classList.remove(VIEW_CLASS);
+						void view.offsetWidth;
+						view.classList.add(VIEW_CLASS);
+					}
+
 					continue;
 				}
 
