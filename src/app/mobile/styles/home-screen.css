@@ -131,8 +131,7 @@ body.astra-projecta-mobile-layout {
 		overflow-y: auto;
 		padding-bottom: 22px;
 		overscroll-behavior: contain;
-		scrollbar-width: thin;
-		scrollbar-color: var(--color-base-t20) transparent;
+		scrollbar-width: none;
 		padding-inline: 2px;
 		margin-inline: -2px;
 	}
@@ -654,8 +653,8 @@ body.astra-projecta-mobile-layout
 	> .welcomePanel
 	.openTemporaryChat::before {
 	content: "";
-	width: 17px;
-	height: 17px;
+	width: 18px;
+	height: 18px;
 	background-color: currentColor;
 	mask: var(--home-icon) center / contain no-repeat;
 }
