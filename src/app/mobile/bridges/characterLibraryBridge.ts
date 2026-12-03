@@ -99,7 +99,12 @@ export function createCharacterLibraryBridge({
 			event.preventDefault();
 			event.stopPropagation();
 
-			win.postMessage(
+			/*
+			 * The host extension listens on the top window, so the message has to
+			 * land there — posting to the iframe's own window (the obvious-looking
+			 * `win.postMessage`) delivers it to the app instead, which ignores it.
+			 */
+			view.postMessage(
 				{ source: "character-library", type: "cl-close" },
 				view.location.origin,
 			);
