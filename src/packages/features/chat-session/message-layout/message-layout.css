@@ -460,15 +460,19 @@ body.astra-projecta-mobile-layout {
 	isolation: isolate !important;
 }
 
+/*
+ * Sized by both caps and nothing else: the picture keeps its own proportions and
+ * the element box is the artwork, so the feathers land on pixels for tall, square
+ * and wide sources. A fixed height letterboxed anything that was not tall, and the
+ * fade then fell on empty space instead of the picture's own edge.
+ */
 #chat .mes .astra-mesPortraitFrame {
 	position: absolute !important;
 	top: 0 !important;
 	right: 0 !important;
 	display: block !important;
-	height: 520px;
-	max-height: 100%;
 	max-width: 300px;
-	overflow: hidden;
+	max-height: 520px;
 	pointer-events: none;
 	user-select: none;
 	z-index: -1;
@@ -497,10 +501,10 @@ body.astra-projecta-mobile-layout {
 
 #chat .mes .astra-mesPortraitFrame > img {
 	display: block !important;
-	height: 100% !important;
 	width: auto !important;
-	max-width: 100%;
-	object-fit: contain;
+	height: auto !important;
+	max-width: 300px;
+	max-height: 520px;
 	filter: brightness(1.75) contrast(1.1) saturate(0.95);
 	opacity: 0.4;
 	-webkit-mask: -webkit-linear-gradient(

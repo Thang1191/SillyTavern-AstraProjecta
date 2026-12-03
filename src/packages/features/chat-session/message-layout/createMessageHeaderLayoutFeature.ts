@@ -148,22 +148,27 @@ const PORTRAIT_FRAME_STYLE = [
 	"top:0",
 	"right:0",
 	"display:block",
-	"height:520px",
-	"max-height:100%",
 	"max-width:300px",
-	"overflow:hidden",
+	"max-height:520px",
 	"pointer-events:none",
 	"z-index:-1",
 	`-webkit-mask-image:${PORTRAIT_HORIZONTAL_FADE}`,
 	`mask-image:${PORTRAIT_HORIZONTAL_FADE}`,
 ].join(";");
 
+/**
+ * Both caps, no fixed height: the picture keeps its own proportions and simply
+ * scales down until it fits, so the element box *is* the artwork for tall, square
+ * and wide sources alike. Forcing `height: 100%` made wide art letterbox inside
+ * the frame, and the fade then ran over empty space while the picture ended in a
+ * straight line — which is why tall character art looked right and the rest did not.
+ */
 const PORTRAIT_IMAGE_STYLE = [
 	"display:block",
-	"height:100%",
 	"width:auto",
-	"max-width:100%",
-	"object-fit:contain",
+	"height:auto",
+	"max-width:300px",
+	"max-height:520px",
 	"filter:brightness(1.75) contrast(1.1) saturate(0.95)",
 	"opacity:0.4",
 	`-webkit-mask-image:${PORTRAIT_VERTICAL_FADE}`,

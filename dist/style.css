@@ -10983,10 +10983,8 @@ body.astra-projecta-mobile-layout {
   top: 0 !important;
   right: 0 !important;
   display: block !important;
-  height: 520px;
-  max-height: 100%;
   max-width: 300px;
-  overflow: hidden;
+  max-height: 520px;
   pointer-events: none;
   user-select: none;
   z-index: -1;
@@ -10996,10 +10994,10 @@ body.astra-projecta-mobile-layout {
 }
 #chat .mes .astra-mesPortraitFrame > img {
   display: block !important;
-  height: 100% !important;
   width: auto !important;
-  max-width: 100%;
-  object-fit: contain;
+  height: auto !important;
+  max-width: 300px;
+  max-height: 520px;
   filter: brightness(1.75) contrast(1.1) saturate(0.95);
   opacity: 0.4;
   -webkit-mask: -webkit-linear-gradient(	top,	transparent 0%,	black 9%,	black 80%,	transparent 100%	);
