@@ -7088,13 +7088,15 @@ body.astra-projecta-mobile-layout {
 }
 body.astra-projecta-mobile-layout {
   & #chat > .welcomePanel {
+    position: relative;
     display: grid;
     grid-template-areas: "masthead"	"label"	"list"	"actions";
     margin: 4px 0 10px;
     padding: 14px 14px 10px;
     border: 1px solid var(--border-color-base);
     border-radius: var(--radius-4xl);
-    background: var(--surface-background-t50);
+    background: var(--surface-background-t70);
+    backdrop-filter: blur(22px) saturate(1.15);
     box-shadow: 0 24px 48px -28px rgb(0 0 0 / 0.65);
   }
   & #chat > .welcomePanel .welcomeHeaderTitle {
@@ -7109,7 +7111,7 @@ body.astra-projecta-mobile-layout {
     width: 30px;
     height: 30px;
     border: 1px solid var(--border-color-base);
-    border-radius: var(--radius-lg);
+    border-radius: 50%;
     object-fit: cover;
   }
   & #chat > .welcomePanel .welcomeHeaderVersionDisplay {
@@ -7131,6 +7133,12 @@ body.astra-projecta-mobile-layout {
     font-weight: 600;
     letter-spacing: -0.01em;
     color: var(--color-base);
+  }
+  & #chat > .welcomePanel .hideRecentChats {
+    display: none;
+  }
+  & #chat > .welcomePanel .welcomeHeaderTitle {
+    padding-right: 38px;
   }
   & #chat > .welcomePanel .welcomeHeaderTitle > .mes_button {
     flex: 0 0 auto;
@@ -7219,9 +7227,12 @@ body.astra-projecta-mobile-layout {
     overflow: hidden;
   }
   & #chat > .welcomePanel .recentChat:first-of-type > .avatar {
-    width: 44px;
-    height: 44px;
-    border-radius: 14px;
+    width: 68px;
+    height: 96px;
+    border-radius: 16px;
+  }
+  & #chat > .welcomePanel .recentChat:first-of-type > .avatar img {
+    object-position: center top;
   }
   & #chat > .welcomePanel .recentChat > .avatar img {
     display: block;
@@ -7404,50 +7415,45 @@ body.astra-projecta-mobile-layout {
   }
   & #chat > .welcomePanel .welcomeShortcuts {
     grid-area: actions;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) repeat(4, 32px);
+    display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 6px;
     margin-top: 14px;
     padding-top: 12px;
     border-top: 1px solid var(--color-base-t10);
   }
-  @media (max-width: 380px) {
-    & #chat > .welcomePanel .welcomeShortcuts {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      place-items: center;
-      row-gap: 8px;
-    }
-    & #chat > .welcomePanel .openTemporaryChat {
-      grid-column: 1 / -1;
-      justify-self: stretch;
-    }
-  }
   & #chat > .welcomePanel .welcomeShortcutsSeparator {
     display: none;
   }
   & #chat > .welcomePanel .openTemporaryChat {
-    order: -1;
-    justify-self: stretch;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 8px;
-    flex: 1 1 auto;
-    min-width: 0;
-    height: 36px;
-    padding: 0 12px;
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
     border: 1px solid var(--border-color-base);
     border-radius: var(--radius-lg);
     background: var(--color-base-t5);
     color: var(--color-base);
-    font-size: 13px;
-    font-weight: 600;
     cursor: pointer;
+  }
+  & #chat > .welcomePanel .openTemporaryChat > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   & #chat > .welcomePanel .openTemporaryChat i {
     font-size: 12px;
-    color: var(--color-muted);
+    color: inherit;
   }
   & #chat > .welcomePanel .welcomeShortcuts > a.menu_button,	& #chat > .welcomePanel #announcement-bell-button {
     display: grid;
@@ -7501,110 +7507,11 @@ body.astra-projecta-mobile-layout {
     }
   }
 }
-body.astra-projecta-mobile-layout #astra-chat-session-shell.astra-home-active {
-  background: linear-gradient(	rgb(0 0 0 / 0.58),	rgb(0 0 0 / 0.76) 38%,	rgb(0 0 0 / 0.9)	);
+body.astra-projecta-mobile-layout #chat.astra-home-active > .mes {
+  display: none !important;
 }
 body.astra-projecta-mobile-layout #chat.astra-home-active > .astra-mesDate {
   display: none !important;
-}
-body.astra-projecta-mobile-layout #chat.astra-home-active > .mes {
-  margin: 2px 0;
-  padding-inline: 0;
-}
-body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.mes_text {
-  padding-inline: 0;
-  color: rgb(186 186 186);
-}
-body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	> .astra-mesHeader {
-  display: block;
-  padding: 4px 8px 0;
-  border-color: transparent;
-  background: none;
-}
-body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesHeader__name {
-  display: flex;
-  flex-direction: row;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: nowrap;
-}
-body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesHeader__name	> .astra-mesHeader__identityLine {
-  flex: 0 0 auto;
-  width: auto;
-}
-body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesHeader__name	> .astra-mesMeta {
-  width: auto;
-  flex: 0 0 auto;
-  margin: 0;
-}
-body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	> .mes_block.astra-mesBody {
-  padding: 0 8px 4px;
-  border-color: transparent;
-  background: none;
-}
-body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.mes_text	.custom-flex-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-body.astra-projecta-mobile-layout #chat.astra-home-active > .mes .mes_text a {
-  color: var(--color-muted);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.mesAvatarWrapper {
-  display: none !important;
-}
-body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesHeaderActions {
-  display: none !important;
-}
-body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesPortraitFrame {
-  display: none !important;
-}
-body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.mesIDDisplay {
-  display: none !important;
-}
-body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesMeta__separator {
-  display: none !important;
-}
-body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.mes_counter {
-  display: none !important;
-}
-body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesNameText {
-  flex: 0 0 auto;
-  width: auto;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-}
-body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesActions	button {
-  border-color: var(--color-base-t10);
-  background: transparent;
-  font-size: 11px;
-  color: var(--color-muted);
-}
-body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesActions	a {
-  border-color: var(--color-base-t10);
-  background: transparent;
-  font-size: 11px;
-  color: var(--color-muted);
-}
-body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.mes_text	.menu_button {
-  border-color: var(--color-base-t10);
-  background: transparent;
-  font-size: 11px;
-  color: var(--color-muted);
-}
-body.astra-projecta-mobile-layout #chat.astra-home-active > .mes .mes_text {
-  padding-top: 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: rgb(186 186 186);
-}
-body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesMeta {
-  color: rgb(170 170 170);
 }
 body.astra-projecta-mobile-layout {
   & #top-bar,	& #top-settings-holder {
