@@ -7522,6 +7522,10 @@ body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesHeade
   gap: 8px;
   flex-wrap: nowrap;
 }
+body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesHeader__name	> .astra-mesHeader__identityLine {
+  flex: 0 0 auto;
+  width: auto;
+}
 body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesHeader__name	> .astra-mesMeta {
   width: auto;
   flex: 0 0 auto;
