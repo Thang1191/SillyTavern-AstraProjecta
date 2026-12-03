@@ -131,10 +131,11 @@ export function createCharacterLibraryBridge({
 		button.id = ASTRA_CHARACTER_LIBRARY_CLOSE_ID;
 		button.type = "button";
 		button.className = "astra-chat-top-bar__overlay-close";
-		button.setAttribute("aria-label", "Close Character Library");
-		button.title = "Close Character Library";
+		button.setAttribute("aria-label", "Back to chat");
+		button.title = "Back to chat";
+		// Arrow, not a second X: the header already has one for closing the chat.
 		button.innerHTML =
-			'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+			'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>';
 		button.addEventListener("click", (event) => {
 			event.preventDefault();
 			event.stopPropagation();
