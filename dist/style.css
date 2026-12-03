@@ -7453,53 +7453,6 @@ body.astra-projecta-mobile-layout {
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  & #astra-chat-session-shell.astra-home-active {
-    background: linear-gradient(	rgb(0 0 0 / 0.58),	rgb(0 0 0 / 0.76) 38%,	rgb(0 0 0 / 0.9)	);
-  }
-  & #chat.astra-home-active > .astra-mesDate {
-    display: none;
-  }
-  & #chat.astra-home-active > .mes > .astra-mesHeader,	& #chat.astra-home-active > .mes > .mes_block.astra-mesBody {
-    border-color: transparent;
-    background: none;
-  }
-  & #chat.astra-home-active > .mes > .astra-mesHeader {
-    padding: 6px 12px 0;
-  }
-  & #chat.astra-home-active > .mes > .mes_block.astra-mesBody {
-    padding: 0 12px 6px;
-  }
-  & #chat.astra-home-active > .mes .mesAvatarWrapper,	& #chat.astra-home-active > .mes .astra-mesHeaderActions,	& #chat.astra-home-active > .mes .astra-mesPortraitFrame {
-    display: none;
-  }
-  & #chat.astra-home-active > .mes .mesIDDisplay,	& #chat.astra-home-active > .mes .mes_counter {
-    display: none;
-  }
-  & #chat.astra-home-active > .mes .astra-mesNameText {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-muted);
-  }
-  & #chat.astra-home-active > .mes .astra-mesActions button,	& #chat.astra-home-active > .mes .astra-mesActions a {
-    border-color: var(--color-base-t10);
-    background: transparent;
-    font-size: 11px;
-    color: var(--color-muted);
-  }
-  & #chat.astra-home-active > .mes .mes_text .menu_button {
-    border-color: var(--color-base-t10);
-    background: transparent;
-    font-size: 11px;
-    color: var(--color-muted);
-  }
-  & #chat.astra-home-active > .mes .mes_text {
-    padding-top: 0;
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--color-muted);
-  }
   @media (hover: hover) {
     & #chat > .welcomePanel .welcomeHeaderTitle > .mes_button:hover {
       color: var(--color-base);
@@ -7523,6 +7476,68 @@ body.astra-projecta-mobile-layout {
       transition: none;
     }
   }
+}
+body.astra-projecta-mobile-layout #astra-chat-session-shell.astra-home-active {
+  background: linear-gradient(	rgb(0 0 0 / 0.58),	rgb(0 0 0 / 0.76) 38%,	rgb(0 0 0 / 0.9)	);
+}
+body.astra-projecta-mobile-layout #chat.astra-home-active > .astra-mesDate {
+  display: none;
+}
+body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	> .astra-mesHeader {
+  padding: 6px 12px 0;
+  border-color: transparent;
+  background: none;
+}
+body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	> .mes_block.astra-mesBody {
+  padding: 0 12px 6px;
+  border-color: transparent;
+  background: none;
+}
+body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.mesAvatarWrapper {
+  display: none;
+}
+body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesHeaderActions {
+  display: none;
+}
+body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesPortraitFrame {
+  display: none;
+}
+body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.mesIDDisplay {
+  display: none;
+}
+body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.mes_counter {
+  display: none;
+}
+body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesNameText {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesActions	button {
+  border-color: var(--color-base-t10);
+  background: transparent;
+  font-size: 11px;
+  color: var(--color-muted);
+}
+body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesActions	a {
+  border-color: var(--color-base-t10);
+  background: transparent;
+  font-size: 11px;
+  color: var(--color-muted);
+}
+body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.mes_text	.menu_button {
+  border-color: var(--color-base-t10);
+  background: transparent;
+  font-size: 11px;
+  color: var(--color-muted);
+}
+body.astra-projecta-mobile-layout #chat.astra-home-active > .mes .mes_text {
+  padding-top: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-muted);
 }
 body.astra-projecta-mobile-layout {
   & #top-bar,	& #top-settings-holder {
