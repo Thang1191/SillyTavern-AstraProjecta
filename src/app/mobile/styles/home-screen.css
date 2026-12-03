@@ -568,6 +568,7 @@ body.astra-projecta-mobile-layout
 	> .mes
 	.mes_text {
 	padding-inline: 0;
+	color: rgb(186 186 186);
 }
 
 body.astra-projecta-mobile-layout
@@ -575,7 +576,7 @@ body.astra-projecta-mobile-layout
 	> .mes
 	> .astra-mesHeader {
 	display: block;
-	padding: 4px 0 0;
+	padding: 4px 8px 0;
 	border-color: transparent;
 	background: none;
 }
@@ -615,7 +616,7 @@ body.astra-projecta-mobile-layout
 	#chat.astra-home-active
 	> .mes
 	> .mes_block.astra-mesBody {
-	padding: 0 0 4px;
+	padding: 0 8px 4px;
 	border-color: transparent;
 	background: none;
 }
@@ -729,5 +730,12 @@ body.astra-projecta-mobile-layout #chat.astra-home-active > .mes .mes_text {
 	padding-top: 0;
 	font-size: 13px;
 	line-height: 1.5;
-	color: var(--color-muted);
+	color: rgb(186 186 186);
+}
+
+body.astra-projecta-mobile-layout
+	#chat.astra-home-active
+	> .mes
+	.astra-mesMeta {
+	color: rgb(170 170 170);
 }
