@@ -15,6 +15,8 @@ export interface AstraChatAvatarProps {
 	collageImageClassName?: string;
 	fallbackClassName?: string;
 	fallbackText?: string;
+	/** Second try when the preferred source is missing (a 404, not a slow load). */
+	fallbackUrl?: string;
 	groupAvatarUrls?: string[];
 	imageClassName?: string;
 	loading?: "eager" | "lazy";
@@ -29,6 +31,7 @@ export function AstraChatAvatar({
 	collageImageClassName,
 	fallbackClassName,
 	fallbackText = "?",
+	fallbackUrl,
 	groupAvatarUrls = [],
 	imageClassName,
 	loading = "lazy",
@@ -82,6 +85,22 @@ export function AstraChatAvatar({
 					className={cn("astra-chat-avatar__image", imageClassName)}
 					draggable={false}
 					loading={loading}
+					onError={
+						fallbackUrl
+							? (event) => {
+									const image = event.currentTarget;
+
+									if (
+										image.dataset.fallbackApplied === "true"
+									) {
+										return;
+									}
+
+									image.dataset.fallbackApplied = "true";
+									image.src = fallbackUrl;
+								}
+							: undefined
+					}
 					src={avatarUrl}
 				/>
 			) : (

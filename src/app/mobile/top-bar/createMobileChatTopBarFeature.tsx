@@ -58,6 +58,7 @@ import {
 	type CharacterLibraryBridge,
 } from "@/app/mobile/bridges/characterLibraryBridge";
 import { createDefaultChatMessageSearchStore } from "@/packages/core/st/chatMessageSearch";
+import { resolveFullAvatarUrl } from "@/packages/core/st/chat-avatar";
 import {
 	MobileChatMessageSearchPanel,
 	type ChatMessageSearchStore,
@@ -239,7 +240,10 @@ function MobileChatTopBar({
 								<AstraChatAvatar
 									alt={avatarLabel}
 									className="astra-chat-top-bar__avatar"
-									avatarUrl={snapshot.thumbnailUrl}
+									avatarUrl={resolveFullAvatarUrl(
+										snapshot.thumbnailUrl,
+									)}
+									fallbackUrl={snapshot.thumbnailUrl}
 									fallbackText={
 										displayName.trim().charAt(0) || "?"
 									}

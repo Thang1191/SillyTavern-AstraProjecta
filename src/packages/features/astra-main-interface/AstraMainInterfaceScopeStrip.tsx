@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { translateAstra } from "@/packages/core/i18n";
 import type { ActivateChatEntity } from "@/packages/core/st/chat-catalog";
 import type { CurrentChatIdentitySnapshot } from "@/packages/core/st/chat-identity";
+import { resolveFullAvatarUrl } from "@/packages/core/st/chat-avatar";
 import {
 	FAVORITE_CHAT_ENTITY_CURRENT_CONTEXT_SCOPE_VALUE,
 	FAVORITE_CHAT_ENTITY_GLOBAL_SCOPE_VALUE,
@@ -253,7 +254,10 @@ export function AstraMainInterfaceScopeStrip({
 					{hasCurrentAvatar ? (
 						<AstraChatAvatar
 							alt={currentLabel}
-							avatarUrl={currentIdentitySnapshot.thumbnailUrl}
+							avatarUrl={resolveFullAvatarUrl(
+								currentIdentitySnapshot.thumbnailUrl,
+							)}
+							fallbackUrl={currentIdentitySnapshot.thumbnailUrl}
 							className="astra-main-interface__scope-avatar"
 							fallbackText={resolveFallbackText(currentLabel)}
 							groupAvatarUrls={

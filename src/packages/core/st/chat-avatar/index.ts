@@ -138,6 +138,54 @@ export function resolveThumbnailUrl(
 	);
 }
 
+/**
+ * The same avatar, uncropped.
+ *
+ * SillyTavern's thumbnail route runs Jimp `cover()` for avatar and persona
+ * images — a fixed 96x144 box, centre-cropped — so a portrait loses its head
+ * before any CSS sees it. The original file sits in the user's character or
+ * persona folder and is served straight from disk; use it where the frame is
+ * big enough to matter and the cost is one image rather than a whole list.
+ */
+export function resolveFullAvatarUrl(thumbnailUrl: string): string {
+	if (!thumbnailUrl) {
+		return thumbnailUrl;
+	}
+
+	try {
+		const parsed = new URL(thumbnailUrl, "http://localhost");
+		if (parsed.pathname !== "/thumbnail") {
+			return thumbnailUrl;
+		}
+
+		const type = parsed.searchParams.get("type");
+		const file = parsed.searchParams.get("file");
+		if (!type || !file) {
+			return thumbnailUrl;
+		}
+
+		const folder =
+			type === "avatar"
+				? "/characters/"
+				: type === "persona"
+					? "/User%20Avatars/"
+					: "";
+
+		if (!folder) {
+			return thumbnailUrl;
+		}
+
+		const revision = parsed.searchParams.get("astra_avatar_revision");
+		const suffix = revision
+			? `?astra_avatar_revision=${encodeURIComponent(revision)}`
+			: "";
+
+		return `${folder}${encodeURIComponent(file)}${suffix}`;
+	} catch {
+		return thumbnailUrl;
+	}
+}
+
 function isCustomGroupAvatarUrl(url: string): boolean {
 	if (!url) {
 		return false;

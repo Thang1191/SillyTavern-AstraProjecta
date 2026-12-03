@@ -65,6 +65,7 @@ import {
 	hasUsableContextUsage,
 } from "@/packages/features/chat-session/send-form/context-usage/presentation";
 import { MobileChatMainMenuDrawerControls } from "@/packages/features/chat-session/send-form/main-menu/MobileChatMainMenuDrawerControls";
+import { resolveFullAvatarUrl } from "@/packages/core/st/chat-avatar";
 import {
 	ASTRA_CHAT_MAIN_MENU_TILES,
 	splitMobileChatMainMenuTileLabel,
@@ -634,7 +635,10 @@ export function MobileChatMainMenuDrawer({
 								{hasChatAvatar ? (
 									<AstraChatAvatar
 										alt={avatarLabel}
-										avatarUrl={snapshot.thumbnailUrl}
+										avatarUrl={resolveFullAvatarUrl(
+											snapshot.thumbnailUrl,
+										)}
+										fallbackUrl={snapshot.thumbnailUrl}
 										className="astra-chat-main-menu-drawer__avatar"
 										groupAvatarUrls={
 											snapshot.kind === "group"
