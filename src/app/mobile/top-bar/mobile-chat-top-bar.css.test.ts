@@ -18,6 +18,18 @@ function readBlock(css: string, selector: string): string {
 }
 
 describe("mobile chat top-bar CSS contracts", () => {
+	test("hides the adopted close-chat control without a chat or under the library pane", () => {
+		const css = readCss();
+
+		expect(css).toContain(
+			'.astra-chat-top-bar[data-has-active-chat="false"]',
+		);
+		expect(css).toContain(
+			"body.astra-projecta-mobile-layout.astra-charlib-open",
+		);
+		expect(css).toContain('[id="extensionTopBarCloseChat"]');
+	});
+
 	test("keeps the shell and top-bar selector contracts addressable", () => {
 		const css = readCss();
 

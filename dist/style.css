@@ -7374,6 +7374,9 @@ body.astra-projecta-mobile-layout #extensionTopBar {
 .astra-chat-top-bar__foreign-actions i.not-in-chat, .astra-chat-top-bar__foreign-actions i.displayNone {
   display: none;
 }
+.astra-chat-top-bar[data-has-active-chat="false"]	.astra-chat-top-bar__foreign-actions	[id="extensionTopBarCloseChat"], body.astra-projecta-mobile-layout.astra-charlib-open	.astra-chat-top-bar__foreign-actions	[id="extensionTopBarCloseChat"] {
+  display: none;
+}
 .astra-chat-top-bar__foreign-actions i::before {
   content: none !important;
 }

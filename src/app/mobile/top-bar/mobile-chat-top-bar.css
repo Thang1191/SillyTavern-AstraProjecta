@@ -381,6 +381,21 @@ body.astra-projecta-mobile-layout #extensionTopBar {
 	display: none;
 }
 
+/*
+ * Close chat only exists with a chat. TopInfoBar marks rename and delete with
+ * not-in-chat outside a chat but leaves close unmarked, so the header owns that
+ * rule itself. The library pane covers the chat while it is open, so the same
+ * control goes with it.
+ */
+.astra-chat-top-bar[data-has-active-chat="false"]
+	.astra-chat-top-bar__foreign-actions
+	[id="extensionTopBarCloseChat"],
+body.astra-projecta-mobile-layout.astra-charlib-open
+	.astra-chat-top-bar__foreign-actions
+	[id="extensionTopBarCloseChat"] {
+	display: none;
+}
+
 /* TopInfoBar paints Font Awesome glyphs; Astra's icons are injected instead. */
 .astra-chat-top-bar__foreign-actions i::before {
 	content: none !important;

@@ -199,6 +199,7 @@ function MobileChatTopBar({
 		<div
 			aria-label={translateAstra("sendForm.mainMenu.title")}
 			className="astra-chat-top-bar"
+			data-has-active-chat={snapshot.hasActiveChat ? "true" : "false"}
 			data-slot="astra-chat-top-bar"
 		>
 			{searchSnapshot.isOpen ? (
