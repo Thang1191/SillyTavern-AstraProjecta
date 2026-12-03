@@ -1347,6 +1347,11 @@ export function createCharacterLibraryBridge({
 
 				if (!hidden) {
 					// Either the app opening it, or us undoing the hide to animate.
+					// A freshly opened sheet re-renders the tab strip, which drops the
+					// injected underline, so put it back once layout settles.
+					win.requestAnimationFrame(() =>
+						win.requestAnimationFrame(syncAllTabLines),
+					);
 					continue;
 				}
 
