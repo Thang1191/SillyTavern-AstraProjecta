@@ -2249,6 +2249,40 @@ describe("MobileChatMainMenuDrawer", () => {
 		).toBeDisabled();
 	});
 
+	test("shows the app mark instead of a dead default avatar when no chat is open", () => {
+		render(
+			<MobileChatMainMenuDrawer
+				chatContextUsageSnapshot={createContextUsageSnapshot()}
+				chatInfoSnapshot={createInfoSnapshot()}
+				currentUserSnapshot={createCurrentUserSnapshot()}
+				onOpenChange={vi.fn()}
+				open={true}
+				snapshot={createIdentitySnapshot({
+					avatarSource: "fallback",
+					characterId: null,
+					chatFileName: "",
+					entityName: "",
+					groupId: null,
+					hasActiveChat: false,
+					kind: "none",
+					thumbnailUrl: "/img/five.png",
+				})}
+			/>,
+		);
+
+		const frame = document.querySelector(
+			".astra-chat-main-menu-drawer__avatar-frame",
+		);
+
+		expect(
+			frame?.querySelector(".astra-chat-avatar"),
+		).not.toBeInTheDocument();
+		expect(frame?.querySelector("img")).toHaveAttribute(
+			"src",
+			"/favicon-dark.svg",
+		);
+	});
+
 	test("keeps tile clicks inert and leaves native panel roots untouched", async () => {
 		document.body.innerHTML = `
       <div id="world-info-root">

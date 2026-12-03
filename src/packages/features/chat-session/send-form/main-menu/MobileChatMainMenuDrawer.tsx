@@ -2,6 +2,10 @@ import * as React from "react";
 
 import { Button } from "@/components/ui/shadcn/button";
 import { AstraChatAvatar } from "@/components/ui/shared/chat-avatar";
+import {
+	APP_ICON_FALLBACK_URL,
+	APP_ICON_URL,
+} from "@/packages/core/st/chat-avatar";
 import { UiIcon } from "@/components/ui/shared/icon";
 import {
 	preloadProviderSvgIcon,
@@ -306,6 +310,9 @@ export function MobileChatMainMenuDrawer({
 	const description = translateAstra("sendForm.mainMenu.description");
 	const avatarLabel = translateAstra("sendForm.mainMenu.avatar");
 	const emptyStateLabel = translateAstra("sendForm.mainMenu.empty");
+	const hasChatAvatar =
+		snapshot.avatarSource !== "fallback" ||
+		snapshot.groupAvatarUrls.length > 0;
 	const apiRowLabel = translateAstra("sendForm.mainMenu.meta.api");
 	const modelLabel = translateAstra("sendForm.mainMenu.meta.model");
 	const modelTitle = translateAstra("sendForm.mainMenu.meta.modelTitle");
@@ -625,17 +632,48 @@ export function MobileChatMainMenuDrawer({
 					>
 						<div className="astra-chat-main-menu-drawer__header-main">
 							<div className="astra-chat-main-menu-drawer__avatar-frame">
-								<AstraChatAvatar
-									alt={avatarLabel}
-									avatarUrl={snapshot.thumbnailUrl}
-									className="astra-chat-main-menu-drawer__avatar"
-									groupAvatarUrls={
-										snapshot.kind === "group"
-											? snapshot.groupAvatarUrls
-											: undefined
-									}
-									loading="eager"
-								/>
+								{hasChatAvatar ? (
+									<AstraChatAvatar
+										alt={avatarLabel}
+										avatarUrl={snapshot.thumbnailUrl}
+										className="astra-chat-main-menu-drawer__avatar"
+										groupAvatarUrls={
+											snapshot.kind === "group"
+												? snapshot.groupAvatarUrls
+												: undefined
+										}
+										loading="eager"
+									/>
+								) : (
+									/*
+									 * The empty snapshot points at SillyTavern's default
+									 * avatar, which not every build ships — a dead image
+									 * renders its alt text inside this circle. Show the
+									 * app's own mark instead.
+									 */
+									<img
+										alt=""
+										aria-hidden={true}
+										className="astra-chat-main-menu-drawer__avatar"
+										draggable={false}
+										loading="eager"
+										onError={(event) => {
+											const image = event.currentTarget;
+
+											if (
+												image.dataset
+													.fallbackApplied === "true"
+											) {
+												return;
+											}
+
+											image.dataset.fallbackApplied =
+												"true";
+											image.src = APP_ICON_FALLBACK_URL;
+										}}
+										src={APP_ICON_URL}
+									/>
+								)}
 							</div>
 							<div className="astra-chat-main-menu-drawer__name-stack">
 								<div
