@@ -7657,9 +7657,8 @@ body.astra-projecta-mobile-layout	dialog.popup	.popup-controls	.menu_button.popu
   background: var(--color-base-t10);
   color: var(--color-base);
 }
-body.astra-projecta-mobile-layout	dialog.popup	.popup-controls	.menu_button:focus-visible {
-  outline: 2px solid rgb(245 245 245 / 0.35);
-  outline-offset: 2px;
+body.astra-projecta-mobile-layout	dialog.popup	.popup-controls	.menu_button:focus, body.astra-projecta-mobile-layout	dialog.popup	.popup-controls	.menu_button:focus-visible {
+  outline: none;
   box-shadow: none;
 }
 @media (hover: hover) {

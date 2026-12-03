@@ -145,12 +145,16 @@ body.astra-projecta-mobile-layout
 	color: var(--color-base);
 }
 
+/* no halo: the fill already says which button is primary */
+body.astra-projecta-mobile-layout
+	dialog.popup
+	.popup-controls
+	.menu_button:focus,
 body.astra-projecta-mobile-layout
 	dialog.popup
 	.popup-controls
 	.menu_button:focus-visible {
-	outline: 2px solid rgb(245 245 245 / 0.35);
-	outline-offset: 2px;
+	outline: none;
 	box-shadow: none;
 }
 
