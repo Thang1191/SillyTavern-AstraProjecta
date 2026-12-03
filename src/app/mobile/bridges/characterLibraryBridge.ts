@@ -1223,8 +1223,47 @@ export function createCharacterLibraryBridge({
 		motionObserver?.disconnect();
 		motionDoc = doc;
 
-		/** Index of the tab each strip currently has selected. */
-		const tabIndex = new WeakMap<Element, number>();
+		/* Clicks are the source of truth: the strip's own class churn is async and
+		   the order the records arrive in cannot tell us which way we are going. */
+		const onTabClick = (event: Event) => {
+			const origin = event.target;
+
+			if (!(origin instanceof win.Element)) {
+				return;
+			}
+
+			const button = origin.closest<HTMLElement>(".tab-btn");
+			const nav = button?.closest<HTMLElement>(".tab-nav");
+
+			if (!button || !nav) {
+				return;
+			}
+
+			const buttons = Array.from(
+				nav.querySelectorAll<HTMLElement>(".tab-btn"),
+			).filter((candidate) => !candidate.classList.contains("hidden"));
+			const nextIndex = buttons.indexOf(button);
+			const currentIndex = buttons.findIndex((candidate) =>
+				candidate.classList.contains("active"),
+			);
+
+			if (nextIndex < 0 || currentIndex < 0) {
+				return;
+			}
+
+			const pane = doc.getElementById(`pane-${button.dataset.tab ?? ""}`);
+
+			if (pane) {
+				pane.dataset.astraDir =
+					nextIndex < currentIndex ? "prev" : "next";
+			}
+
+			// The app flips `active` after this handler; measure once it has.
+			win.requestAnimationFrame(() => syncTabLine(nav));
+			win.setTimeout(() => syncTabLine(nav), 60);
+		};
+
+		doc.addEventListener("click", onTabClick, true);
 
 		const syncTabLine = (nav: HTMLElement) => {
 			let line = nav.querySelector<HTMLElement>(`.${TAB_LINE_CLASS}`);
