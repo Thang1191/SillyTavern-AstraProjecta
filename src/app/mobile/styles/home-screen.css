@@ -142,9 +142,12 @@ body.astra-projecta-mobile-layout {
 		display: none;
 	}
 
+	/*
+	 * The newest chat is the one the user is most likely to resume: same row,
+	 * extra weight — not a second card inside the card.
+	 */
 	& #chat > .welcomePanel .recentChat:first-of-type {
-		padding: 12px;
-		border-color: var(--border-color-base);
+		padding: 12px 10px;
 		background: var(--color-base-t5);
 	}
 
@@ -304,6 +307,12 @@ body.astra-projecta-mobile-layout {
 		gap: 10px;
 		font-size: 11px;
 		color: var(--color-muted);
+	}
+
+	/* ST sizes the counters at 0.55rem; on a phone that is under the floor. */
+	& #chat > .welcomePanel .chatStats :is(span, small, div) {
+		font-size: 11px;
+		line-height: 1.3;
 	}
 
 	& #chat > .welcomePanel .chatStats .counterBlock {
