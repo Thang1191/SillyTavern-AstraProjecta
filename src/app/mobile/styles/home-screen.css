@@ -453,6 +453,7 @@ body.astra-projecta-mobile-layout {
 		width: 30px;
 		min-width: 30px;
 		height: 30px;
+		min-height: 30px;
 		padding: 0;
 		border: 1px solid var(--border-color-base);
 		border-radius: var(--radius-lg);
