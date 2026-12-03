@@ -705,6 +705,44 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		text-shadow: 0 1px 12px rgb(0 0 0 / 70%);
 	}
 
+	/*
+	 * Back control: the same glass pill the online previews already use, and the
+	 * title starts far enough right that the pill never touches it.
+	 */
+	html.cl-mobile #charModal .modal-header {
+		padding-left: 68px !important;
+	}
+
+	html.cl-mobile #charModal #modalClose {
+		position: absolute;
+		top: 10px;
+		left: 12px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		border: 1px solid rgb(255 255 255 / 10%);
+		border-radius: 999px;
+		background: rgb(10 10 10 / 55%);
+		color: var(--astra-cl-base);
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		box-shadow: 0 6px 18px rgb(0 0 0 / 35%);
+		z-index: 5;
+	}
+
+	html.cl-mobile #charModal #modalClose::before {
+		font-size: 18px;
+		line-height: 1;
+	}
+
+	html.cl-mobile #charModal #modalClose:active {
+		background: rgb(10 10 10 / 78%);
+		border-color: rgb(255 255 255 / 18%);
+	}
+
 	/* Portraits, not tags and playlists, are what the sidebar is for here. */
 	html.cl-mobile #charModal .modal-sidebar {
 		display: block !important;
@@ -982,7 +1020,23 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	}
 
 	html.cl-mobile .astra-cl-exit-ghost .astra-cl-exit-close {
-		display: inline-flex !important;
+		position: absolute;
+		display: flex !important;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		border: 1px solid rgb(255 255 255 / 10%);
+		border-radius: 999px;
+		background: rgb(10 10 10 / 55%);
+		color: var(--astra-cl-base);
+		z-index: 6;
+	}
+
+	html.cl-mobile .astra-cl-exit-ghost .astra-cl-exit-close::before {
+		font-size: 18px;
+		line-height: 1;
 	}
 
 	html.cl-mobile .astra-cl-exit-ghost.header-collapsed .modal-header {
@@ -1099,6 +1153,36 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		html.cl-mobile #charModal:not(.hidden) .modal-glass,
 		html.cl-mobile #charModal #modalChatBtn {
 			animation: none;
+		}
+	}
+
+	/*
+	 * The online search sheet is dismissed by scrim tap, submit or Back — there is
+	 * no close button — so mirror its slide-down entry on the way out instead of
+	 * letting display: none cut it dead.
+	 */
+	html.cl-mobile .mobile-online-search-overlay.astra-cl-closing {
+		display: flex !important;
+		pointer-events: none;
+		animation: astra-cl-overlay-out 300ms ease forwards;
+	}
+
+	html.cl-mobile
+		.mobile-online-search-overlay.astra-cl-closing
+		.mobile-online-search-panel {
+		animation: astra-cl-sheet-up-out 300ms cubic-bezier(0.4, 0, 0.2, 1)
+			forwards;
+	}
+
+	@keyframes astra-cl-sheet-up-out {
+		from {
+			opacity: 1;
+			transform: translateY(0);
+		}
+
+		to {
+			opacity: 0;
+			transform: translateY(-100%);
 		}
 	}
 
@@ -1622,24 +1706,52 @@ export function createCharacterLibraryBridge({
 				const liveBody =
 					glass.querySelector<HTMLElement>(".modal-body");
 				const bodyScrollTop = liveBody?.scrollTop ?? 0;
+				const liveClose =
+					glass.querySelector<HTMLElement>(
+						"#modalClose, .modal-controls .close-btn",
+					) ?? glass.querySelector<HTMLElement>(".close-btn");
+				const liveCloseRect = liveClose?.getBoundingClientRect();
 
 				ghost = glass.cloneNode(true) as HTMLElement;
+
+				// Keep the one control every sheet shows — its close — and drop the
+				// rest of the action chrome. It has to leave `.modal-controls`:
+				// the sheet hides that container's other children with id-scoped
+				// rules, and the clone has no ids left to be recognised by.
+				const closeControl =
+					ghost.querySelector<HTMLElement>(
+						"#modalClose, .modal-controls .close-btn",
+					) ?? ghost.querySelector<HTMLElement>(".close-btn");
+				const chatControl =
+					ghost.querySelector<HTMLElement>("#modalChatBtn");
+
+				closeControl?.remove();
+				chatControl?.remove();
 				ghost
-					.querySelectorAll<HTMLElement>(
-						".modal-controls > *:not(#modalClose):not(#modalChatBtn)",
-					)
-					.forEach((node) => {
-						node.remove();
-					});
-				ghost
-					.querySelector("#modalChatBtn")
-					?.classList.add("astra-cl-exit-fab");
-				ghost
-					.querySelector("#modalClose")
-					?.classList.add("astra-cl-exit-close");
+					.querySelectorAll(".modal-controls")
+					.forEach((node) => node.remove());
 				ghost
 					.querySelectorAll("[id]")
 					.forEach((node) => node.removeAttribute("id"));
+
+				if (closeControl) {
+					// Keep `close-btn` for the glyph, tag it for the pill geometry.
+					closeControl.className = "close-btn astra-cl-exit-close";
+
+					// Park it where the live sheet had it, so the snapshot opens on
+					// the same frame the sheet was on.
+					if (liveCloseRect) {
+						closeControl.style.top = `${liveCloseRect.top - rect.top}px`;
+						closeControl.style.left = `${liveCloseRect.left - rect.left}px`;
+					}
+
+					ghost.appendChild(closeControl);
+				}
+
+				if (chatControl) {
+					chatControl.className = "astra-cl-exit-fab";
+					ghost.appendChild(chatControl);
+				}
 				// The ghost must not carry `modal-glass`: the sheet rules (position,
 				// visibility) are id-scoped and would out-rank anything we set here.
 				ghost.classList.remove("modal-glass");
