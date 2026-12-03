@@ -7091,7 +7091,8 @@ body.astra-projecta-mobile-layout {
     position: relative;
     display: grid;
     grid-template-areas: "masthead"	"label"	"list"	"actions";
-    margin: 4px 0 10px;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    margin: 4px 8px 6px;
     padding: 14px 14px 10px;
     border: 1px solid var(--border-color-base);
     border-radius: var(--radius-4xl);
@@ -7179,8 +7180,8 @@ body.astra-projecta-mobile-layout {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    max-height: min(46vh, 330px);
     overflow-y: auto;
+    padding-bottom: 22px;
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: var(--color-base-t20) transparent;
@@ -7509,11 +7510,74 @@ body.astra-projecta-mobile-layout {
     }
   }
 }
+body.astra-projecta-mobile-layout #chat.astra-home-active {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+body.astra-projecta-mobile-layout #chat.astra-home-active > .welcomePanel {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+body.astra-projecta-mobile-layout	#chat.astra-home-active	> .welcomePanel	.welcomeRecent {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+body.astra-projecta-mobile-layout	#chat.astra-home-active	> .welcomePanel	.recentChatList {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  mask-image: linear-gradient(	to bottom,	#000 calc(100% - 26px),	transparent	);
+}
 body.astra-projecta-mobile-layout #chat.astra-home-active > .mes {
   display: none !important;
 }
 body.astra-projecta-mobile-layout #chat.astra-home-active > .astra-mesDate {
   display: none !important;
+}
+body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.welcomeHeaderTitle	> .mes_button, body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.openTemporaryChat {
+  position: absolute;
+  top: 12px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.welcomeHeaderTitle	> .mes_button {
+  position: static;
+}
+body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.welcomeHeaderTitle	> .mes_button::before, body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.openTemporaryChat::before {
+  content: "";
+  width: 17px;
+  height: 17px;
+  background-color: currentColor;
+  mask: var(--home-icon) center / contain no-repeat;
+}
+body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.welcomeHeaderTitle	> .mes_button	> i, body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.openTemporaryChat	> i {
+  display: none;
+}
+body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.welcomeHeaderTitle	> .showRecentChats {
+  --home-icon: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8%27/%3E%3Cpath d=%27M3 3v5h5%27/%3E%3Cpath d=%27M12 7v5l4 2%27/%3E%3C/svg%3E");
+}
+body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.welcomeHeaderTitle	> .recentChatsSettings {
+  --home-icon: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z%27/%3E%3Ccircle cx=%2712%27 cy=%2712%27 r=%273%27/%3E%3C/svg%3E");
+}
+body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.openTemporaryChat {
+  --home-icon: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z%27/%3E%3Cpath d=%27M12 8v6%27/%3E%3Cpath d=%27M9 11h6%27/%3E%3C/svg%3E");
+  right: 14px;
+}
+@media (hover: hover) {
+  body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.welcomeHeaderTitle	> .mes_button:hover,	body.astra-projecta-mobile-layout	#chat	> .welcomePanel	.openTemporaryChat:hover {
+    color: var(--color-base);
+  }
 }
 body.astra-projecta-mobile-layout {
   & #top-bar,	& #top-settings-holder {

@@ -17,7 +17,8 @@ body.astra-projecta-mobile-layout {
 			"label"
 			"list"
 			"actions";
-		margin: 4px 0 10px;
+		grid-template-rows: auto auto minmax(0, 1fr) auto;
+		margin: 4px 8px 6px;
 		padding: 14px 14px 10px;
 		border: 1px solid var(--border-color-base);
 		border-radius: var(--radius-4xl);
@@ -127,8 +128,8 @@ body.astra-projecta-mobile-layout {
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
-		max-height: min(46vh, 330px);
 		overflow-y: auto;
+		padding-bottom: 22px;
 		overscroll-behavior: contain;
 		scrollbar-width: thin;
 		scrollbar-color: var(--color-base-t20) transparent;
@@ -550,6 +551,44 @@ body.astra-projecta-mobile-layout {
 }
 
 /*
+ * Home is a fixed frame, not a transcript: the card runs from under the top bar
+ * to just above the composer, and the recent-chat list scrolls inside it.
+ */
+body.astra-projecta-mobile-layout #chat.astra-home-active {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+body.astra-projecta-mobile-layout #chat.astra-home-active > .welcomePanel {
+	flex: 1 1 auto;
+	min-height: 0;
+}
+
+body.astra-projecta-mobile-layout
+	#chat.astra-home-active
+	> .welcomePanel
+	.welcomeRecent {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+
+body.astra-projecta-mobile-layout
+	#chat.astra-home-active
+	> .welcomePanel
+	.recentChatList {
+	flex: 1 1 auto;
+	min-height: 0;
+	max-height: none;
+	mask-image: linear-gradient(
+		to bottom,
+		#000 calc(100% - 26px),
+		transparent
+	);
+}
+
+/*
  * Home has no transcript. ST seeds a "World" greeting and a "Luker System"
  * notice into a fresh transcript; on the home screen they are noise, and the
  * card is the whole surface.
@@ -560,4 +599,112 @@ body.astra-projecta-mobile-layout #chat.astra-home-active > .mes {
 
 body.astra-projecta-mobile-layout #chat.astra-home-active > .astra-mesDate {
 	display: none !important;
+}
+
+/*
+ * Masthead controls.
+ *
+ * ST renders Font Awesome glyphs inside bordered squares here. Astra's icons are
+ * Lucide line icons on bare surface, so the glyph is swapped for a mask and the
+ * chrome is dropped — same 32px hit area, nothing drawn behind it.
+ */
+body.astra-projecta-mobile-layout
+	#chat
+	> .welcomePanel
+	.welcomeHeaderTitle
+	> .mes_button,
+body.astra-projecta-mobile-layout
+	#chat
+	> .welcomePanel
+	.openTemporaryChat {
+	position: absolute;
+	top: 12px;
+	display: grid;
+	place-items: center;
+	width: 32px;
+	min-width: 32px;
+	height: 32px;
+	min-height: 32px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--color-muted);
+	cursor: pointer;
+}
+
+body.astra-projecta-mobile-layout
+	#chat
+	> .welcomePanel
+	.welcomeHeaderTitle
+	> .mes_button {
+	position: static;
+}
+
+/* each toggle sits where ST put it, only the drawing changes */
+body.astra-projecta-mobile-layout
+	#chat
+	> .welcomePanel
+	.welcomeHeaderTitle
+	> .mes_button::before,
+body.astra-projecta-mobile-layout
+	#chat
+	> .welcomePanel
+	.openTemporaryChat::before {
+	content: "";
+	width: 17px;
+	height: 17px;
+	background-color: currentColor;
+	mask: var(--home-icon) center / contain no-repeat;
+}
+
+body.astra-projecta-mobile-layout
+	#chat
+	> .welcomePanel
+	.welcomeHeaderTitle
+	> .mes_button
+	> i,
+body.astra-projecta-mobile-layout
+	#chat
+	> .welcomePanel
+	.openTemporaryChat
+	> i {
+	display: none;
+}
+
+body.astra-projecta-mobile-layout
+	#chat
+	> .welcomePanel
+	.welcomeHeaderTitle
+	> .showRecentChats {
+	--home-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3Cpath d='M12 7v5l4 2'/%3E%3C/svg%3E");
+}
+
+body.astra-projecta-mobile-layout
+	#chat
+	> .welcomePanel
+	.welcomeHeaderTitle
+	> .recentChatsSettings {
+	--home-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+}
+
+body.astra-projecta-mobile-layout
+	#chat
+	> .welcomePanel
+	.openTemporaryChat {
+	--home-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3Cpath d='M12 8v6'/%3E%3Cpath d='M9 11h6'/%3E%3C/svg%3E");
+	right: 14px;
+}
+
+@media (hover: hover) {
+	body.astra-projecta-mobile-layout
+		#chat
+		> .welcomePanel
+		.welcomeHeaderTitle
+		> .mes_button:hover,
+	body.astra-projecta-mobile-layout
+		#chat
+		> .welcomePanel
+		.openTemporaryChat:hover {
+		color: var(--color-base);
+	}
 }
