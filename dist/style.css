@@ -7189,6 +7189,9 @@ body.astra-projecta-mobile-layout {
     cursor: pointer;
     transition: background 140ms ease;
   }
+  & #chat > .welcomePanel .recentChat.hidden {
+    display: none;
+  }
   & #chat > .welcomePanel .recentChat:first-of-type {
     padding: 12px;
     border-color: var(--border-color-base);
@@ -7439,6 +7442,9 @@ body.astra-projecta-mobile-layout {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+  & #chat.astra-home-active {
+    background: linear-gradient(	rgb(0 0 0 / 0.5),	rgb(0 0 0 / 0.68) 42%,	rgb(0 0 0 / 0.78)	);
   }
   & #chat.astra-home-active > .astra-mesDate {
     display: none;

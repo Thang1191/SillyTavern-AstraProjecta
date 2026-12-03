@@ -138,6 +138,10 @@ body.astra-projecta-mobile-layout {
 	}
 
 	/* The newest chat is the one the user is most likely to resume. */
+	& #chat > .welcomePanel .recentChat.hidden {
+		display: none;
+	}
+
 	& #chat > .welcomePanel .recentChat:first-of-type {
 		padding: 12px;
 		border-color: var(--border-color-base);
@@ -447,6 +451,16 @@ body.astra-projecta-mobile-layout {
 		overflow: hidden;
 		clip-path: inset(50%);
 		white-space: nowrap;
+	}
+
+	/* The wallpaper is the user's art; home dims it just enough that muted prose
+	   stays readable over any of it. */
+	& #chat.astra-home-active {
+		background: linear-gradient(
+			rgb(0 0 0 / 0.5),
+			rgb(0 0 0 / 0.68) 42%,
+			rgb(0 0 0 / 0.78)
+		);
 	}
 
 	/* ---- the greeting messages ST seeds into a new transcript ---- */
