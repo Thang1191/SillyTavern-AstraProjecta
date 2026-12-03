@@ -32,6 +32,9 @@ export const ASTRA_CHARACTER_LIBRARY_THEME_ID = "astra-charlib-theme";
 /** Applied to an overlay for the length of its exit animation. */
 const EXITING_CLASS = "astra-cl-closing";
 
+/** The moving underline under the active detail tab. */
+const TAB_LINE_CLASS = "astra-cl-tab-line";
+
 /** Marks the library view that just became visible, so CSS can animate it in. */
 const VIEW_CLASS = "astra-cl-view-in";
 
@@ -791,19 +794,20 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		}
 	}
 
-	/* ---- Detail tabs, in Astra's segmented-control idiom ---- */
+	/* ---- Detail tabs, Astra's line variant with a sliding indicator ---- */
 	html.cl-mobile #charModal .tab-nav {
+		position: relative;
 		display: flex;
 		align-items: center;
 		gap: 2px;
-		height: 36px;
+		height: 38px;
 		width: calc(100% - 24px);
-		margin: 0 12px 12px;
-		padding: 3px;
-		background: rgb(255 255 255 / 5%);
-		border: 1px solid var(--astra-cl-border) !important;
+		margin: 0 12px 10px;
+		padding: 0 2px;
+		background: transparent;
+		border: 0 !important;
 		border-bottom: 1px solid var(--astra-cl-border) !important;
-		border-radius: var(--radius-md);
+		border-radius: 0;
 		overflow-x: auto;
 		overscroll-behavior-x: contain;
 		scrollbar-width: none;
@@ -819,16 +823,15 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		min-width: max-content;
 		height: 100%;
 		padding: 0 12px;
-		border: 1px solid transparent !important;
-		border-radius: var(--radius-sm);
+		border: 0 !important;
+		border-radius: 0;
 		background: transparent !important;
-		color: rgb(245 245 245 / 60%) !important;
+		color: rgb(245 245 245 / 55%) !important;
 		font-size: 13px;
 		font-weight: 500;
 		line-height: 1;
 		white-space: nowrap;
-		transition: color 150ms ease, background-color 150ms ease,
-			border-color 150ms ease, box-shadow 150ms ease;
+		transition: color 180ms ease;
 	}
 
 	html.cl-mobile #charModal .tab-btn:hover {
@@ -837,14 +840,28 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	}
 
 	html.cl-mobile #charModal .tab-btn.active {
-		background: var(--astra-cl-surface-t10) !important;
-		border-color: var(--astra-cl-border) !important;
+		background: transparent !important;
 		color: var(--astra-cl-base) !important;
-		box-shadow: 0 1px 2px rgb(0 0 0 / 45%);
+		font-weight: 600;
+		box-shadow: none;
 	}
 
 	html.cl-mobile #charModal .tab-btn.hidden {
 		display: none !important;
+	}
+
+	/* The underline itself; the bridge keeps its offset in sync. */
+	html.cl-mobile #charModal .astra-cl-tab-line {
+		position: absolute;
+		bottom: -1px;
+		left: 0;
+		width: 0;
+		height: 2px;
+		border-radius: 999px;
+		background: var(--astra-cl-base);
+		pointer-events: none;
+		transition: transform 280ms cubic-bezier(0.22, 0.61, 0.36, 1),
+			width 280ms cubic-bezier(0.22, 0.61, 0.36, 1);
 	}
 
 	/* The bridge holds the overlay on screen for the length of this animation. */
@@ -1178,6 +1195,34 @@ export function createCharacterLibraryBridge({
 		motionObserver?.disconnect();
 		motionDoc = doc;
 
+		const syncTabLine = (nav: HTMLElement) => {
+			let line = nav.querySelector<HTMLElement>(`.${TAB_LINE_CLASS}`);
+
+			if (!line) {
+				line = doc.createElement("span");
+				line.className = TAB_LINE_CLASS;
+				line.setAttribute("aria-hidden", "true");
+				nav.appendChild(line);
+			}
+
+			const active = nav.querySelector<HTMLElement>(".tab-btn.active");
+
+			if (!active) {
+				return;
+			}
+
+			// Inset the underline so it reads as a line under the label, not the
+			// full width of the hit target.
+			const inset = 12;
+
+			line.style.width = `${Math.max(active.offsetWidth - inset * 2, 12)}px`;
+			line.style.transform = `translateX(${active.offsetLeft + inset}px)`;
+		};
+
+		const syncAllTabLines = () => {
+			doc.querySelectorAll<HTMLElement>(".tab-nav").forEach(syncTabLine);
+		};
+
 		const reduceMotion = () =>
 			win.matchMedia?.("(prefers-reduced-motion: reduce)").matches ??
 			false;
@@ -1283,6 +1328,11 @@ export function createCharacterLibraryBridge({
 				playOverlayExit(target);
 			}
 		});
+
+		syncAllTabLines();
+		win.addEventListener("resize", syncAllTabLines);
+		win.setTimeout(syncAllTabLines, 120);
+		win.setTimeout(syncAllTabLines, 600);
 
 		motionObserver.observe(doc.body, {
 			attributes: true,
