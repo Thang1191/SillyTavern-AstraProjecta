@@ -7122,6 +7122,8 @@ body.astra-projecta-mobile-layout {
     letter-spacing: 0;
     color: var(--color-muted);
     overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   & #chat > .welcomePanel .welcomeHeaderVersionDisplay::first-line {
     font-family: var(--astra-projecta-font-sans);
@@ -7304,6 +7306,11 @@ body.astra-projecta-mobile-layout {
     line-height: 1.3;
     color: var(--color-muted);
     font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 400px) {
+    & #chat > .welcomePanel .recentChat:not(:first-of-type) .chatDate {
+      display: none;
+    }
   }
   & #chat > .welcomePanel .chatMessageContainer {
     display: flex;
