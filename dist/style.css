@@ -7308,6 +7308,27 @@ body.astra-projecta-mobile-layout #extensionTopBar {
   opacity: 0.85;
   transition: background-color 120ms ease,	opacity 120ms ease;
 }
+.astra-chat-top-bar__overlay-close {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--astra-button-min-size);
+  height: var(--astra-button-min-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--surface-muted-t50);
+  box-shadow: none;
+  color: var(--color-base);
+  cursor: pointer;
+  opacity: 0.85;
+  transition: background-color 120ms ease,	opacity 120ms ease;
+}
+.astra-chat-top-bar__overlay-close:hover {
+  background: var(--surface-muted-t70);
+  opacity: 1;
+}
 .astra-chat-top-bar__foreign-actions i:hover {
   background: var(--surface-muted-t70);
   opacity: 1;

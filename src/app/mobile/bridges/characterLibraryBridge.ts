@@ -3,7 +3,7 @@
  * (`#charlib-embedded-container`) inside `document.body`, sized from
  * `--topBarBlockSize`.
  *
- * Two things break under Astra's header:
+ * Three things do not fit Astra out of the box:
  *   - SillyTavern publishes ~35px in that variable, so the overlay started inside
  *     Astra's 52px header and covered its lower half. Fixed in
  *     `mobile-chat-top-bar.css` by publishing our header height under
@@ -12,8 +12,10 @@
  *     (`html.cl-mobile .embedded-back-btn { display: none !important }`) and its
  *     own top bar is hidden with it, so it expects the host's top bar to close the
  *     pane. Astra's header has no Character Library control, so there was no way
- *     out. This injects a close button into the pane that speaks the app's own
- *     `cl-close` message.
+ *     out: a close button joins the header's action group while the pane is open.
+ *   - it ships its own blue-on-navy theme. Its colours are almost entirely custom
+ *     properties, so Astra's palette is applied by overriding those tokens inside
+ *     the iframe instead of editing the extension.
  *
  * Everything here is a no-op when the extension is not installed or never opened.
  */
@@ -23,10 +25,10 @@ export const ASTRA_CHARACTER_LIBRARY_CLOSE_ID = "astra-charlib-close";
 export const ASTRA_CHARACTER_LIBRARY_THEME_ID = "astra-charlib-theme";
 
 /**
- * Character Library is theme-driven: nearly every colour comes from these custom
- * properties (362 `var(--accent*)` uses alone), so Astra's monochrome palette can
- * be applied from here instead of editing the extension. Values mirror
- * `--astra-projecta-theme-*` in `globals.css`.
+ * Character Library is theme-driven (362 `var(--accent*)` uses alone), so the
+ * palette can be applied from here. Values mirror `--astra-projecta-theme-*` in
+ * `globals.css`: base #0a0a0a, raised #171717, foreground #f5f5f5, muted #a3a3a3,
+ * 8% borders, and a white accent that takes dark foreground text.
  */
 export const CHARACTER_LIBRARY_THEME_CSS = `
 	:root {
@@ -65,6 +67,7 @@ export function createCharacterLibraryBridge({
 } = {}): CharacterLibraryBridge {
 	let bodyObserver: MutationObserver | null = null;
 	let containerObserver: MutationObserver | null = null;
+	let shellObserver: MutationObserver | null = null;
 	let observedContainer: HTMLElement | null = null;
 	let retryTimer: number | null = null;
 
@@ -80,93 +83,111 @@ export function createCharacterLibraryBridge({
 		return node instanceof HTMLIFrameElement ? node : null;
 	}
 
-	/**
-	 * The app's own close control is hidden on mobile, along with its top bar, so
-	 * the pane gets one from Astra. It posts the app's `cl-close` message, which the
-	 * host extension turns into `hideEmbedded()` — the same path its back button
-	 * takes.
-	 */
-	function installTheme(doc: Document) {
-		if (doc.getElementById(ASTRA_CHARACTER_LIBRARY_THEME_ID)) {
+	function resolveActionsHost(): HTMLElement | null {
+		return documentRef.getElementById("astra-chat-top-bar-foreign-actions");
+	}
+
+	function isPaneOpen(container: HTMLElement | null): boolean {
+		return Boolean(container && container.style.display !== "none");
+	}
+
+	function requestClose() {
+		/*
+		 * The host extension listens on the top window, so the message has to land
+		 * there — posting to the iframe's own window (the obvious-looking
+		 * `iframe.contentWindow.postMessage`) delivers it to the app instead, which
+		 * ignores it.
+		 */
+		view.postMessage(
+			{ source: "character-library", type: "cl-close" },
+			view.location.origin,
+		);
+	}
+
+	/** Astra's header gains an X while the pane is open; it closes the same way. */
+	function syncCloseButton(open: boolean) {
+		const existing = documentRef.getElementById(
+			ASTRA_CHARACTER_LIBRARY_CLOSE_ID,
+		);
+
+		if (!open) {
+			existing?.remove();
 			return;
 		}
 
-		const style = doc.createElement("style");
-		style.id = ASTRA_CHARACTER_LIBRARY_THEME_ID;
-		style.textContent = CHARACTER_LIBRARY_THEME_CSS;
-		doc.head?.appendChild(style);
-	}
-
-	function installCloseButton(): boolean {
-		const frame = resolveIframe();
-		const doc = frame?.contentDocument;
-		const win = frame?.contentWindow;
-
-		if (!frame || !doc?.body || !win) {
-			return false;
+		const host = resolveActionsHost();
+		if (!host) {
+			return;
 		}
 
-		installTheme(doc);
-
-		if (doc.getElementById(ASTRA_CHARACTER_LIBRARY_CLOSE_ID)) {
-			return true;
+		if (existing) {
+			if (existing.parentElement !== host) {
+				host.appendChild(existing);
+			}
+			return;
 		}
 
-		const button = doc.createElement("button");
+		const button = documentRef.createElement("button");
 		button.id = ASTRA_CHARACTER_LIBRARY_CLOSE_ID;
 		button.type = "button";
+		button.className = "astra-chat-top-bar__overlay-close";
 		button.setAttribute("aria-label", "Close Character Library");
+		button.title = "Close Character Library";
 		button.innerHTML =
-			'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
-
-		Object.assign(button.style, {
-			alignItems: "center",
-			backdropFilter: "blur(8px)",
-			background: "rgba(0, 0, 0, 0.45)",
-			border: "0",
-			borderRadius: "999px",
-			color: "#f5f5f5",
-			cursor: "pointer",
-			display: "inline-flex",
-			height: "36px",
-			justifyContent: "center",
-			position: "fixed",
-			right: "10px",
-			top: "10px",
-			width: "36px",
-			zIndex: "2147483000",
-		});
-
+			'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 		button.addEventListener("click", (event) => {
 			event.preventDefault();
 			event.stopPropagation();
-
-			/*
-			 * The host extension listens on the top window, so the message has to
-			 * land there — posting to the iframe's own window (the obvious-looking
-			 * `win.postMessage`) delivers it to the app instead, which ignores it.
-			 */
-			view.postMessage(
-				{ source: "character-library", type: "cl-close" },
-				view.location.origin,
-			);
+			requestClose();
 		});
 
-		doc.body.appendChild(button);
+		host.appendChild(button);
+	}
+
+	/** Colours have to land after the app's own stylesheet, and after any reload. */
+	function installTheme(): boolean {
+		const doc = resolveIframe()?.contentDocument;
+		if (!doc?.head) {
+			return false;
+		}
+
+		if (!doc.getElementById(ASTRA_CHARACTER_LIBRARY_THEME_ID)) {
+			const style = doc.createElement("style");
+			style.id = ASTRA_CHARACTER_LIBRARY_THEME_ID;
+			style.textContent = CHARACTER_LIBRARY_THEME_CSS;
+			doc.head.appendChild(style);
+		}
+
 		return true;
 	}
 
-	/** The iframe is created lazily and loads its app after insertion. */
-	function scheduleInstall() {
+	function sync() {
+		const container = resolveContainer();
+		const open = isPaneOpen(container);
+
+		syncCloseButton(open);
+
+		if (open) {
+			installTheme();
+		}
+	}
+
+	/** The pane's iframe is created lazily and loads its app after insertion. */
+	function scheduleRetry() {
 		if (retryTimer !== null) {
 			return;
 		}
 
 		retryTimer = view.setTimeout(() => {
 			retryTimer = null;
+			sync();
 
-			if (!installCloseButton()) {
-				scheduleInstall();
+			if (!isPaneOpen(resolveContainer())) {
+				return;
+			}
+
+			if (!installTheme()) {
+				scheduleRetry();
 			}
 		}, 250);
 	}
@@ -180,16 +201,15 @@ export function createCharacterLibraryBridge({
 		observedContainer = container;
 
 		containerObserver = new MutationObserver(() => {
-			if (container.style.display !== "none") {
-				scheduleInstall();
-			}
+			sync();
+			scheduleRetry();
 		});
 		containerObserver.observe(container, {
 			attributeFilter: ["style"],
 			attributes: true,
 		});
 
-		scheduleInstall();
+		sync();
 	}
 
 	const container = resolveContainer();
@@ -201,13 +221,22 @@ export function createCharacterLibraryBridge({
 		const found = resolveContainer();
 		if (found) {
 			watchContainer(found);
+			sync();
 		}
 	});
 	bodyObserver.observe(documentRef.body, { childList: true });
 
-	/** A reloaded iframe rebuilds its body and loses the button. */
+	/** The header remounts (message search, chat switches), so re-place the X. */
+	const shell = documentRef.getElementById("astra-chat-session-shell");
+	if (isHTMLElement(shell)) {
+		shellObserver = new MutationObserver(() => {
+			sync();
+		});
+		shellObserver.observe(shell, { childList: true, subtree: true });
+	}
+
 	const onFrameLoad = () => {
-		scheduleInstall();
+		sync();
 	};
 	documentRef.addEventListener("load", onFrameLoad, true);
 
@@ -217,6 +246,8 @@ export function createCharacterLibraryBridge({
 			bodyObserver = null;
 			containerObserver?.disconnect();
 			containerObserver = null;
+			shellObserver?.disconnect();
+			shellObserver = null;
 			observedContainer = null;
 			documentRef.removeEventListener("load", onFrameLoad, true);
 
@@ -225,9 +256,12 @@ export function createCharacterLibraryBridge({
 				retryTimer = null;
 			}
 
+			documentRef
+				.getElementById(ASTRA_CHARACTER_LIBRARY_CLOSE_ID)
+				?.remove();
 			resolveIframe()
 				?.contentDocument?.getElementById(
-					ASTRA_CHARACTER_LIBRARY_CLOSE_ID,
+					ASTRA_CHARACTER_LIBRARY_THEME_ID,
 				)
 				?.remove();
 		},
