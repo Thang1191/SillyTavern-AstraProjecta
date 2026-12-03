@@ -468,7 +468,7 @@ body.astra-projecta-mobile-layout {
 
 	/* The wallpaper is the user's art; home dims it just enough that muted prose
 	   stays readable over any of it. */
-	& #chat.astra-home-active {
+	& #astra-chat-session-shell.astra-home-active {
 		background: linear-gradient(
 			rgb(0 0 0 / 0.58),
 			rgb(0 0 0 / 0.76) 38%,
@@ -501,7 +501,7 @@ body.astra-projecta-mobile-layout {
 		display: none;
 	}
 
-	& #chat.astra-home-active > .mes .astra-mesMeta__index,
+	& #chat.astra-home-active > .mes .mesIDDisplay,
 	& #chat.astra-home-active > .mes .mes_counter {
 		display: none;
 	}

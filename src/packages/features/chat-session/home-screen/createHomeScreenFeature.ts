@@ -13,6 +13,7 @@
 export const HOME_ACTIVE_CLASS = "astra-home-active";
 
 const CHAT_SELECTOR = "chat";
+const SHELL_SELECTOR = "astra-chat-session-shell";
 const WELCOME_PANEL_SELECTOR = ":scope > .welcomePanel";
 
 export interface HomeScreenFeature {
@@ -39,8 +40,18 @@ export function createHomeScreenFeature({
 		}
 
 		const isHome = chat.querySelector(WELCOME_PANEL_SELECTOR) !== null;
-		if (chat.classList.contains(HOME_ACTIVE_CLASS) !== isHome) {
-			chat.classList.toggle(HOME_ACTIVE_CLASS, isHome);
+		// The shell carries the class too: `#chat` is only as tall as its
+		// transcript, so the home scrim has to be painted by the element that
+		// actually fills the viewport.
+		const targets = [
+			chat,
+			documentRef.getElementById(SHELL_SELECTOR),
+		].filter((element): element is HTMLElement => element !== null);
+
+		for (const target of targets) {
+			if (target.classList.contains(HOME_ACTIVE_CLASS) !== isHome) {
+				target.classList.toggle(HOME_ACTIVE_CLASS, isHome);
+			}
 		}
 	};
 
@@ -68,6 +79,11 @@ export function createHomeScreenFeature({
 	const unmount = () => {
 		observer?.disconnect();
 		observer = null;
+		for (const selector of [CHAT_SELECTOR, SHELL_SELECTOR]) {
+			documentRef
+				.getElementById(selector)
+				?.classList.remove(HOME_ACTIVE_CLASS);
+		}
 		chat?.classList.remove(HOME_ACTIVE_CLASS);
 		chat = null;
 	};

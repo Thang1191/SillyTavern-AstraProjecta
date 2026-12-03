@@ -6,9 +6,12 @@ import {
 } from "@/packages/features/chat-session/home-screen/createHomeScreenFeature";
 
 function mountChat() {
+	const shell = document.createElement("div");
+	shell.id = "astra-chat-session-shell";
 	const chat = document.createElement("div");
 	chat.id = "chat";
-	document.body.append(chat);
+	shell.append(chat);
+	document.body.append(shell);
 	return chat;
 }
 
@@ -40,10 +43,16 @@ describe("home screen bridge", () => {
 		addWelcomePanel(chat);
 		await settle();
 		expect(chat).toHaveClass(HOME_ACTIVE_CLASS);
+		expect(document.getElementById("astra-chat-session-shell")).toHaveClass(
+			HOME_ACTIVE_CLASS,
+		);
 
 		chat.querySelector(".welcomePanel")?.remove();
 		await settle();
 		expect(chat).not.toHaveClass(HOME_ACTIVE_CLASS);
+		expect(
+			document.getElementById("astra-chat-session-shell"),
+		).not.toHaveClass(HOME_ACTIVE_CLASS);
 
 		feature.dispose();
 	});
