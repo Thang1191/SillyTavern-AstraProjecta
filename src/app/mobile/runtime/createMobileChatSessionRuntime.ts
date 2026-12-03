@@ -57,6 +57,10 @@ import {
 	unmountFeaturesSafely,
 	type MountableRuntimeFeature,
 } from "@/packages/core/runtime/mountFeaturesTransactionally";
+import {
+	createHomeScreenFeature as createDefaultHomeScreenFeature,
+	type HomeScreenFeature,
+} from "@/packages/features/chat-session/home-screen/createHomeScreenFeature";
 import type { RuntimeCleanupErrorHandler } from "@/packages/core/runtime/runtimeCleanup";
 import { safeRuntimeCallback } from "@/packages/core/runtime/fatalErrorRecovery";
 
@@ -68,6 +72,7 @@ export function createMobileChatSessionRuntime({
 	createKeyboardViewportBridge = createMobileKeyboardViewportBridge,
 	createNativePopupBridge = createMobileNativePopupBridge,
 	createChatScrollFeature = createMobileChatScrollFeature,
+	createHomeScreenFeature = createDefaultHomeScreenFeature,
 	createChatSwitchLoadingFeature = createMobileChatSwitchLoadingFeature,
 	createMessageActionsFeature = createMobileMessageActionsFeature,
 	createMessageHeaderLayoutFeature = createDefaultMessageHeaderLayoutFeature,
@@ -103,6 +108,9 @@ export function createMobileChatSessionRuntime({
 	createMessageHeaderLayoutFeature?: (args?: {
 		documentRef?: Document;
 	}) => MessageHeaderLayoutFeature;
+	createHomeScreenFeature?: (args?: {
+		documentRef?: Document;
+	}) => HomeScreenFeature;
 	createChatMessageSearchStore?: (
 		args?: CreateDefaultChatMessageSearchStoreOptions,
 	) => ChatMessageSearchStore;
@@ -150,6 +158,7 @@ export function createMobileChatSessionRuntime({
 	const messageHeaderLayout = createMessageHeaderLayoutFeature({
 		documentRef,
 	});
+	const homeScreenFeature = createHomeScreenFeature({ documentRef });
 	const topBarFeature = createTopBarFeature({
 		chatMessageSearchStore,
 		documentRef,
@@ -165,6 +174,7 @@ export function createMobileChatSessionRuntime({
 		keyboardViewportBridge,
 		nativePopupBridge,
 		topBarFeature,
+		homeScreenFeature,
 		messageHeaderLayout,
 		chatSwitchLoadingFeature,
 		messageActionsFeature,
@@ -179,6 +189,7 @@ export function createMobileChatSessionRuntime({
 		messageActionsFeature,
 		chatSwitchLoadingFeature,
 		messageHeaderLayout,
+		homeScreenFeature,
 		topBarFeature,
 		nativePopupBridge,
 		keyboardViewportBridge,

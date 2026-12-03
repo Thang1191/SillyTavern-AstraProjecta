@@ -1,0 +1,513 @@
+/*
+ * Home screen.
+ *
+ * SillyTavern's welcome panel restyled as Astra's resume desk: the chat already
+ * in progress is the hero, the rest of the ledger stays quiet, and every control
+ * ST renders is still here — only re-placed and re-weighted. ST owns the markup
+ * and re-renders it on chat changes, so nothing here may depend on one-time DOM
+ * patching. `#chat.astra-home-active` is set by the home-screen bridge.
+ */
+
+body.astra-projecta-mobile-layout {
+	& #chat > .welcomePanel {
+		display: grid;
+		grid-template-areas:
+			"masthead"
+			"label"
+			"list"
+			"actions";
+		margin: 4px 0 10px;
+		padding: 14px 14px 10px;
+		border: 1px solid var(--border-color-base);
+		border-radius: var(--radius-4xl);
+		background: var(--surface-background-t50);
+		box-shadow: 0 24px 48px -28px rgb(0 0 0 / 0.65);
+	}
+
+	/* ---- masthead: mark, wordmark, build string, panel toggles ---- */
+	& #chat > .welcomePanel .welcomeHeaderTitle {
+		grid-area: masthead;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		min-width: 0;
+	}
+
+	& #chat > .welcomePanel .welcomeHeaderLogo {
+		flex: 0 0 auto;
+		width: 30px;
+		height: 30px;
+		border: 1px solid var(--border-color-base);
+		border-radius: var(--radius-lg);
+		object-fit: cover;
+	}
+
+	/*
+	 * The version string is one node: "Luker 2.10.0 'v2.10.0' (b52639a2d)".
+	 * The wordmark earns the reading size, the build detail stays as small type
+	 * under it, so the masthead reads as a title instead of a debug line.
+	 */
+	& #chat > .welcomePanel .welcomeHeaderVersionDisplay {
+		display: block;
+		flex: 1 1 auto;
+		min-width: 0;
+		font-family: var(--astra-projecta-font-mono);
+		font-size: 11px;
+		line-height: 1.4;
+		letter-spacing: 0;
+		color: var(--color-muted);
+		overflow: hidden;
+	}
+
+	& #chat > .welcomePanel .welcomeHeaderVersionDisplay::first-line {
+		font-family: var(--astra-projecta-font-sans);
+		font-size: 15px;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+		color: var(--color-base);
+	}
+
+	& #chat > .welcomePanel .welcomeHeaderTitle > .mes_button {
+		flex: 0 0 auto;
+		display: grid;
+		place-items: center;
+		width: 30px;
+		height: 30px;
+		padding: 0;
+		border: 1px solid var(--border-color-base);
+		border-radius: var(--radius-lg);
+		background: var(--color-base-t5);
+		color: var(--color-muted);
+		cursor: pointer;
+		transition:
+			color 140ms ease,
+			background 140ms ease;
+	}
+
+	& #chat > .welcomePanel .welcomeHeaderTitle > .mes_button i {
+		font-size: 12px;
+		line-height: 1;
+	}
+
+	/* ---- section label ---- */
+	& #chat > .welcomePanel .welcomeHeader {
+		display: contents;
+	}
+
+	& #chat > .welcomePanel .recentChatsTitle {
+		grid-area: label;
+		margin: 18px 2px 8px;
+		font-size: 11px;
+		font-weight: 600;
+		line-height: 1;
+		letter-spacing: 0.09em;
+		text-transform: uppercase;
+		color: var(--color-muted);
+	}
+
+	/* ---- recent chats ---- */
+	& #chat > .welcomePanel .welcomeRecent {
+		grid-area: list;
+		min-width: 0;
+	}
+
+	& #chat > .welcomePanel .recentChatList {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	& #chat > .welcomePanel .recentChat {
+		position: relative;
+		display: flex;
+		align-items: flex-start;
+		gap: 12px;
+		min-width: 0;
+		padding: 9px 10px;
+		border: 1px solid transparent;
+		border-radius: var(--radius-xl);
+		cursor: pointer;
+		transition: background 140ms ease;
+	}
+
+	/* The newest chat is the one the user is most likely to resume. */
+	& #chat > .welcomePanel .recentChat:first-of-type {
+		padding: 12px;
+		border-color: var(--border-color-base);
+		background: var(--color-base-t5);
+	}
+
+	& #chat > .welcomePanel .recentChat + .recentChat::before {
+		content: "";
+		position: absolute;
+		top: 0;
+		right: 10px;
+		left: 52px;
+		height: 1px;
+		background: var(--color-base-t10);
+	}
+
+	& #chat > .welcomePanel .recentChat:first-of-type + .recentChat::before {
+		left: 10px;
+	}
+
+	& #chat > .welcomePanel .recentChat > .avatar {
+		flex: 0 0 auto;
+		width: 30px;
+		height: 30px;
+		margin: 0;
+		border-radius: 10px;
+		overflow: hidden;
+	}
+
+	& #chat > .welcomePanel .recentChat:first-of-type > .avatar {
+		width: 44px;
+		height: 44px;
+		border-radius: 14px;
+	}
+
+	& #chat > .welcomePanel .recentChat > .avatar img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		border-radius: inherit;
+		object-fit: cover;
+	}
+
+	& #chat > .welcomePanel .recentChatPinned {
+		position: absolute;
+		top: 4px;
+		left: 4px;
+		display: grid;
+		place-items: center;
+		width: 16px;
+		height: 16px;
+		border-radius: 6px;
+		background: var(--surface-background-t90);
+		color: var(--color-muted);
+		font-size: 9px;
+		z-index: 1;
+	}
+
+	& #chat > .welcomePanel .recentChatInfo {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		gap: 4px;
+		min-width: 0;
+	}
+
+	& #chat > .welcomePanel .chatNameContainer {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-width: 0;
+	}
+
+	& #chat > .welcomePanel .chatName {
+		display: flex;
+		align-items: baseline;
+		gap: 6px;
+		flex: 1 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		font-size: 12px;
+		line-height: 1.3;
+		color: var(--color-muted);
+		white-space: nowrap;
+	}
+
+	& #chat > .welcomePanel .chatName strong.characterName {
+		flex: 0 1 auto;
+		overflow: hidden;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--color-base);
+		text-overflow: ellipsis;
+	}
+
+	&
+		#chat
+		> .welcomePanel
+		.recentChat:first-of-type
+		.chatName
+		strong.characterName {
+		font-size: 15px;
+	}
+
+	& #chat > .welcomePanel .chatName > span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	/* The literal separator ST prints between character and chat name. */
+	& #chat > .welcomePanel .chatName > span:first-of-type {
+		display: none;
+	}
+
+	& #chat > .welcomePanel .chatDate {
+		flex: 0 0 auto;
+		font-size: 11px;
+		line-height: 1.3;
+		color: var(--color-muted);
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* Preview and counters belong to the hero row only. */
+	& #chat > .welcomePanel .chatMessageContainer {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		min-width: 0;
+	}
+
+	& #chat > .welcomePanel .chatMessage {
+		display: -webkit-box;
+		overflow: hidden;
+		font-size: 13px;
+		line-height: 1.45;
+		color: var(--color-muted);
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+	}
+
+	& #chat > .welcomePanel .chatStats {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 11px;
+		color: var(--color-muted);
+	}
+
+	& #chat > .welcomePanel .chatStats .counterBlock {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+	}
+
+	&
+		#chat
+		> .welcomePanel
+		.recentChat:not(:first-of-type)
+		.chatMessageContainer {
+		display: none;
+	}
+
+	/* ---- per-row actions: quiet, icon only, still every one of them ---- */
+	& #chat > .welcomePanel .chatActions {
+		flex: 0 0 auto;
+		display: flex;
+		align-items: center;
+		gap: 2px;
+	}
+
+	& #chat > .welcomePanel .chatActions .menu_button {
+		display: grid;
+		place-items: center;
+		width: 26px;
+		height: 26px;
+		padding: 0;
+		border: 0;
+		border-radius: 8px;
+		background: transparent;
+		color: var(--color-muted);
+		opacity: 0.72;
+		cursor: pointer;
+		transition:
+			opacity 140ms ease,
+			background 140ms ease,
+			color 140ms ease;
+	}
+
+	& #chat > .welcomePanel .chatActions .menu_button i {
+		font-size: 11px;
+		line-height: 1;
+	}
+
+	& #chat > .welcomePanel .chatActions .pinChat.active {
+		opacity: 1;
+		color: var(--color-base);
+	}
+
+	&
+		#chat
+		> .welcomePanel
+		.chatActions
+		.deleteChat:is(:hover, :focus-visible) {
+		color: var(--color-danger);
+		background: var(--color-danger-t10);
+	}
+
+	& #chat > .welcomePanel .showMoreChats {
+		align-self: center;
+		display: grid;
+		place-items: center;
+		width: 34px;
+		height: 34px;
+		margin: 8px auto 2px;
+		padding: 0;
+		border: 1px solid var(--border-color-base);
+		border-radius: 999px;
+		background: var(--color-base-t5);
+		color: var(--color-muted);
+		cursor: pointer;
+	}
+
+	& #chat > .welcomePanel .noRecentChat {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		padding: 24px 0;
+		font-size: 13px;
+		color: var(--color-muted);
+	}
+
+	/* ---- action bar: start something, or leave ---- */
+	& #chat > .welcomePanel .welcomeShortcuts {
+		grid-area: actions;
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		margin-top: 14px;
+		padding-top: 12px;
+		border-top: 1px solid var(--color-base-t10);
+	}
+
+	& #chat > .welcomePanel .welcomeShortcutsSeparator {
+		display: none;
+	}
+
+	& #chat > .welcomePanel .openTemporaryChat {
+		order: -1;
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		gap: 8px;
+		flex: 1 1 auto;
+		min-width: 0;
+		height: 36px;
+		padding: 0 12px;
+		border: 1px solid var(--border-color-base);
+		border-radius: var(--radius-lg);
+		background: var(--color-base-t5);
+		color: var(--color-base);
+		font-size: 13px;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	& #chat > .welcomePanel .openTemporaryChat i {
+		font-size: 12px;
+		color: var(--color-muted);
+	}
+
+	& #chat > .welcomePanel .welcomeShortcuts > a.menu_button,
+	& #chat > .welcomePanel #announcement-bell-button {
+		display: grid;
+		place-items: center;
+		flex: 0 0 auto;
+		width: 32px;
+		height: 32px;
+		padding: 0;
+		border: 1px solid var(--border-color-base);
+		border-radius: var(--radius-lg);
+		background: var(--color-base-t5);
+		color: var(--color-muted);
+		cursor: pointer;
+		transition:
+			color 140ms ease,
+			background 140ms ease;
+	}
+
+	& #chat > .welcomePanel .welcomeShortcuts > a.menu_button i,
+	& #chat > .welcomePanel #announcement-bell-button i {
+		font-size: 12px;
+		line-height: 1;
+	}
+
+	/* The links keep their label for screen readers and their title for touch. */
+	& #chat > .welcomePanel .welcomeShortcuts > a.menu_button span,
+	& #chat > .welcomePanel #announcement-bell-button > span[data-i18n] {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* ---- the greeting messages ST seeds into a new transcript ---- */
+	& #chat.astra-home-active > .astra-mesDate {
+		display: none;
+	}
+
+	& #chat.astra-home-active > .mes > .astra-mesHeader,
+	& #chat.astra-home-active > .mes > .mes_block.astra-mesBody {
+		border-color: transparent;
+		background: none;
+	}
+
+	& #chat.astra-home-active > .mes > .astra-mesHeader {
+		padding: 6px 12px 0;
+	}
+
+	& #chat.astra-home-active > .mes > .mes_block.astra-mesBody {
+		padding: 0 12px 6px;
+	}
+
+	& #chat.astra-home-active > .mes .mesAvatarWrapper,
+	& #chat.astra-home-active > .mes .astra-mesHeaderActions,
+	& #chat.astra-home-active > .mes .astra-mesPortraitFrame,
+	& #chat.astra-home-active > .mes .name_text {
+		display: none;
+	}
+
+	& #chat.astra-home-active > .mes .astra-mesNameText {
+		font-size: 11px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-muted);
+	}
+
+	& #chat.astra-home-active > .mes .mes_text {
+		padding-top: 0;
+		font-size: 13px;
+		line-height: 1.5;
+		color: var(--color-muted);
+	}
+	@media (hover: hover) {
+		& #chat > .welcomePanel .welcomeHeaderTitle > .mes_button:hover {
+			color: var(--color-base);
+			background: var(--color-base-t10);
+		}
+
+		& #chat > .welcomePanel .recentChat:hover {
+			background: var(--color-base-t5);
+		}
+
+		& #chat > .welcomePanel .chatActions .menu_button:hover {
+			opacity: 1;
+			color: var(--color-base);
+			background: var(--color-base-t10);
+		}
+
+		& #chat > .welcomePanel .welcomeShortcuts > a.menu_button:hover,
+		& #chat > .welcomePanel #announcement-bell-button:hover {
+			color: var(--color-base);
+			background: var(--color-base-t10);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&
+			#chat
+			> .welcomePanel
+			:is(.recentChat, .mes_button, a.menu_button, button) {
+			transition: none;
+		}
+	}
+}
