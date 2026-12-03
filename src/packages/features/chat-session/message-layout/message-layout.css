@@ -461,17 +461,18 @@ body.astra-projecta-mobile-layout {
 }
 
 /*
- * Sized by both caps and nothing else: the picture keeps its own proportions and
- * the element box is the artwork, so the feathers land on pixels for tall, square
- * and wide sources. A fixed height letterboxed anything that was not tall, and the
- * fade then fell on empty space instead of the picture's own edge.
+ * Fixed width, height left to the picture: the ghost is the same size on every
+ * message and the element box stays the artwork, so the feathers land on pixels.
+ * The white point is left alone now — the old `brightness(1.75)` was tuned on dark
+ * art and bleached every light illustration.
  */
 #chat .mes .astra-mesPortraitFrame {
 	position: absolute !important;
 	top: 0 !important;
 	right: 0 !important;
 	display: block !important;
-	max-width: 300px;
+	width: 220px;
+	height: auto;
 	max-height: 520px;
 	pointer-events: none;
 	user-select: none;
@@ -501,12 +502,12 @@ body.astra-projecta-mobile-layout {
 
 #chat .mes .astra-mesPortraitFrame > img {
 	display: block !important;
-	width: auto !important;
+	width: 100% !important;
 	height: auto !important;
-	max-width: 300px;
 	max-height: 520px;
-	filter: brightness(1.75) contrast(1.1) saturate(0.95);
-	opacity: 0.4;
+	object-fit: contain;
+	filter: brightness(1.08) contrast(1.04) saturate(0.9);
+	opacity: 0.42;
 	-webkit-mask: -webkit-linear-gradient(
 		top,
 		transparent 0%,

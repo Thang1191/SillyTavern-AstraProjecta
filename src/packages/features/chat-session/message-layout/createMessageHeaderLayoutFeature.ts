@@ -148,7 +148,8 @@ const PORTRAIT_FRAME_STYLE = [
 	"top:0",
 	"right:0",
 	"display:block",
-	"max-width:300px",
+	"width:220px",
+	"height:auto",
 	"max-height:520px",
 	"pointer-events:none",
 	"z-index:-1",
@@ -157,20 +158,18 @@ const PORTRAIT_FRAME_STYLE = [
 ].join(";");
 
 /**
- * Both caps, no fixed height: the picture keeps its own proportions and simply
- * scales down until it fits, so the element box *is* the artwork for tall, square
- * and wide sources alike. Forcing `height: 100%` made wide art letterbox inside
- * the frame, and the fade then ran over empty space while the picture ended in a
- * straight line — which is why tall character art looked right and the rest did not.
+ * One fixed width for every message, height left to the artwork, so the ghost is
+ * the same size whatever the source ratio is and the element box *is* the picture.
+ * No white-point lift either: the old `brightness(1.75)` was tuned on dark art and
+ * bleached every light illustration, so it is now a whisper over the original.
  */
 const PORTRAIT_IMAGE_STYLE = [
 	"display:block",
-	"width:auto",
+	"width:100%",
 	"height:auto",
-	"max-width:300px",
 	"max-height:520px",
-	"filter:brightness(1.75) contrast(1.1) saturate(0.95)",
-	"opacity:0.4",
+	"filter:brightness(1.08) contrast(1.04) saturate(0.9)",
+	"opacity:0.42",
 	`-webkit-mask-image:${PORTRAIT_VERTICAL_FADE}`,
 	`mask-image:${PORTRAIT_VERTICAL_FADE}`,
 ].join(";");
