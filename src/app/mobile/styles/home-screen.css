@@ -559,7 +559,7 @@ body.astra-projecta-mobile-layout #chat.astra-home-active > .astra-mesDate {
 }
 
 body.astra-projecta-mobile-layout #chat.astra-home-active > .mes {
-	margin-block: 4px;
+	margin-block: 2px;
 }
 
 body.astra-projecta-mobile-layout
@@ -567,7 +567,7 @@ body.astra-projecta-mobile-layout
 	> .mes
 	> .astra-mesHeader {
 	display: block;
-	padding: 4px 2px 0;
+	padding: 4px 0 0;
 	border-color: transparent;
 	background: none;
 }
@@ -607,7 +607,7 @@ body.astra-projecta-mobile-layout
 	#chat.astra-home-active
 	> .mes
 	> .mes_block.astra-mesBody {
-	padding: 0 2px 6px;
+	padding: 0 0 4px;
 	border-color: transparent;
 	background: none;
 }
