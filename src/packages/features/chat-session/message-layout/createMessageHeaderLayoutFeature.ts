@@ -1,5 +1,6 @@
 import { getStContext } from "@/packages/core/st/context";
 import { translateAstra } from "@/packages/core/i18n";
+import { resolveFullAvatarUrl } from "@/packages/core/st/chat-avatar";
 import { asTrimmedString, isRecord } from "@/packages/core/st/shared";
 import {
 	formatStAbsoluteTimestamp,
@@ -114,6 +115,15 @@ const REASONING_HEADER_TITLE_CLASS = "mes_reasoning_header_title";
 const REASONING_SPARKLE_CLASS = "astra-mesReasoningSparkle";
 const REASONING_CHEVRON_CLASS = "astra-mesReasoningChevron";
 const PROMPT_EXCLUDED_ATTRIBUTE = "data-astra-message-prompt-excluded";
+/**
+ * The faded character portrait behind the prose. The bridge only publishes the
+ * per-message portrait URL (`data-astra-portrait-src` + `--astra-mes-portrait`);
+ * the frame, size, fade and stacking all live in CSS so the look stays tunable
+ * without touching this module. Removing the attribute and the custom property
+ * returns the message to ST's own markup untouched.
+ */
+const PORTRAIT_SOURCE_ATTRIBUTE = "data-astra-portrait-src";
+const PORTRAIT_STYLE_PROPERTY = "--astra-mes-portrait";
 const NATIVE_CONTROL_CLASSES = ["mes_buttons", "mes_edit_buttons"] as const;
 const METADATA_CLASSES = [
 	"mesIDDisplay",
@@ -139,7 +149,7 @@ const METADATA_BODY_HIDE_CLASSES: Record<MetadataClass, string> = {
 	tokenCounterDisplay: "no-tokenCount",
 };
 const CHAT_OBSERVER_OPTIONS: MutationObserverInit = {
-	attributeFilter: ["class", "is_system"],
+	attributeFilter: ["class", "is_system", "src"],
 	attributeOldValue: true,
 	attributes: true,
 	childList: true,
@@ -161,6 +171,21 @@ function nodeTouchesMessageLayout(node: Node): boolean {
 		isDirectMessageElement(node) ||
 		Boolean(node.closest(".mes[mesid]")) ||
 		Boolean(node.querySelector(".mes[mesid]"))
+	);
+}
+
+function isMessageAvatarImage(node: Node): boolean {
+	return (
+		node instanceof Element &&
+		node.localName.toLowerCase() === "img" &&
+		Boolean(node.closest(".mes[mesid] .mesAvatarWrapper"))
+	);
+}
+
+function didMessageAvatarSourceChange(mutation: MutationRecord): boolean {
+	return (
+		mutation.attributeName === "src" &&
+		isMessageAvatarImage(mutation.target)
 	);
 }
 
@@ -209,6 +234,10 @@ export function shouldScheduleMessageLayoutSyncForMutations(
 			if (target instanceof Element && isDirectMessageElement(target)) {
 				return true;
 			}
+		}
+
+		if (didMessageAvatarSourceChange(mutation)) {
+			return true;
 		}
 
 		if (
@@ -1302,9 +1331,54 @@ export function createMessageHeaderLayoutFeature({
 		}
 	}
 
+	function clearMessagePortrait(message: Element) {
+		message.removeAttribute(PORTRAIT_SOURCE_ATTRIBUTE);
+		if (message instanceof HTMLElement) {
+			message.style.removeProperty(PORTRAIT_STYLE_PROPERTY);
+		}
+	}
+
+	/**
+	 * ST paints 2:3 centre crops into the header circles, so the portrait reads
+	 * the message avatar's own source and asks chat-avatar for the uncropped file
+	 * behind it. Anything that is not a thumbnail URL comes back unchanged.
+	 */
+	function syncMessagePortrait(message: Element) {
+		const avatarImage = message.querySelector(".mesAvatarWrapper img");
+		const source =
+			avatarImage instanceof HTMLImageElement
+				? (avatarImage.getAttribute("src")?.trim() ?? "")
+				: "";
+		const portraitUrl = source ? resolveFullAvatarUrl(source) : "";
+
+		if (!portraitUrl) {
+			clearMessagePortrait(message);
+			return;
+		}
+
+		if (message.getAttribute(PORTRAIT_SOURCE_ATTRIBUTE) === portraitUrl) {
+			return;
+		}
+
+		message.setAttribute(PORTRAIT_SOURCE_ATTRIBUTE, portraitUrl);
+		if (message instanceof HTMLElement) {
+			message.style.setProperty(
+				PORTRAIT_STYLE_PROPERTY,
+				`url("${portraitUrl}")`,
+			);
+		}
+	}
+
+	function removeMessagePortraits() {
+		documentRef
+			.querySelectorAll(`#chat .mes[${PORTRAIT_SOURCE_ATTRIBUTE}]`)
+			.forEach(clearMessagePortrait);
+	}
+
 	function syncMessageLayout(message: Element) {
 		syncMessagePromptExclusion(message);
 		syncReasoningIcons(message);
+		syncMessagePortrait(message);
 
 		const existingState = states.get(message);
 		if (existingState) {
@@ -1661,6 +1735,7 @@ export function createMessageHeaderLayoutFeature({
 		nativeControls.remove();
 		metadata.remove();
 		header.remove();
+		clearMessagePortrait(message);
 		message.classList.remove(MESSAGE_CLASS);
 		messageBlock.classList.remove(BODY_CLASS);
 		states.delete(message);
@@ -1685,6 +1760,7 @@ export function createMessageHeaderLayoutFeature({
 		removeDateDividers();
 		removePromptExclusionAttributes();
 		removeReasoningIcons();
+		removeMessagePortraits();
 		for (const message of Array.from(trackedMessages)) {
 			restoreMessageLayout(message);
 		}

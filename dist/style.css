@@ -10648,6 +10648,29 @@ body.astra-projecta-mobile-layout {
     padding: 0 12px 12px;
     border-top-width: 0;
     border-radius: 0 0 var(--radius-4xl) var(--radius-4xl);
+    position: relative;
+    overflow: hidden;
+  }
+  & #chat .mes > .mes_block.astra-mesBody::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    max-height: 220px;
+    aspect-ratio: 3 / 4;
+    background-image: var(--astra-mes-portrait, none);
+    background-position: top right;
+    background-repeat: no-repeat;
+    background-size: contain;
+    opacity: 0.18;
+    pointer-events: none;
+    z-index: 0;
+    mask-image: linear-gradient(	to left,	rgb(0 0 0) 0%,	rgb(0 0 0 / 70%) 55%,	transparent 100%	);
+  }
+  & #chat .mes > .mes_block.astra-mesBody > * {
+    position: relative;
+    z-index: 1;
   }
   & #chat .mes > .astra-mesActions[data-astra-slot="footer"] {
     margin-top: 6px;

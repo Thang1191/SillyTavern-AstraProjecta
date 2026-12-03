@@ -2368,3 +2368,60 @@ describe("createMessageHeaderLayoutFeature", () => {
 		}
 	});
 });
+
+describe("message portrait backdrop", () => {
+	afterEach(() => {
+		document.body.innerHTML = "";
+	});
+
+	test("publishes the uncropped avatar behind the prose and clears it on dispose", () => {
+		renderMessage(0);
+		const avatarImage = document.querySelector(
+			".mesAvatarWrapper img",
+		) as HTMLImageElement;
+		avatarImage.setAttribute(
+			"src",
+			"/thumbnail?type=avatar&file=M%E2%80%99nago.png",
+		);
+
+		const feature = createMessageHeaderLayoutFeature({
+			documentRef: document,
+		});
+		feature.mount();
+
+		const message = document.querySelector(".mes") as HTMLElement;
+		expect(message.dataset.astraPortraitSrc).toBe(
+			"/characters/M%E2%80%99nago.png",
+		);
+		expect(message.style.getPropertyValue("--astra-mes-portrait")).toBe(
+			'url("/characters/M%E2%80%99nago.png")',
+		);
+
+		feature.dispose();
+
+		expect(message.hasAttribute("data-astra-portrait-src")).toBe(false);
+		expect(message.style.getPropertyValue("--astra-mes-portrait")).toBe("");
+	});
+
+	test("skips messages whose avatar is the shared placeholder", () => {
+		renderMessage(0, { includeTimer: false });
+		const avatarImage = document.querySelector(
+			".mesAvatarWrapper img",
+		) as HTMLImageElement;
+		avatarImage.setAttribute("src", "/img/five.png");
+
+		const feature = createMessageHeaderLayoutFeature({
+			documentRef: document,
+		});
+		feature.mount();
+
+		const message = document.querySelector(".mes") as HTMLElement;
+		expect(message.dataset.astraPortraitSrc).toBe("/img/five.png");
+
+		avatarImage.remove();
+		feature.mount();
+		expect(message.hasAttribute("data-astra-portrait-src")).toBe(false);
+
+		feature.dispose();
+	});
+});

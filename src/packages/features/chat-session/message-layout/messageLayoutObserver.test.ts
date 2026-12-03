@@ -73,4 +73,40 @@ describe("message layout observer scheduling", () => {
 			]),
 		).toBe(true);
 	});
+
+	test("syncs when a message avatar swaps its source but ignores other images", () => {
+		const message = document.createElement("div");
+		message.className = "mes";
+		message.setAttribute("mesid", "0");
+		const avatarWrapper = document.createElement("div");
+		avatarWrapper.className = "mesAvatarWrapper";
+		const avatarImage = document.createElement("img");
+		const chatMedia = document.createElement("img");
+		avatarWrapper.appendChild(avatarImage);
+		message.appendChild(avatarWrapper);
+		document.body.append(message, chatMedia);
+
+		expect(
+			shouldScheduleMessageLayoutSyncForMutations([
+				createMutation({
+					attributeName: "src",
+					target: avatarImage,
+					type: "attributes",
+				}),
+			]),
+		).toBe(true);
+
+		expect(
+			shouldScheduleMessageLayoutSyncForMutations([
+				createMutation({
+					attributeName: "src",
+					target: chatMedia,
+					type: "attributes",
+				}),
+			]),
+		).toBe(false);
+
+		message.remove();
+		chatMedia.remove();
+	});
 });
