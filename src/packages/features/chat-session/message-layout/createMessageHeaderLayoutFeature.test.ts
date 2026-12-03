@@ -2403,6 +2403,29 @@ describe("message portrait backdrop", () => {
 		expect(message.style.getPropertyValue("--astra-mes-portrait")).toBe("");
 	});
 
+	test("leaves the reader's own messages without a portrait", () => {
+		renderMessage(1);
+		const message = document.querySelector(".mes") as HTMLElement;
+		message.classList.add("is_user");
+		message.setAttribute("is_user", "true");
+		const avatarImage = document.querySelector(
+			".mesAvatarWrapper img",
+		) as HTMLImageElement;
+		avatarImage.setAttribute(
+			"src",
+			"/thumbnail?type=persona&file=Thang.png",
+		);
+
+		const feature = createMessageHeaderLayoutFeature({
+			documentRef: document,
+		});
+		feature.mount();
+
+		expect(message.hasAttribute("data-astra-portrait-src")).toBe(false);
+		expect(message.style.getPropertyValue("--astra-mes-portrait")).toBe("");
+		feature.dispose();
+	});
+
 	test("skips messages whose avatar is the shared placeholder", () => {
 		renderMessage(0, { includeTimer: false });
 		const avatarImage = document.querySelector(

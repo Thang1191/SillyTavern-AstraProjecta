@@ -47,6 +47,8 @@ body.astra-projecta-mobile-layout {
 	 * block above the text never sits on top of it. `.mes_text` isolates a
 	 * stacking context and the pseudo rides at z-index -1: that paints it above
 	 * the card fill but under the text itself, no per-paragraph wrapping needed.
+	 * The box takes the art's own ratio (`--astra-mes-portrait-ratio`) so the mask
+	 * feathers every edge of the picture instead of cropping a rectangle.
 	 */
 	& #chat .mes > .mes_block.astra-mesBody > .mes_text {
 		isolation: isolate;
@@ -58,22 +60,33 @@ body.astra-projecta-mobile-layout {
 		top: 0;
 		right: 0;
 		width: min(64%, 300px);
-		height: 100%;
-		min-height: 140px;
+		height: auto;
+		max-height: 100%;
+		aspect-ratio: var(--astra-mes-portrait-ratio, 0.5);
 		background-image: var(--astra-mes-portrait, none);
 		background-position: top right;
 		background-repeat: no-repeat;
 		background-size: contain;
 		filter: brightness(1.75) contrast(1.1) saturate(0.95);
-		opacity: 0.45;
+		opacity: 0.4;
 		pointer-events: none;
 		z-index: -1;
-		mask-image: linear-gradient(
-			to left,
-			rgb(0 0 0) 0%,
-			rgb(0 0 0 / 74%) 55%,
-			transparent 100%
-		);
+		mask-image:
+			linear-gradient(
+				to bottom,
+				transparent 0%,
+				rgb(0 0 0) 9%,
+				rgb(0 0 0) 78%,
+				transparent 100%
+			),
+			linear-gradient(
+				to right,
+				transparent 0%,
+				rgb(0 0 0) 10%,
+				rgb(0 0 0) 88%,
+				transparent 100%
+			);
+		mask-composite: intersect;
 	}
 
 	& #chat .mes > .astra-mesActions[data-astra-slot="footer"] {

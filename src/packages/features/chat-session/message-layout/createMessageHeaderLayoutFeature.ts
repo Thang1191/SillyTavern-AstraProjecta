@@ -124,6 +124,7 @@ const PROMPT_EXCLUDED_ATTRIBUTE = "data-astra-message-prompt-excluded";
  */
 const PORTRAIT_SOURCE_ATTRIBUTE = "data-astra-portrait-src";
 const PORTRAIT_STYLE_PROPERTY = "--astra-mes-portrait";
+const PORTRAIT_RATIO_PROPERTY = "--astra-mes-portrait-ratio";
 const NATIVE_CONTROL_CLASSES = ["mes_buttons", "mes_edit_buttons"] as const;
 const METADATA_CLASSES = [
 	"mesIDDisplay",
@@ -160,6 +161,17 @@ const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
 function isDirectMessageElement(element: Element): boolean {
 	return element.classList.contains("mes") && element.hasAttribute("mesid");
+}
+
+/**
+ * The portrait belongs to the character's replies only. ST tags the reader's own
+ * turns with `is_user`, and those carry a persona avatar we must leave alone.
+ */
+function isUserMessageElement(element: Element): boolean {
+	return (
+		element.classList.contains("is_user") ||
+		element.getAttribute("is_user") === "true"
+	);
 }
 
 function nodeTouchesMessageLayout(node: Node): boolean {
@@ -1335,6 +1347,7 @@ export function createMessageHeaderLayoutFeature({
 		message.removeAttribute(PORTRAIT_SOURCE_ATTRIBUTE);
 		if (message instanceof HTMLElement) {
 			message.style.removeProperty(PORTRAIT_STYLE_PROPERTY);
+			message.style.removeProperty(PORTRAIT_RATIO_PROPERTY);
 		}
 	}
 
@@ -1342,8 +1355,47 @@ export function createMessageHeaderLayoutFeature({
 	 * ST paints 2:3 centre crops into the header circles, so the portrait reads
 	 * the message avatar's own source and asks chat-avatar for the uncropped file
 	 * behind it. Anything that is not a thumbnail URL comes back unchanged.
+	 * The art's own aspect ratio rides along as a custom property so CSS can hug
+	 * the image and feather every edge instead of guessing a box.
 	 */
+	function syncPortraitRatio(
+		message: HTMLElement,
+		image: HTMLImageElement | null,
+	) {
+		if (!image) {
+			return;
+		}
+
+		const width = image.naturalWidth;
+		const height = image.naturalHeight;
+		if (width > 0 && height > 0) {
+			message.style.setProperty(
+				PORTRAIT_RATIO_PROPERTY,
+				String(width / height),
+			);
+			return;
+		}
+
+		if (image.dataset.astraPortraitRatioBound === "true") {
+			return;
+		}
+
+		image.dataset.astraPortraitRatioBound = "true";
+		image.addEventListener(
+			"load",
+			() => {
+				syncMessagePortrait(message);
+			},
+			{ once: true },
+		);
+	}
+
 	function syncMessagePortrait(message: Element) {
+		if (isUserMessageElement(message)) {
+			clearMessagePortrait(message);
+			return;
+		}
+
 		const avatarImage = message.querySelector(".mesAvatarWrapper img");
 		const source =
 			avatarImage instanceof HTMLImageElement
@@ -1356,17 +1408,22 @@ export function createMessageHeaderLayoutFeature({
 			return;
 		}
 
-		if (message.getAttribute(PORTRAIT_SOURCE_ATTRIBUTE) === portraitUrl) {
+		if (!(message instanceof HTMLElement)) {
 			return;
 		}
 
-		message.setAttribute(PORTRAIT_SOURCE_ATTRIBUTE, portraitUrl);
-		if (message instanceof HTMLElement) {
+		if (message.getAttribute(PORTRAIT_SOURCE_ATTRIBUTE) !== portraitUrl) {
+			message.setAttribute(PORTRAIT_SOURCE_ATTRIBUTE, portraitUrl);
 			message.style.setProperty(
 				PORTRAIT_STYLE_PROPERTY,
 				`url("${portraitUrl}")`,
 			);
 		}
+
+		syncPortraitRatio(
+			message,
+			avatarImage instanceof HTMLImageElement ? avatarImage : null,
+		);
 	}
 
 	function removeMessagePortraits() {
