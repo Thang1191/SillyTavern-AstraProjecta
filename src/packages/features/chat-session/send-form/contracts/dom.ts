@@ -55,6 +55,12 @@ export const ASTRA_CHAT_MAIN_MENU_CHARACTER_LIBRARY_SHORTCUT_ID =
 	"astra-chat-main-menu-character-library-shortcut";
 export const ASTRA_CHAT_MAIN_MENU_MEMORY_GRAPH_SHORTCUT_ID =
 	"astra-chat-main-menu-memory-graph-shortcut";
+export const ASTRA_CHAT_MAIN_MENU_ORCHESTRATOR_SHORTCUT_ID =
+	"astra-chat-main-menu-orchestrator-shortcut";
+export const ASTRA_CHAT_MAIN_MENU_CHARACTER_EDITOR_SHORTCUT_ID =
+	"astra-chat-main-menu-character-editor-shortcut";
+export const ASTRA_CHAT_MAIN_MENU_COMPLETION_PRESET_SHORTCUT_ID =
+	"astra-chat-main-menu-completion-preset-shortcut";
 export const ASTRA_CHAT_MAIN_MENU_CHARACTER_LIBRARY_MISSING_DIALOG_ID =
 	"astra-chat-main-menu-character-library-missing-dialog";
 export const ASTRA_CHAT_MAIN_MENU_RENAME_DIALOG_ID =

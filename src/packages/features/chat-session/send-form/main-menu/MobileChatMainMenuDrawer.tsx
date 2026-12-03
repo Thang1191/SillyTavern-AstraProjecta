@@ -72,6 +72,7 @@ import {
 } from "@/packages/features/chat-session/send-form/main-menu/tiles";
 import { MobileChatMainMenuDrawerDetails } from "@/packages/features/chat-session/send-form/main-menu/MobileChatMainMenuDrawerDetails";
 import { MobileChatMainMenuExtensionShortcuts } from "@/packages/features/chat-session/send-form/main-menu/extension-shortcuts/MobileChatMainMenuExtensionShortcuts";
+import type { LukerWorkbenchTool } from "@/packages/features/chat-session/send-form/main-menu/extension-shortcuts/lukerWorkbenchOpener";
 
 const ASTRA_CHAT_MAIN_MENU_HEADER_ACTIONS = [
 	{
@@ -270,7 +271,7 @@ export function MobileChatMainMenuDrawer({
 	onConnectionProfileChange,
 	onSillyTavernInterfaceShortcutSelect,
 	onRequestCharacterLibrary,
-	onRequestMemoryGraph,
+	onRequestWorkbenchTool,
 	onRequestChatSessionSettings,
 	onRequestChatSettingsOverride,
 	open,
@@ -290,7 +291,7 @@ export function MobileChatMainMenuDrawer({
 	onConnectionProfileChange?(profileId: string): void;
 	onOpenChange(nextValue: boolean): void;
 	onRequestCharacterLibrary?(): void;
-	onRequestMemoryGraph?(): void;
+	onRequestWorkbenchTool?(tool: LukerWorkbenchTool): void;
 	onSillyTavernInterfaceShortcutSelect?(
 		pageKey: SillyTavernInterfaceRouteKey,
 	): void;
@@ -565,8 +566,8 @@ export function MobileChatMainMenuDrawer({
 					onRequestCharacterLibrary={() => {
 						onRequestCharacterLibrary?.();
 					}}
-					onRequestMemoryGraph={() => {
-						onRequestMemoryGraph?.();
+					onRequestWorkbenchTool={(tool) => {
+						onRequestWorkbenchTool?.(tool);
 					}}
 				/>
 			),

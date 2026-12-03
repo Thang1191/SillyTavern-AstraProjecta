@@ -17,6 +17,17 @@ function readBlock(css: string, selector: string): string {
 	return match?.groups?.body ?? "";
 }
 
+// Same as readBlock, but only matches a rule that starts at a line boundary, so a
+// `body.…` scoped override of the same selector cannot be read by mistake.
+function readStandaloneBlock(css: string, selector: string): string {
+	const pattern = new RegExp(
+		`(?:^|\\n)${selector.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}\\s*\\{(?<body>[^}]*)\\}`,
+		"u",
+	);
+	const match = pattern.exec(css);
+	return match?.groups?.body ?? "";
+}
+
 describe("mobile chat top-bar CSS contracts", () => {
 	test("hides the adopted close-chat control without a chat or under the library pane", () => {
 		const css = readCss();
@@ -83,7 +94,10 @@ describe("mobile chat top-bar CSS contracts", () => {
 
 	test("keeps the top glass overlay masked so blur fades out with the surface", () => {
 		const css = readCss();
-		const overlayBlock = readBlock(css, "#astra-chat-top-bar-host::before");
+		const overlayBlock = readStandaloneBlock(
+			css,
+			"#astra-chat-top-bar-host::before",
+		);
 
 		expect(overlayBlock).not.toBe("");
 		expect(overlayBlock).toContain("-webkit-mask-image:");

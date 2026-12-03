@@ -1859,14 +1859,14 @@ describe("MobileChatMainMenuDrawer", () => {
 		});
 
 		const onRequestCharacterLibrary = vi.fn();
-		const onRequestMemoryGraph = vi.fn();
+		const onRequestWorkbenchTool = vi.fn();
 		const { unmount } = render(
 			<MobileChatMainMenuDrawer
 				chatContextUsageSnapshot={createContextUsageSnapshot()}
 				chatInfoSnapshot={createInfoSnapshot()}
 				onOpenChange={() => {}}
 				onRequestCharacterLibrary={onRequestCharacterLibrary}
-				onRequestMemoryGraph={onRequestMemoryGraph}
+				onRequestWorkbenchTool={onRequestWorkbenchTool}
 				open={true}
 				snapshot={createIdentitySnapshot()}
 			/>,
@@ -2006,7 +2006,51 @@ describe("MobileChatMainMenuDrawer", () => {
 		).toEqual(["Memory", "Graph"]);
 
 		fireEvent.click(memoryGraphButton);
-		expect(onRequestMemoryGraph).toHaveBeenCalledTimes(1);
+		expect(onRequestWorkbenchTool).toHaveBeenCalledTimes(1);
+		expect(onRequestWorkbenchTool).toHaveBeenCalledWith("memory");
+
+		const orchestratorButton = within(
+			extensionsPanel as HTMLElement,
+		).getByRole("button", {
+			name: "Orchestrator",
+		});
+		expect(orchestratorButton).toHaveAttribute(
+			"id",
+			"astra-chat-main-menu-orchestrator-shortcut",
+		);
+		fireEvent.click(orchestratorButton);
+		expect(onRequestWorkbenchTool).toHaveBeenCalledWith("orchestration");
+
+		const characterEditorButton = within(
+			extensionsPanel as HTMLElement,
+		).getByRole("button", {
+			name: "Character Editor Assistant",
+		});
+		expect(characterEditorButton).toHaveAttribute(
+			"id",
+			"astra-chat-main-menu-character-editor-shortcut",
+		);
+		expect(
+			Array.from(
+				characterEditorButton.querySelectorAll(
+					".astra-chat-main-menu-drawer__tile-title-line",
+				),
+			).map((line) => line.textContent),
+		).toEqual(["Character", "Editor Assistant"]);
+		fireEvent.click(characterEditorButton);
+		expect(onRequestWorkbenchTool).toHaveBeenCalledWith("characterEditor");
+
+		const completionPresetButton = within(
+			extensionsPanel as HTMLElement,
+		).getByRole("button", {
+			name: "Completion Preset Assistant",
+		});
+		expect(completionPresetButton).toHaveAttribute(
+			"id",
+			"astra-chat-main-menu-completion-preset-shortcut",
+		);
+		fireEvent.click(completionPresetButton);
+		expect(onRequestWorkbenchTool).toHaveBeenCalledWith("completionPreset");
 
 		unmount();
 		render(

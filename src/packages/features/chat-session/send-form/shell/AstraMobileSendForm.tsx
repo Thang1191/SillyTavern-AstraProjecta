@@ -47,7 +47,10 @@ import { CurrentChatRenameDialog } from "@/packages/features/chat-session/send-f
 import { MobileChatMainMenuDrawer } from "@/packages/features/chat-session/send-form/main-menu/MobileChatMainMenuDrawer";
 import { CharacterLibraryMissingDialog } from "@/packages/features/chat-session/send-form/main-menu/extension-shortcuts/CharacterLibraryMissingDialog";
 import { openCharacterLibrary } from "@/packages/features/chat-session/send-form/main-menu/extension-shortcuts/characterLibraryOpener";
-import { openMemoryGraph } from "@/packages/features/chat-session/send-form/main-menu/extension-shortcuts/memoryGraphOpener";
+import {
+	openLukerWorkbenchTool,
+	type LukerWorkbenchTool,
+} from "@/packages/features/chat-session/send-form/main-menu/extension-shortcuts/lukerWorkbenchOpener";
 import { MobileChatInput } from "@/packages/features/chat-session/send-form/shell/MobileChatInput";
 import { MobileSendFormShortcutsToolbar } from "@/packages/features/chat-session/send-form/shell/MobileSendFormShortcutsToolbar";
 import { shortcutsToolbarVisibilityStore } from "@/packages/features/chat-session/send-form/shell/shortcutsToolbarVisibilityStore";
@@ -692,19 +695,22 @@ export function AstraMobileSendForm({
 		}
 	}, [documentRef, handleMainMenuOpenChange]);
 
-	const handleMemoryGraphRequest = React.useCallback(() => {
-		handleMainMenuOpenChange(false);
+	const handleWorkbenchToolRequest = React.useCallback(
+		(tool: LukerWorkbenchTool) => {
+			handleMainMenuOpenChange(false);
 
-		const result = openMemoryGraph();
-		if (result.kind === "missing") {
-			showToast(
-				"error",
-				translateAstra(
-					"sendForm.mainMenu.extensionShortcuts.memoryGraph",
-				),
-			);
-		}
-	}, [handleMainMenuOpenChange]);
+			const result = openLukerWorkbenchTool(tool);
+			if (result.kind === "missing") {
+				showToast(
+					"error",
+					translateAstra(
+						"sendForm.mainMenu.extensionShortcuts.unavailable",
+					),
+				);
+			}
+		},
+		[handleMainMenuOpenChange],
+	);
 
 	const handleChatSettingsOverrideRequest = React.useCallback(() => {
 		const chatKind = currentChatIdentitySnapshot.kind;
@@ -1060,7 +1066,7 @@ export function AstraMobileSendForm({
 					handleSillyTavernInterfaceShortcutSelect
 				}
 				onRequestCharacterLibrary={handleCharacterLibraryRequest}
-				onRequestMemoryGraph={handleMemoryGraphRequest}
+				onRequestWorkbenchTool={handleWorkbenchToolRequest}
 				onRequestChatSettingsOverride={
 					handleChatSettingsOverrideRequest
 				}

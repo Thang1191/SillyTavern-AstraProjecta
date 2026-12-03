@@ -2,21 +2,26 @@ import * as React from "react";
 
 import { translateAstra } from "@/packages/core/i18n";
 import {
+	ASTRA_CHAT_MAIN_MENU_CHARACTER_EDITOR_SHORTCUT_ID,
 	ASTRA_CHAT_MAIN_MENU_CHARACTER_LIBRARY_SHORTCUT_ID,
+	ASTRA_CHAT_MAIN_MENU_COMPLETION_PRESET_SHORTCUT_ID,
 	ASTRA_CHAT_MAIN_MENU_EXTENSION_SHORTCUTS_SECTION_ID,
 	ASTRA_CHAT_MAIN_MENU_MEMORY_GRAPH_SHORTCUT_ID,
+	ASTRA_CHAT_MAIN_MENU_ORCHESTRATOR_SHORTCUT_ID,
 } from "@/packages/features/chat-session/send-form/contracts/dom";
+import type { LukerWorkbenchTool } from "@/packages/features/chat-session/send-form/main-menu/extension-shortcuts/lukerWorkbenchOpener";
 import { splitMobileChatMainMenuTileLabel } from "@/packages/features/chat-session/send-form/main-menu/tiles";
 
 export interface MobileChatMainMenuExtensionShortcutsProps {
 	onRequestCharacterLibrary(): void;
-	onRequestMemoryGraph?(): void;
+	onRequestWorkbenchTool?(tool: LukerWorkbenchTool): void;
 }
 
 interface ExtensionShortcutTileProps {
 	iconClassName: string;
 	id: string;
 	label: string;
+	labelLines: readonly number[];
 	onClick(): void;
 }
 
@@ -24,9 +29,10 @@ function ExtensionShortcutTile({
 	iconClassName,
 	id,
 	label,
+	labelLines,
 	onClick,
 }: ExtensionShortcutTileProps) {
-	const labelLines = splitMobileChatMainMenuTileLabel(label, [1, 1]);
+	const lines = splitMobileChatMainMenuTileLabel(label, labelLines);
 
 	return (
 		<div className="astra-chat-main-menu-drawer__tile-shell">
@@ -54,7 +60,7 @@ function ExtensionShortcutTile({
 					className="astra-chat-main-menu-drawer__tile-fade"
 				/>
 				<span className="astra-chat-main-menu-drawer__tile-title">
-					{labelLines.map((line, index) => (
+					{lines.map((line, index) => (
 						<span
 							className="astra-chat-main-menu-drawer__tile-title-line"
 							key={`${line}-${index}`}
@@ -70,8 +76,12 @@ function ExtensionShortcutTile({
 
 export function MobileChatMainMenuExtensionShortcuts({
 	onRequestCharacterLibrary,
-	onRequestMemoryGraph,
+	onRequestWorkbenchTool,
 }: MobileChatMainMenuExtensionShortcutsProps) {
+	const requestTool = (tool: LukerWorkbenchTool) => {
+		onRequestWorkbenchTool?.(tool);
+	};
+
 	return (
 		<section
 			aria-label={translateAstra(
@@ -88,6 +98,7 @@ export function MobileChatMainMenuExtensionShortcuts({
 						label={translateAstra(
 							"sendForm.mainMenu.extensionShortcuts.characterLibrary",
 						)}
+						labelLines={[1, 1]}
 						onClick={onRequestCharacterLibrary}
 					/>
 					<ExtensionShortcutTile
@@ -96,8 +107,42 @@ export function MobileChatMainMenuExtensionShortcuts({
 						label={translateAstra(
 							"sendForm.mainMenu.extensionShortcuts.memoryGraph",
 						)}
+						labelLines={[1, 1]}
 						onClick={() => {
-							onRequestMemoryGraph?.();
+							requestTool("memory");
+						}}
+					/>
+					<ExtensionShortcutTile
+						iconClassName="fa-solid fa-sitemap"
+						id={ASTRA_CHAT_MAIN_MENU_ORCHESTRATOR_SHORTCUT_ID}
+						label={translateAstra(
+							"sendForm.mainMenu.extensionShortcuts.orchestrator",
+						)}
+						labelLines={[1]}
+						onClick={() => {
+							requestTool("orchestration");
+						}}
+					/>
+					<ExtensionShortcutTile
+						iconClassName="fa-solid fa-user-pen"
+						id={ASTRA_CHAT_MAIN_MENU_CHARACTER_EDITOR_SHORTCUT_ID}
+						label={translateAstra(
+							"sendForm.mainMenu.extensionShortcuts.characterEditorAssistant",
+						)}
+						labelLines={[1, 2]}
+						onClick={() => {
+							requestTool("characterEditor");
+						}}
+					/>
+					<ExtensionShortcutTile
+						iconClassName="fa-solid fa-sliders"
+						id={ASTRA_CHAT_MAIN_MENU_COMPLETION_PRESET_SHORTCUT_ID}
+						label={translateAstra(
+							"sendForm.mainMenu.extensionShortcuts.completionPresetAssistant",
+						)}
+						labelLines={[1, 2]}
+						onClick={() => {
+							requestTool("completionPreset");
 						}}
 					/>
 				</div>
