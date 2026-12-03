@@ -51,11 +51,22 @@ function resolveWorkbench(context: ContextWithWorkbench): WorkbenchLike | null {
 /** The Card Editor workspace is scoped to one character, so it needs their avatar. */
 function resolveCharacterAvatar(context: ContextWithWorkbench): string {
 	const { characterId, characters } = context;
-	if (!Array.isArray(characters) || typeof characterId !== "number") {
+	if (!Array.isArray(characters)) {
 		return "";
 	}
 
-	const character = characters[characterId];
+	// SillyTavern publishes the active index as a string ("62"), not a number.
+	const index =
+		typeof characterId === "number"
+			? characterId
+			: typeof characterId === "string" && characterId.trim() !== ""
+				? Number(characterId)
+				: Number.NaN;
+	if (!Number.isInteger(index) || index < 0) {
+		return "";
+	}
+
+	const character = characters[index];
 	if (!isRecord(character)) {
 		return "";
 	}

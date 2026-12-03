@@ -60,6 +60,27 @@ describe("Luker Workbench opener", () => {
 		});
 	});
 
+	test("accepts the string index SillyTavern publishes", () => {
+		const open = vi.fn(() => Promise.resolve());
+		setSillyTavernContext({
+			characterId: "62",
+			characters: Array.from({ length: 63 }, (_, index) => ({
+				avatar: index === 62 ? "Hero.png" : "",
+			})),
+			workbench: { open },
+		});
+
+		expect(openLukerWorkbenchTool("characterEditor")).toEqual({
+			kind: "opened",
+		} satisfies LukerWorkbenchOpenResult);
+		expect(open).toHaveBeenCalledWith({
+			page: "ai",
+			scope: "character",
+			scopeOwner: { avatar: "Hero.png", scope: "character" },
+			ws: "card",
+		});
+	});
+
 	test("reports missing for the card editor when no character is active", () => {
 		const open = vi.fn(() => Promise.resolve());
 		setSillyTavernContext({
