@@ -130,6 +130,45 @@ const PORTRAIT_FRAME_CLASS = "astra-mesPortraitFrame";
  * client rendered, or the portrait ends up absolutely positioned somewhere else.
  */
 const PORTRAIT_HOST_CLASS = "astra-mesPortraitHost";
+
+const PORTRAIT_HORIZONTAL_FADE =
+	"linear-gradient(to right, transparent 0%, black 10%, black 86%, transparent 100%)";
+const PORTRAIT_VERTICAL_FADE =
+	"linear-gradient(to bottom, transparent 0%, black 9%, black 80%, transparent 100%)";
+
+/**
+ * The frame and the picture carry their layout inline instead of leaning on the
+ * stylesheet. On some handset clients the class rules never land — the picture
+ * showed up as a plain rectangle anchored to whatever was positioned above the
+ * prose, with no fade — and an inline declaration cannot lose that fight.
+ * Everything here dies with the frame, so removing it restores ST's markup.
+ */
+const PORTRAIT_FRAME_STYLE = [
+	"position:absolute",
+	"top:0",
+	"right:0",
+	"display:block",
+	"height:520px",
+	"max-height:100%",
+	"max-width:300px",
+	"overflow:hidden",
+	"pointer-events:none",
+	"z-index:-1",
+	`-webkit-mask-image:${PORTRAIT_HORIZONTAL_FADE}`,
+	`mask-image:${PORTRAIT_HORIZONTAL_FADE}`,
+].join(";");
+
+const PORTRAIT_IMAGE_STYLE = [
+	"display:block",
+	"height:100%",
+	"width:auto",
+	"max-width:100%",
+	"object-fit:contain",
+	"filter:brightness(1.75) contrast(1.1) saturate(0.95)",
+	"opacity:0.4",
+	`-webkit-mask-image:${PORTRAIT_VERTICAL_FADE}`,
+	`mask-image:${PORTRAIT_VERTICAL_FADE}`,
+].join(";");
 const NATIVE_CONTROL_CLASSES = ["mes_buttons", "mes_edit_buttons"] as const;
 const METADATA_CLASSES = [
 	"mesIDDisplay",
@@ -1353,9 +1392,13 @@ export function createMessageHeaderLayoutFeature({
 		message
 			.querySelectorAll(`.${PORTRAIT_FRAME_CLASS}`)
 			.forEach((portrait) => portrait.remove());
-		message
-			.querySelectorAll(`.${PORTRAIT_HOST_CLASS}`)
-			.forEach((host) => host.classList.remove(PORTRAIT_HOST_CLASS));
+		message.querySelectorAll(`.${PORTRAIT_HOST_CLASS}`).forEach((host) => {
+			host.classList.remove(PORTRAIT_HOST_CLASS);
+			if (host instanceof HTMLElement) {
+				host.style.removeProperty("position");
+				host.style.removeProperty("isolation");
+			}
+		});
 	}
 
 	/**
@@ -1388,6 +1431,10 @@ export function createMessageHeaderLayoutFeature({
 		}
 
 		textBlock.classList.add(PORTRAIT_HOST_CLASS);
+		if (textBlock instanceof HTMLElement) {
+			textBlock.style.position = "relative";
+			textBlock.style.isolation = "isolate";
+		}
 
 		if (message.getAttribute(PORTRAIT_SOURCE_ATTRIBUTE) !== portraitUrl) {
 			message.setAttribute(PORTRAIT_SOURCE_ATTRIBUTE, portraitUrl);
@@ -1407,11 +1454,13 @@ export function createMessageHeaderLayoutFeature({
 		const frame = documentRef.createElement("span");
 		frame.className = PORTRAIT_FRAME_CLASS;
 		frame.setAttribute("aria-hidden", "true");
+		frame.setAttribute("style", PORTRAIT_FRAME_STYLE);
 
 		const portrait = documentRef.createElement("img");
 		portrait.setAttribute("alt", "");
 		portrait.setAttribute("decoding", "async");
 		portrait.setAttribute("loading", "lazy");
+		portrait.setAttribute("style", PORTRAIT_IMAGE_STYLE);
 		portrait.src = portraitUrl;
 
 		frame.appendChild(portrait);
