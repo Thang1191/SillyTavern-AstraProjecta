@@ -7545,32 +7545,28 @@ body.astra-projecta-mobile-layout #chat > .welcomePanel .openTemporaryChat {
     color: var(--color-base);
   }
 }
-body.astra-projecta-mobile-layout #dialogue_popup {
-  width: min(340px, calc(100vw - 32px));
-  max-width: calc(100vw - 32px);
+body.astra-projecta-mobile-layout dialog.popup {
+  width: min(340px, calc(100dvw - 32px));
+  max-width: calc(100dvw - 32px);
   padding: 18px 16px 14px;
   border: 1px solid var(--border-color-base);
   border-radius: 22px;
   background: #121212;
-  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.46),	0 28px 56px -24px rgb(0 0 0 / 0.72);
+  box-shadow: 0 28px 56px -24px rgb(0 0 0 / 0.72);
   text-align: left;
 }
-body.astra-projecta-mobile-layout #dialogue_popup_holder {
+body.astra-projecta-mobile-layout dialog.popup .popup-body {
+  width: auto;
   height: auto;
-  gap: 0;
+  max-height: none;
   padding: 0;
   overflow: visible;
 }
-body.astra-projecta-mobile-layout #dialogue_popup_text {
+body.astra-projecta-mobile-layout dialog.popup .popup-content {
   flex-grow: 0;
-  height: auto;
   overflow: visible;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-body.astra-projecta-mobile-layout #dialogue_popup_text > h3 {
   margin: 0;
+  padding: 0;
   font-size: 16px;
   font-weight: 600;
   line-height: 1.35;
@@ -7578,55 +7574,41 @@ body.astra-projecta-mobile-layout #dialogue_popup_text > h3 {
   color: var(--color-base);
   text-align: left;
 }
-body.astra-projecta-mobile-layout #dialogue_popup_text > p, body.astra-projecta-mobile-layout #dialogue_popup_text > span {
+body.astra-projecta-mobile-layout dialog.popup .popup-content h3 {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+body.astra-projecta-mobile-layout	dialog.popup	.popup-content	:is(p, ul, ol, small), body.astra-projecta-mobile-layout dialog.popup .popup-content label {
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
   color: var(--color-muted);
 }
-body.astra-projecta-mobile-layout #dialogue_popup_text br {
-  display: none;
+body.astra-projecta-mobile-layout dialog.popup .popup-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 13px;
 }
-body.astra-projecta-mobile-layout #dialogue_popup_controls {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-self: stretch;
-  align-items: stretch;
-  column-gap: 10px;
-  row-gap: 14px;
-  margin-top: 16px;
-}
-body.astra-projecta-mobile-layout #dialogue_popup_controls > .text_label, body.astra-projecta-mobile-layout #dialogue_popup_controls > .checkbox_label {
-  grid-column: 1 / -1;
-}
-body.astra-projecta-mobile-layout #dialogue_popup_ok {
-  grid-column: 1;
-}
-body.astra-projecta-mobile-layout #dialogue_popup_cancel {
-  grid-column: 2;
-}
-body.astra-projecta-mobile-layout	#dialogue_popup_controls	> .menu_button:not(#dialogue_popup_ok):not(#dialogue_popup_cancel) {
-  grid-column: 1 / -1;
-}
-body.astra-projecta-mobile-layout #dialogue_popup_controls .text_label {
+body.astra-projecta-mobile-layout dialog.popup .popup-inputs label {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: flex-start;
   gap: 6px;
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.2;
-  color: var(--color-muted);
   text-align: left;
 }
-body.astra-projecta-mobile-layout #dialogue_popup_controls .text_label > span {
+body.astra-projecta-mobile-layout dialog.popup .popup-inputs label > span {
   font-size: 12px;
   font-weight: 500;
+  line-height: 1.2;
   color: var(--color-muted);
-  text-align: left;
+  opacity: 1;
 }
-body.astra-projecta-mobile-layout #dialogue_popup_controls .text_pole, body.astra-projecta-mobile-layout #dialogue_popup_input {
+body.astra-projecta-mobile-layout dialog.popup .popup-inputs .text_pole, body.astra-projecta-mobile-layout dialog.popup .popup-input {
   width: 100%;
   min-height: 40px;
   margin: 0;
@@ -7639,20 +7621,25 @@ body.astra-projecta-mobile-layout #dialogue_popup_controls .text_pole, body.astr
   color: var(--color-base);
   text-align: left;
 }
-body.astra-projecta-mobile-layout #dialogue_popup_controls .text_pole:focus, body.astra-projecta-mobile-layout #dialogue_popup_input:focus {
+body.astra-projecta-mobile-layout dialog.popup .popup-inputs .text_pole:focus, body.astra-projecta-mobile-layout dialog.popup .popup-input:focus {
   outline: none;
   border-color: rgb(245 245 245 / 0.28);
   background: var(--color-base-t10);
 }
-body.astra-projecta-mobile-layout #dialogue_popup_controls {
-  flex-wrap: wrap;
+body.astra-projecta-mobile-layout dialog.popup .popup-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-self: stretch;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: nowrap;
 }
-body.astra-projecta-mobile-layout #dialogue_popup_ok, body.astra-projecta-mobile-layout #dialogue_popup_cancel {
+body.astra-projecta-mobile-layout dialog.popup .popup-controls .menu_button {
   width: 100%;
   min-width: 0;
-  height: 38px;
-  min-height: 38px;
-  margin: 0;
+  max-width: none;
+  height: 40px;
+  min-height: 40px;
   padding: 0 14px;
   border: 1px solid transparent;
   border-radius: 12px;
@@ -7662,45 +7649,37 @@ body.astra-projecta-mobile-layout #dialogue_popup_ok, body.astra-projecta-mobile
   font-weight: 500;
   line-height: 1;
   color: var(--color-muted);
-  cursor: pointer;
+  white-space: nowrap;
 }
-body.astra-projecta-mobile-layout #dialogue_popup_ok {
-  background: var(--color-base-t10);
+body.astra-projecta-mobile-layout	dialog.popup	.popup-controls	.menu_button.popup-button-ok {
   border-color: rgb(245 245 245 / 0.1);
+  background: var(--color-base-t10);
   color: var(--color-base);
 }
-body.astra-projecta-mobile-layout #dialogue_popup_ok:focus-visible, body.astra-projecta-mobile-layout #dialogue_popup_cancel:focus-visible {
+body.astra-projecta-mobile-layout	dialog.popup	.popup-controls	.menu_button:focus-visible {
   outline: 2px solid rgb(245 245 245 / 0.35);
   outline-offset: 2px;
   box-shadow: none;
 }
 @media (hover: hover) {
-  body.astra-projecta-mobile-layout #dialogue_popup_cancel:hover {
-    background: var(--color-base-t10);
+  body.astra-projecta-mobile-layout	dialog.popup	.popup-controls	.menu_button:hover {
     color: var(--color-base);
+    background: var(--color-base-t10);
   }
-  body.astra-projecta-mobile-layout #dialogue_popup_ok:hover {
+  body.astra-projecta-mobile-layout	dialog.popup	.popup-controls	.menu_button.popup-button-ok:hover {
     background: var(--color-base-t20);
   }
 }
-body.astra-projecta-mobile-layout #dialogue_popup_text .checkbox_label {
+body.astra-projecta-mobile-layout	dialog.popup	.popup-content	.checkbox_label {
   display: flex;
   align-items: center;
   justify-content: flex-start;
   gap: 10px;
-  margin: 0;
+  margin: 12px 0 0;
   padding: 0;
   background: none;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--color-muted);
-  text-align: left;
 }
-body.astra-projecta-mobile-layout	#dialogue_popup_text	.checkbox_label	:is(small, span) {
-  font-size: 13px;
-  color: var(--color-muted);
-}
-body.astra-projecta-mobile-layout	#dialogue_popup_text	.checkbox_label	input[type="checkbox"] {
+body.astra-projecta-mobile-layout	dialog.popup	.popup-content	.checkbox_label	input[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
   flex: 0 0 auto;
@@ -7712,16 +7691,16 @@ body.astra-projecta-mobile-layout	#dialogue_popup_text	.checkbox_label	input[typ
   background: var(--color-base-t5);
   cursor: pointer;
 }
-body.astra-projecta-mobile-layout	#dialogue_popup_text	.checkbox_label	input[type="checkbox"]:checked {
-  background: var(--color-base);
+body.astra-projecta-mobile-layout	dialog.popup	.popup-content	.checkbox_label	input[type="checkbox"]:checked {
   border-color: var(--color-base);
+  background: var(--color-base);
 }
-body.astra-projecta-mobile-layout	#dialogue_popup_text	.checkbox_label	input[type="checkbox"]:checked::after {
+body.astra-projecta-mobile-layout	dialog.popup	.popup-content	.checkbox_label	input[type="checkbox"]:checked::after {
   content: "";
   display: block;
   width: 100%;
   height: 100%;
-  background-color: var(--surface-background-100);
+  background-color: #121212;
   mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M20 6 9 17l-5-5%27/%3E%3C/svg%3E")	center / 13px no-repeat;
 }
 body.astra-projecta-mobile-layout {
