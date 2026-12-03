@@ -1140,8 +1140,11 @@ export function createCharacterLibraryBridge({
 				const hidden = target.classList.contains("hidden");
 
 				if (hidden) {
-					// Our own final hide, the animation already ran.
+					// Our own final hide: the animation already ran, so forget the
+					// entry here — a timer would be too late, the observer can be
+					// delivered after it and read the hide as a fresh close.
 					if (overlayExits.has(target)) {
+						overlayExits.delete(target);
 						continue;
 					}
 
