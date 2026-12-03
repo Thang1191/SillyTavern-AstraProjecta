@@ -51,7 +51,15 @@ export function createForeignIconSlots({
 				continue;
 			}
 
+			/*
+			 * The marker has to go with the unmount: a node that leaves the document
+			 * (React unmounting the header) and comes back has to be re-injected, and
+			 * a leftover marker would make `sync()` skip it — leaving the button
+			 * present but iconless.
+			 */
 			root.unmount();
+			delete element.dataset.astraIcon;
+			element.querySelector(`[${ICON_SLOT_ATTRIBUTE}="true"]`)?.remove();
 			roots.delete(element);
 		}
 	}

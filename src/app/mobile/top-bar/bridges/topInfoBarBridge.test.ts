@@ -137,6 +137,13 @@ describe("createTopInfoBarBridge", () => {
 			"astra-chat-top-bar__identity",
 		);
 
+		// Icons must come back with the nodes, not just the buttons.
+		for (const control of Array.from(rebuilt.children)) {
+			expect(
+				control.querySelector('[data-astra-icon-slot="true"] svg'),
+			).not.toBeNull();
+		}
+
 		bridge.dispose();
 	});
 
