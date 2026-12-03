@@ -4,6 +4,7 @@ body.astra-projecta-mobile-layout {
 		align-items: stretch;
 		--avatar-base-width: 40px;
 		padding-inline: 8px;
+		padding-block: 5px;
 	}
 
 	& #chat .mes .avatar img {
@@ -15,13 +16,21 @@ body.astra-projecta-mobile-layout {
 		box-shadow: none;
 	}
 
+	/*
+	 * Each message is a card: hairline border, near-solid surface so the prose
+	 * stays readable over any wallpaper. The header — avatar, name, actions —
+	 * stays outside it, so the card reads as the text itself.
+	 */
 	& #chat .mes > .mes_block.astra-mesBody {
 		width: 100%;
-		padding-left: 0;
+		padding: 10px 12px;
+		border: 1px solid rgb(255 255 255 / 8%);
+		border-radius: var(--radius-lg);
+		background: rgb(10 10 10 / 92%);
 	}
 
 	& #chat .mes .mes_text {
-		padding: 12px 0;
+		padding: 0;
 	}
 
 	&[data-astra-message-text-long-press-action="message-actions"]
