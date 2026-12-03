@@ -578,6 +578,7 @@ body.astra-projecta-mobile-layout
 	> .mes
 	.astra-mesHeader__name {
 	display: flex;
+	flex-direction: row;
 	align-items: baseline;
 	gap: 8px;
 	flex-wrap: nowrap;
