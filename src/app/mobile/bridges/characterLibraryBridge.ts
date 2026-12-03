@@ -4,20 +4,22 @@
  * `--topBarBlockSize`.
  *
  * Two things break under Astra's header:
- *   - SillyTavern's own `--topBarBlockSize` is ~35px, so the overlay starts
- *     inside Astra's 52px header and covers its lower half. Fixed in
- *     `mobile-chat-top-bar.css` by publishing Astra's header height under
+ *   - SillyTavern publishes ~35px in that variable, so the overlay started inside
+ *     Astra's 52px header and covered its lower half. Fixed in
+ *     `mobile-chat-top-bar.css` by publishing our header height under
  *     `body.astra-projecta-mobile-layout`.
- *   - with `showTopBar=1` the extension hides its own back button and expects the
- *     host's top bar to provide the way out. Astra's header has no Character
- *     Library control, so the pane could not be closed. The extension exposes
- *     `cl-show-topbar` for exactly this: send `value: false` and its back button
- *     comes back.
+ *   - the extension's own close control is force-hidden on mobile
+ *     (`html.cl-mobile .embedded-back-btn { display: none !important }`) and its
+ *     own top bar is hidden with it, so it expects the host's top bar to close the
+ *     pane. Astra's header has no Character Library control, so there was no way
+ *     out. This injects a close button into the pane that speaks the app's own
+ *     `cl-close` message.
  *
  * Everything here is a no-op when the extension is not installed or never opened.
  */
 export const CHARACTER_LIBRARY_CONTAINER_ID = "charlib-embedded-container";
 export const CHARACTER_LIBRARY_IFRAME_ID = "charlib-embedded-iframe";
+export const ASTRA_CHARACTER_LIBRARY_CLOSE_ID = "astra-charlib-close";
 
 export interface CharacterLibraryBridge {
 	dispose(): void;
@@ -35,6 +37,7 @@ export function createCharacterLibraryBridge({
 	let bodyObserver: MutationObserver | null = null;
 	let containerObserver: MutationObserver | null = null;
 	let observedContainer: HTMLElement | null = null;
+	let retryTimer: number | null = null;
 
 	const view = documentRef.defaultView ?? window;
 
@@ -48,27 +51,77 @@ export function createCharacterLibraryBridge({
 		return node instanceof HTMLIFrameElement ? node : null;
 	}
 
-	/** Ask the app to show its own back button, since Astra supplies no close. */
-	function offerBackButton() {
+	/**
+	 * The app's own close control is hidden on mobile, along with its top bar, so
+	 * the pane gets one from Astra. It posts the app's `cl-close` message, which the
+	 * host extension turns into `hideEmbedded()` — the same path its back button
+	 * takes.
+	 */
+	function installCloseButton(): boolean {
 		const frame = resolveIframe();
-		const target = frame?.contentWindow;
+		const doc = frame?.contentDocument;
+		const win = frame?.contentWindow;
 
-		if (!target) {
+		if (!frame || !doc?.body || !win) {
+			return false;
+		}
+
+		if (doc.getElementById(ASTRA_CHARACTER_LIBRARY_CLOSE_ID)) {
+			return true;
+		}
+
+		const button = doc.createElement("button");
+		button.id = ASTRA_CHARACTER_LIBRARY_CLOSE_ID;
+		button.type = "button";
+		button.setAttribute("aria-label", "Close Character Library");
+		button.innerHTML =
+			'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+
+		Object.assign(button.style, {
+			alignItems: "center",
+			backdropFilter: "blur(8px)",
+			background: "rgba(0, 0, 0, 0.45)",
+			border: "0",
+			borderRadius: "999px",
+			color: "#f5f5f5",
+			cursor: "pointer",
+			display: "inline-flex",
+			height: "36px",
+			justifyContent: "center",
+			position: "fixed",
+			right: "10px",
+			top: "10px",
+			width: "36px",
+			zIndex: "2147483000",
+		});
+
+		button.addEventListener("click", (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+
+			win.postMessage(
+				{ source: "character-library", type: "cl-close" },
+				view.location.origin,
+			);
+		});
+
+		doc.body.appendChild(button);
+		return true;
+	}
+
+	/** The iframe is created lazily and loads its app after insertion. */
+	function scheduleInstall() {
+		if (retryTimer !== null) {
 			return;
 		}
 
-		try {
-			target.postMessage(
-				{
-					source: "character-library-host",
-					type: "cl-show-topbar",
-					value: false,
-				},
-				view.location.origin,
-			);
-		} catch {
-			// Cross-origin iframe (should not happen): nothing to do.
-		}
+		retryTimer = view.setTimeout(() => {
+			retryTimer = null;
+
+			if (!installCloseButton()) {
+				scheduleInstall();
+			}
+		}, 250);
 	}
 
 	function watchContainer(container: HTMLElement) {
@@ -81,7 +134,7 @@ export function createCharacterLibraryBridge({
 
 		containerObserver = new MutationObserver(() => {
 			if (container.style.display !== "none") {
-				offerBackButton();
+				scheduleInstall();
 			}
 		});
 		containerObserver.observe(container, {
@@ -89,7 +142,7 @@ export function createCharacterLibraryBridge({
 			attributes: true,
 		});
 
-		offerBackButton();
+		scheduleInstall();
 	}
 
 	const container = resolveContainer();
@@ -105,12 +158,9 @@ export function createCharacterLibraryBridge({
 	});
 	bodyObserver.observe(documentRef.body, { childList: true });
 
-	/**
-	 * A reload of the iframe (the app rebuilding itself) drops the flag it was
-	 * given, so re-send once it has loaded.
-	 */
+	/** A reloaded iframe rebuilds its body and loses the button. */
 	const onFrameLoad = () => {
-		offerBackButton();
+		scheduleInstall();
 	};
 	documentRef.addEventListener("load", onFrameLoad, true);
 
@@ -122,6 +172,17 @@ export function createCharacterLibraryBridge({
 			containerObserver = null;
 			observedContainer = null;
 			documentRef.removeEventListener("load", onFrameLoad, true);
+
+			if (retryTimer !== null) {
+				view.clearTimeout(retryTimer);
+				retryTimer = null;
+			}
+
+			resolveIframe()
+				?.contentDocument?.getElementById(
+					ASTRA_CHARACTER_LIBRARY_CLOSE_ID,
+				)
+				?.remove();
 		},
 	};
 }
