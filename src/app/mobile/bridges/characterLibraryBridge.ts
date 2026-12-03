@@ -759,6 +759,49 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		}
 	}
 
+	/*
+	 * Exit choreography. The extension closes by adding `.hidden`, whose
+	 * `display: none` paints instantly and would swallow any animation, so display
+	 * itself is transitioned with `allow-discrete`: the flip to `display: none` is
+	 * deferred until the fade has finished. Browsers without support simply snap,
+	 * as before.
+	 */
+	html.cl-mobile .modal-overlay,
+	html.cl-mobile .mobile-online-search-overlay {
+		transition: opacity 200ms ease, display 200ms allow-discrete;
+	}
+
+	html.cl-mobile .modal-overlay .modal-glass {
+		transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1), opacity
+			200ms ease;
+	}
+
+	html.cl-mobile .modal-overlay.hidden .modal-glass {
+		transform: translateY(26px) scale(0.985);
+		opacity: 0;
+	}
+
+	html.cl-mobile .mobile-online-search-overlay .mobile-online-search-panel {
+		transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1), opacity
+			200ms ease;
+	}
+
+	html.cl-mobile
+		.mobile-online-search-overlay.hidden
+		.mobile-online-search-panel {
+		transform: translateY(24px);
+		opacity: 0;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html.cl-mobile .modal-overlay,
+		html.cl-mobile .mobile-online-search-overlay,
+		html.cl-mobile .modal-overlay .modal-glass,
+		html.cl-mobile .mobile-online-search-overlay .mobile-online-search-panel {
+			transition: none;
+		}
+	}
+
 	@keyframes astra-cl-detail-in {
 		from {
 			opacity: 0.4;
