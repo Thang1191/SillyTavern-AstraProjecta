@@ -853,7 +853,7 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	/* The underline itself; the bridge keeps its offset in sync. */
 	html.cl-mobile #charModal .astra-cl-tab-line {
 		position: absolute;
-		bottom: -1px;
+		bottom: 0;
 		left: 0;
 		width: 0;
 		height: 2px;
@@ -887,20 +887,36 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		}
 	}
 
-	/* Tab switching: the pane arrives from below instead of just appearing. */
+	/* Tab switching: the pane comes in from the side the tab sits on. */
 	html.cl-mobile .tab-pane.active {
-		animation: astra-cl-tab-in 320ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+		animation: astra-cl-tab-next 300ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 	}
 
-	@keyframes astra-cl-tab-in {
+	html.cl-mobile .tab-pane.active[data-astra-dir="prev"] {
+		animation-name: astra-cl-tab-prev;
+	}
+
+	@keyframes astra-cl-tab-next {
 		from {
 			opacity: 0;
-			transform: translateY(24px);
+			transform: translateX(28px);
 		}
 
 		to {
 			opacity: 1;
-			transform: translateY(0);
+			transform: translateX(0);
+		}
+	}
+
+	@keyframes astra-cl-tab-prev {
+		from {
+			opacity: 0;
+			transform: translateX(-28px);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateX(0);
 		}
 	}
 
@@ -1206,6 +1222,9 @@ export function createCharacterLibraryBridge({
 
 		motionObserver?.disconnect();
 		motionDoc = doc;
+
+		/** Index of the tab each strip currently has selected. */
+		const tabIndex = new WeakMap<Element, number>();
 
 		const syncTabLine = (nav: HTMLElement) => {
 			let line = nav.querySelector<HTMLElement>(`.${TAB_LINE_CLASS}`);
