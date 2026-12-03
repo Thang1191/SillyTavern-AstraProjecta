@@ -848,37 +848,39 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	}
 
 	/*
-	 * Online previews are provider-owned modals (chub, saucepan, pygmalion …) with
-	 * their own markup, but they all share browse-char-* classes. Give them the
-	 * same treatment: portrait as hero, name over a scrim, import floating.
+	 * Online previews are provider-owned modals (chub, saucepan, pygmalion …) that
+	 * all share browse-char-* classes. Same treatment as local characters: the
+	 * portrait is the hero, and mobile's quick-import control floats as a thumb
+	 * button. Everything stays in normal flow so provider markup keeps working.
 	 */
 	html.cl-mobile .browse-char-modal {
 		position: relative;
 	}
 
 	html.cl-mobile .browse-char-modal .modal-header {
+		position: relative;
 		display: block;
-		height: 46vh;
+		height: auto;
 		min-height: 0 !important;
 		padding: 0 !important;
-		overflow: hidden;
 		border-bottom: 0 !important;
 		background: var(--bg-secondary);
 	}
 
 	html.cl-mobile .browse-char-modal .browse-char-header-info {
-		display: block;
-		height: 100%;
-		margin: 0 !important;
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
 		gap: 0;
-		position: static;
+		margin: 0 !important;
+		overflow: visible;
+		max-height: none;
 	}
 
 	html.cl-mobile .browse-char-modal .browse-char-avatar {
-		position: absolute;
-		inset: 0;
+		flex: none;
 		width: 100%;
-		height: 100%;
+		height: 44vh;
 		object-fit: cover;
 		object-position: center top;
 		border: 0;
@@ -886,21 +888,12 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	}
 
 	html.cl-mobile .browse-char-modal .browse-char-header-info > div {
-		position: absolute;
-		inset: auto 0 0 0;
-		padding: 18px 16px 16px;
-		background: linear-gradient(
-			to top,
-			rgb(0 0 0 / 88%) 12%,
-			rgb(0 0 0 / 42%) 62%,
-			transparent 100%
-		);
+		padding: 12px 16px 14px;
 	}
 
 	html.cl-mobile .browse-char-modal .browse-char-header-info h2 {
 		color: var(--astra-cl-base);
-		font-size: 17px;
-		text-shadow: 0 1px 14px rgb(0 0 0 / 70%);
+		font-size: 18px;
 		white-space: normal;
 	}
 
@@ -908,21 +901,24 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		display: flex !important;
 		align-items: center;
 		gap: 6px;
-		color: rgb(245 245 245 / 72%);
+		color: var(--astra-cl-muted);
 	}
 
-	/* Header controls ride the hero; the primary action becomes the thumb button. */
+	/* Header controls sit on the art as glass circles. */
 	html.cl-mobile .browse-char-modal .modal-controls {
-		position: static;
+		position: absolute;
+		top: 10px;
+		right: 10px;
+		z-index: 4;
+		display: flex;
+		gap: 8px;
 		margin: 0;
 	}
 
 	html.cl-mobile .browse-char-modal .modal-controls .close-btn {
-		position: absolute;
-		top: 10px;
-		right: 10px;
-		width: 36px;
-		height: 36px;
+		position: static;
+		width: 38px;
+		height: 38px;
 		border-radius: 999px;
 		background: rgb(10 10 10 / 55%);
 		color: var(--astra-cl-base);
@@ -930,41 +926,24 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		-webkit-backdrop-filter: blur(6px);
 	}
 
-	html.cl-mobile .browse-char-modal .modal-controls > .action-btn:not(.primary) {
-		position: absolute;
-		top: 10px;
-		right: 56px;
-	}
-
-	html.cl-mobile .browse-char-modal .modal-controls > .action-btn.primary {
+	/* Import is the action that matters on a preview; put it under the thumb. */
+	html.cl-mobile .browse-char-modal .mobile-quick-import-btn {
 		position: fixed;
-		top: auto;
-		left: auto;
 		right: 18px;
 		bottom: calc(18px + env(safe-area-inset-bottom, 0px));
 		z-index: 6;
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		padding: 14px 22px;
-		min-width: 0;
+		width: 60px;
+		height: 60px;
+		min-width: 60px;
+		padding: 0;
 		border: 0;
 		border-radius: 999px;
 		background: var(--astra-cl-base);
 		color: var(--astra-cl-on-accent);
-		font-size: 14px;
-		font-weight: 600;
+		font-size: 22px;
 		box-shadow: 0 14px 36px rgb(0 0 0 / 58%);
 		animation: astra-cl-fab-in 420ms cubic-bezier(0.2, 0.9, 0.3, 1.15) 160ms
 			both;
-	}
-
-	html.cl-mobile
-		.browse-char-modal
-		.modal-controls
-		> .action-btn.primary
-		i {
-		font-size: inherit;
 	}
 
 	html.cl-mobile .browse-char-modal .browse-char-body {
