@@ -13,7 +13,7 @@ body.astra-projecta-mobile-layout #dialogue_popup {
 	padding: 18px 16px 14px;
 	border: 1px solid var(--border-color-base);
 	border-radius: 22px;
-	background: var(--surface-background-100);
+	background: #121212;
 	/* the 100vmax ring is the scrim: ST ships no backdrop element */
 	box-shadow:
 		0 0 0 100vmax rgb(0 0 0 / 0.46),
@@ -64,6 +64,7 @@ body.astra-projecta-mobile-layout #dialogue_popup_text br {
 body.astra-projecta-mobile-layout #dialogue_popup_controls {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
+	align-self: stretch;
 	align-items: stretch;
 	gap: 10px;
 	margin-top: 16px;
@@ -138,6 +139,7 @@ body.astra-projecta-mobile-layout #dialogue_popup_controls {
 
 body.astra-projecta-mobile-layout #dialogue_popup_ok,
 body.astra-projecta-mobile-layout #dialogue_popup_cancel {
+	width: 100%;
 	min-width: 0;
 	height: 38px;
 	min-height: 38px;
