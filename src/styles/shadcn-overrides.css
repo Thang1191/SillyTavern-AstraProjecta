@@ -1621,7 +1621,7 @@
 	height: var(--avatar-base-height);
 	max-width: none;
 	object-fit: cover;
-	object-position: center;
+	object-position: center top;
 }
 
 [data-astra-projecta-native-drawer-source="right-nav-panel"]

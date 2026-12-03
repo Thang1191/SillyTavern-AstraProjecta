@@ -4581,7 +4581,7 @@
   height: var(--avatar-base-height);
   max-width: none;
   object-fit: cover;
-  object-position: center;
+  object-position: center top;
 }
 [data-astra-projecta-native-drawer-source="right-nav-panel"]	#rm_print_characters_block {
   min-height: 0;
@@ -4639,6 +4639,12 @@ body.astra-projecta-mobile-layout[data-astra-projecta-native-popup-active="true"
   margin: auto;
   color: inherit;
   opacity: 0.45;
+}
+.avatar img, img.avatar, .avatar_collage img, #avatar_load_preview, .astra-chat-avatar__image, .astra-chat-avatar__collage-image {
+  object-position: center top;
+}
+.avatar, .avatar_collage {
+  background-position: center top;
 }
 body.astra-projecta-mobile-layout {
   & .text_muted {
@@ -10647,7 +10653,7 @@ body.astra-projecta-mobile-layout {
     width: var(--avatar-base-width);
     height: var(--avatar-base-width);
     object-fit: cover;
-    object-position: center center;
+    object-position: center top;
     border-radius: var(--radius-full);
     box-shadow: none;
   }

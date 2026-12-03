@@ -2,6 +2,26 @@
 	components) to align with the shadcn visual language while Astra mobile
 	layout is active. */
 
+/*
+ * Vertical portraits. Characters and personas are drawn head to toe, so the
+ * top of the image is where the face lives; a centre crop cuts chins off.
+ * One rule for SillyTavern's own avatars and Astra's, so the two can't drift.
+ */
+.avatar img,
+img.avatar,
+.avatar_collage img,
+#avatar_load_preview,
+.astra-chat-avatar__image,
+.astra-chat-avatar__collage-image {
+	object-position: center top;
+}
+
+/* A few native avatars are painted as a background rather than an <img>. */
+.avatar,
+.avatar_collage {
+	background-position: center top;
+}
+
 body.astra-projecta-mobile-layout {
 	/* Shared native SillyTavern element polish. */
 
