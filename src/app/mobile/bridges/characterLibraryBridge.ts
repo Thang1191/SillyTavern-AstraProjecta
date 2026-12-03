@@ -223,10 +223,22 @@ function buildIconCss(): string {
  * for controls, muted labels, no lift-on-hover, no accent underlines.
  */
 const CHARACTER_LIBRARY_CHROME_CSS = `
+	/*
+	 * The host frosts the pane (blur over the chat behind it), so the app has to
+	 * stay transparent for that to show — it ships an opaque base colour plus two
+	 * accent radial gradients as the page background.
+	 */
 	html.cl-mobile body {
-		background: var(--bg-primary);
+		background: transparent !important;
+		background-image: none !important;
 		color: var(--text-primary);
 		-webkit-tap-highlight-color: transparent;
+	}
+
+	html.cl-mobile .app-container,
+	html.cl-mobile .gallery-main,
+	html.cl-mobile .gallery-content {
+		background: transparent !important;
 	}
 
 	/* ---- Bottom navigation: glass bar, tinted pill instead of an underline ---- */

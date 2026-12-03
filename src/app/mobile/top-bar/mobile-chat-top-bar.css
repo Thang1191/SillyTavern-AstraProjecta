@@ -31,9 +31,14 @@ body.astra-projecta-mobile-layout {
 	--topBarBlockSize: 52px;
 }
 
-/* Character Library paints its overlay in ST's navy; the pane is Astra's. */
+/*
+ * Character Library paints its overlay in ST's navy. Give it Astra's frosted
+ * pane instead: a translucent base colour blurred over the chat behind it.
+ */
 body.astra-projecta-mobile-layout #charlib-embedded-container {
-	background: var(--color-base) !important;
+	background: rgb(10 10 10 / 78%) !important;
+	backdrop-filter: blur(24px) saturate(1.2);
+	-webkit-backdrop-filter: blur(24px) saturate(1.2);
 }
 
 #astra-chat-session-shell {
