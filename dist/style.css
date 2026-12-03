@@ -7561,6 +7561,8 @@ body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.mes_counter {
   display: none !important;
 }
 body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.astra-mesNameText {
+  flex: 0 0 auto;
+  width: auto;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
