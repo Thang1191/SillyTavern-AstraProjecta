@@ -40,29 +40,30 @@ body.astra-projecta-mobile-layout {
 
 	/*
 	 * The character portrait: the whole uncropped art, seated in the top-right of
-	 * the body, faded back so prose stays the subject. The URL comes from the
-	 * bridge (`--astra-mes-portrait`); this block only decides framing, so a
-	 * message without a portrait simply paints nothing.
+	 * the body, faded so prose stays the subject. The URL comes from the bridge
+	 * (`--astra-mes-portrait`); this block only decides framing, so a message
+	 * without a portrait paints nothing. Brightness lifts the art out of very dark
+	 * source images — at low opacity a straight copy reads as a flat smudge.
 	 */
 	& #chat .mes > .mes_block.astra-mesBody::after {
 		content: "";
 		position: absolute;
 		top: 0;
 		right: 0;
+		width: min(52%, 240px);
 		height: 100%;
-		max-height: 220px;
-		aspect-ratio: 3 / 4;
 		background-image: var(--astra-mes-portrait, none);
 		background-position: top right;
 		background-repeat: no-repeat;
 		background-size: contain;
-		opacity: 0.18;
+		filter: brightness(1.7) contrast(1.1) saturate(0.95);
+		opacity: 0.3;
 		pointer-events: none;
 		z-index: 0;
 		mask-image: linear-gradient(
 			to left,
 			rgb(0 0 0) 0%,
-			rgb(0 0 0 / 70%) 55%,
+			rgb(0 0 0 / 72%) 58%,
 			transparent 100%
 		);
 	}
