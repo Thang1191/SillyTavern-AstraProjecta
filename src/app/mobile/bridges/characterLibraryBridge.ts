@@ -653,29 +653,6 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		color: rgb(248 113 113) !important;
 	}
 
-	/* ---- Tab switching: the pane comes in with a short lift instead of snapping ---- */
-	html.cl-mobile .tab-pane.active {
-		animation: astra-cl-tab-in 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
-	}
-
-	@keyframes astra-cl-tab-in {
-		from {
-			opacity: 0;
-			transform: translateY(14px);
-		}
-
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		html.cl-mobile .tab-pane.active {
-			animation: none;
-		}
-	}
-
 	/* ---- Character detail: hero portrait, floating chat, sheet entry ---- */
 	html.cl-mobile #charModal .modal-glass {
 		position: relative;
@@ -785,27 +762,8 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		}
 	}
 
-	/*
-	 * Exit choreography. The extension closes by adding the hidden class, whose
-	 * display:none paints instantly and would swallow any animation, so display
-	 * itself is transitioned with allow-discrete: the flip to display:none is
-	 * deferred until the fade has finished. Browsers without support simply snap,
-	 * as before.
-	 */
-	html.cl-mobile .modal-overlay,
-	html.cl-mobile .mobile-online-search-overlay {
-		transition: opacity 200ms ease, display 200ms allow-discrete;
-	}
-
-	html.cl-mobile .modal-overlay .modal-glass {
-		transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1), opacity
-			200ms ease;
-	}
-
-	html.cl-mobile .modal-overlay.hidden .modal-glass {
-		transform: translateY(26px) scale(0.985);
-		opacity: 0;
-	}
+	/* Exit choreography lives in the bridge: the app hides overlays instantly, so
+	   the animation is driven with the Web Animations API instead of CSS. */
 
 	html.cl-mobile .mobile-online-search-overlay .mobile-online-search-panel {
 		transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1), opacity
@@ -908,7 +866,8 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	html.cl-mobile .browse-char-modal .modal-controls {
 		position: absolute;
 		top: 10px;
-		right: 10px;
+		right: auto;
+		left: 10px;
 		z-index: 4;
 		display: flex;
 		gap: 8px;
@@ -989,6 +948,9 @@ export function createCharacterLibraryBridge({
 	let closing = false;
 	let retryTimer: number | null = null;
 	let exitTimer: number | null = null;
+	let motionObserver: MutationObserver | null = null;
+	let motionDoc: Document | null = null;
+	const overlayExits = new WeakMap<Element, Animation[]>();
 
 	const view = documentRef.defaultView ?? window;
 
@@ -1069,6 +1031,132 @@ export function createCharacterLibraryBridge({
 		host.appendChild(button);
 	}
 
+	/**
+	 * The app hides its overlays by adding a class whose `display: none` paints
+	 * instantly, and it swaps tab panes by moving a class. CSS alone cannot hold a
+	 * `display: none` back reliably (allow-discrete is still patchy), so the exit
+	 * and the tab lift are driven from here with the Web Animations API: take the
+	 * overlay back out of hiding for the length of the animation, then let it go.
+	 */
+	function installMotion(doc: Document) {
+		const win = doc.defaultView;
+
+		if (!win || (motionObserver && motionDoc === doc)) {
+			return;
+		}
+
+		motionObserver?.disconnect();
+		motionDoc = doc;
+
+		const reduceMotion = () =>
+			win.matchMedia?.("(prefers-reduced-motion: reduce)").matches ??
+			false;
+
+		const animatePaneIn = (pane: HTMLElement) => {
+			if (reduceMotion()) {
+				return;
+			}
+
+			pane.animate(
+				[
+					{ opacity: 0, transform: "translateY(14px)" },
+					{ opacity: 1, transform: "translateY(0)" },
+				],
+				{
+					duration: 260,
+					easing: "cubic-bezier(0.22, 0.61, 0.36, 1)",
+				},
+			);
+		};
+
+		const playOverlayExit = (overlay: HTMLElement) => {
+			if (reduceMotion()) {
+				return;
+			}
+
+			const glass = overlay.querySelector<HTMLElement>(".modal-glass");
+
+			// Re-show first: the class mutation is about to become `display: none`.
+			overlay.classList.remove("hidden");
+			overlay.style.pointerEvents = "none";
+
+			const animations = [
+				overlay.animate([{ opacity: 1 }, { opacity: 0 }], {
+					duration: 200,
+					easing: "ease-out",
+					fill: "forwards",
+				}),
+			];
+
+			if (glass) {
+				animations.push(
+					glass.animate(
+						[
+							{ opacity: 1, transform: "translateY(0) scale(1)" },
+							{
+								opacity: 0,
+								transform: "translateY(28px) scale(0.985)",
+							},
+						],
+						{
+							duration: 260,
+							easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+							fill: "forwards",
+						},
+					),
+				);
+			}
+
+			overlayExits.set(overlay, animations);
+
+			win.setTimeout(() => {
+				overlayExits.delete(overlay);
+				animations.forEach((animation) => animation.cancel());
+				overlay.style.pointerEvents = "";
+				overlay.classList.add("hidden");
+			}, 260);
+		};
+
+		motionObserver = new win.MutationObserver((records) => {
+			for (const record of records) {
+				const target = record.target;
+
+				if (!(target instanceof win.HTMLElement)) {
+					continue;
+				}
+
+				if (target.classList.contains("tab-pane")) {
+					if (target.classList.contains("active")) {
+						animatePaneIn(target);
+					}
+
+					continue;
+				}
+
+				if (!target.classList.contains("modal-overlay")) {
+					continue;
+				}
+
+				const hidden = target.classList.contains("hidden");
+
+				if (hidden) {
+					// Our own final hide, the animation already ran.
+					if (overlayExits.has(target)) {
+						continue;
+					}
+
+					playOverlayExit(target);
+				}
+			}
+		});
+
+		motionObserver.observe(doc.body, {
+			attributes: true,
+			attributeFilter: ["class"],
+			subtree: true,
+		});
+	}
+
 	/** The skin has to land after the app's own stylesheet, and after any reload. */
 	function installTheme(): boolean {
 		const doc = resolveIframe()?.contentDocument;
@@ -1082,6 +1170,8 @@ export function createCharacterLibraryBridge({
 			style.textContent = CHARACTER_LIBRARY_THEME_CSS;
 			doc.head.appendChild(style);
 		}
+
+		installMotion(doc);
 
 		return true;
 	}
@@ -1221,6 +1311,9 @@ export function createCharacterLibraryBridge({
 			containerObserver = null;
 			shellObserver?.disconnect();
 			shellObserver = null;
+			motionObserver?.disconnect();
+			motionObserver = null;
+			motionDoc = null;
 
 			if (observedContainer) {
 				observedContainer.classList.remove(EXIT_CLASS);
