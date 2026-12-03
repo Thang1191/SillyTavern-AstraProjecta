@@ -1,18 +1,43 @@
 body.astra-projecta-mobile-layout {
 	/*
-	 * Each message is one card: avatar, name, actions and text together. Border
-	 * thick enough to read as a frame; the fill is --surface-background-t50, the
-	 * same half-transparent backdrop the swipe / revision pills use.
+	 * A message is a card built from its two text parts — header (avatar, name,
+	 * actions) and body — so the footer action pills, which the reconciler places
+	 * after the body as a sibling, stay outside the frame. Width matches the
+	 * composer field: #chat pads 8px, plus 5px here is 13px, 404px wide.
 	 */
 	& #chat .mes {
 		flex-direction: column;
 		align-items: stretch;
+		gap: 0;
 		--avatar-base-width: 40px;
-		margin: 8px;
-		padding: 8px 10px 10px;
+		width: auto;
+		margin: 8px 5px;
+		padding: 0;
+		border: 0;
+		background: none;
+	}
+
+	& #chat .mes > .astra-mesHeader,
+	& #chat .mes > .mes_block.astra-mesBody {
 		border: 2px solid rgb(255 255 255 / 10%);
-		border-radius: var(--radius-lg);
 		background: var(--surface-background-t50);
+	}
+
+	& #chat .mes > .astra-mesHeader {
+		padding: 8px 10px 6px;
+		border-bottom-width: 0;
+		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+	}
+
+	& #chat .mes > .mes_block.astra-mesBody {
+		width: auto;
+		padding: 0 10px 10px;
+		border-top-width: 0;
+		border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+	}
+
+	& #chat .mes > .astra-mesActions[data-astra-slot="footer"] {
+		margin-top: 6px;
 	}
 
 	& #chat .mes .avatar img {
@@ -22,14 +47,6 @@ body.astra-projecta-mobile-layout {
 		object-position: center top;
 		border-radius: var(--radius-full);
 		box-shadow: none;
-	}
-
-	/*
-	 * The card is the whole message now, so the body carries no frame of its own.
-	 */
-	& #chat .mes > .mes_block.astra-mesBody {
-		width: 100%;
-		padding: 0;
 	}
 
 	& #chat .mes .mes_text {

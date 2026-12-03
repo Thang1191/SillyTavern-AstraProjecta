@@ -10646,12 +10646,31 @@ body.astra-projecta-mobile-layout {
   & #chat .mes {
     flex-direction: column;
     align-items: stretch;
+    gap: 0;
     --avatar-base-width: 40px;
-    margin: 8px;
-    padding: 8px 10px 10px;
+    width: auto;
+    margin: 8px 5px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  & #chat .mes > .astra-mesHeader,	& #chat .mes > .mes_block.astra-mesBody {
     border: 2px solid rgb(255 255 255 / 10%);
-    border-radius: var(--radius-lg);
     background: var(--surface-background-t50);
+  }
+  & #chat .mes > .astra-mesHeader {
+    padding: 8px 10px 6px;
+    border-bottom-width: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  & #chat .mes > .mes_block.astra-mesBody {
+    width: auto;
+    padding: 0 10px 10px;
+    border-top-width: 0;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+  & #chat .mes > .astra-mesActions[data-astra-slot="footer"] {
+    margin-top: 6px;
   }
   & #chat .mes .avatar img {
     width: var(--avatar-base-width);
@@ -10660,10 +10679,6 @@ body.astra-projecta-mobile-layout {
     object-position: center top;
     border-radius: var(--radius-full);
     box-shadow: none;
-  }
-  & #chat .mes > .mes_block.astra-mesBody {
-    width: 100%;
-    padding: 0;
   }
   & #chat .mes .mes_text {
     padding: 4px 0 0;
