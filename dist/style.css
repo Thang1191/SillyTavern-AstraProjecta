@@ -7360,6 +7360,10 @@ body.astra-projecta-mobile-layout {
     align-items: center;
     gap: 2px;
   }
+  & #chat > .welcomePanel .chatActions {
+    align-self: flex-start;
+    margin-top: -4px;
+  }
   & #chat > .welcomePanel .chatActions .menu_button {
     display: grid;
     place-items: center;

@@ -361,6 +361,12 @@ body.astra-projecta-mobile-layout {
 		gap: 2px;
 	}
 
+	/* the cluster rides the name's line, not the middle of the row */
+	& #chat > .welcomePanel .chatActions {
+		align-self: flex-start;
+		margin-top: -4px;
+	}
+
 	& #chat > .welcomePanel .chatActions .menu_button {
 		display: grid;
 		place-items: center;
