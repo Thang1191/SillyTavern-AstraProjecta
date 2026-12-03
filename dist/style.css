@@ -10647,8 +10647,11 @@ body.astra-projecta-mobile-layout {
     flex-direction: column;
     align-items: stretch;
     --avatar-base-width: 40px;
-    padding-inline: 8px;
-    padding-block: 5px;
+    margin: 7px 8px;
+    padding: 8px 10px 10px;
+    border: 2px solid rgb(255 255 255 / 10%);
+    border-radius: var(--radius-lg);
+    background: var(--color-base-t5);
   }
   & #chat .mes .avatar img {
     width: var(--avatar-base-width);
@@ -10660,13 +10663,10 @@ body.astra-projecta-mobile-layout {
   }
   & #chat .mes > .mes_block.astra-mesBody {
     width: 100%;
-    padding: 10px 12px;
-    border: 1px solid rgb(255 255 255 / 8%);
-    border-radius: var(--radius-lg);
-    background: rgb(10 10 10 / 92%);
+    padding: 0;
   }
   & #chat .mes .mes_text {
-    padding: 0;
+    padding: 4px 0 0;
   }
   &[data-astra-message-text-long-press-action="message-actions"]	#chat	.mes	.mes_text,	&[data-astra-message-text-long-press-action="edit-message"]	#chat	.mes	.mes_text {
     -webkit-touch-callout: none;
