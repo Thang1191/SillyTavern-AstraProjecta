@@ -123,7 +123,7 @@ const PROMPT_EXCLUDED_ATTRIBUTE = "data-astra-message-prompt-excluded";
  * returns the message to ST's own markup untouched.
  */
 const PORTRAIT_SOURCE_ATTRIBUTE = "data-astra-portrait-src";
-const PORTRAIT_CLASS = "astra-mesPortrait";
+const PORTRAIT_FRAME_CLASS = "astra-mesPortraitFrame";
 const NATIVE_CONTROL_CLASSES = ["mes_buttons", "mes_edit_buttons"] as const;
 const METADATA_CLASSES = [
 	"mesIDDisplay",
@@ -1345,7 +1345,7 @@ export function createMessageHeaderLayoutFeature({
 	function clearMessagePortrait(message: Element) {
 		message.removeAttribute(PORTRAIT_SOURCE_ATTRIBUTE);
 		message
-			.querySelectorAll(`.${PORTRAIT_CLASS}`)
+			.querySelectorAll(`.${PORTRAIT_FRAME_CLASS}`)
 			.forEach((portrait) => portrait.remove());
 	}
 
@@ -1382,24 +1382,29 @@ export function createMessageHeaderLayoutFeature({
 			message.setAttribute(PORTRAIT_SOURCE_ATTRIBUTE, portraitUrl);
 		}
 
-		const existing = textBlock.querySelector<HTMLImageElement>(
-			`:scope > .${PORTRAIT_CLASS}`,
+		const existingFrame = textBlock.querySelector<HTMLElement>(
+			`:scope > .${PORTRAIT_FRAME_CLASS}`,
 		);
-		if (existing) {
-			if (existing.getAttribute("src") !== portraitUrl) {
-				existing.setAttribute("src", portraitUrl);
+		if (existingFrame) {
+			const image = existingFrame.querySelector("img");
+			if (image && image.getAttribute("src") !== portraitUrl) {
+				image.setAttribute("src", portraitUrl);
 			}
 			return;
 		}
 
+		const frame = documentRef.createElement("span");
+		frame.className = PORTRAIT_FRAME_CLASS;
+		frame.setAttribute("aria-hidden", "true");
+
 		const portrait = documentRef.createElement("img");
-		portrait.className = PORTRAIT_CLASS;
 		portrait.setAttribute("alt", "");
-		portrait.setAttribute("aria-hidden", "true");
 		portrait.setAttribute("decoding", "async");
 		portrait.setAttribute("loading", "lazy");
 		portrait.src = portraitUrl;
-		textBlock.insertBefore(portrait, textBlock.firstChild);
+
+		frame.appendChild(portrait);
+		textBlock.insertBefore(frame, textBlock.firstChild);
 	}
 
 	function removeMessagePortraits() {

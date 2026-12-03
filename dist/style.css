@@ -10655,24 +10655,30 @@ body.astra-projecta-mobile-layout {
     position: relative;
   }
   & #chat .mes > .mes_block.astra-mesBody > .mes_text {
+    position: relative;
     isolation: isolate;
   }
-  & #chat .mes > .mes_block.astra-mesBody > .mes_text > .astra-mesPortrait {
+  &	#chat	.mes	> .mes_block.astra-mesBody	> .mes_text	> .astra-mesPortraitFrame {
     position: absolute;
     top: 0;
     right: 0;
     display: block;
     height: min(100%, 520px);
-    width: auto;
     max-width: min(70%, 300px);
-    object-fit: contain;
-    filter: brightness(1.75) contrast(1.1) saturate(0.95);
-    opacity: 0.4;
     pointer-events: none;
     user-select: none;
     z-index: -1;
-    mask-image: linear-gradient(	to bottom,	transparent 0%,	rgb(0 0 0) 9%,	rgb(0 0 0) 80%,	transparent 100%	),	linear-gradient(	to right,	transparent 0%,	rgb(0 0 0) 10%,	rgb(0 0 0) 86%,	transparent 100%	);
-    mask-composite: intersect;
+    mask-image: linear-gradient(	to right,	transparent 0%,	rgb(0 0 0) 10%,	rgb(0 0 0) 86%,	transparent 100%	);
+  }
+  &	#chat	.mes	> .mes_block.astra-mesBody	> .mes_text	> .astra-mesPortraitFrame	> img {
+    display: block;
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    filter: brightness(1.75) contrast(1.1) saturate(0.95);
+    opacity: 0.4;
+    mask-image: linear-gradient(	to bottom,	transparent 0%,	rgb(0 0 0) 9%,	rgb(0 0 0) 80%,	transparent 100%	);
   }
   & #chat .mes > .astra-mesActions[data-astra-slot="footer"] {
     margin-top: 6px;

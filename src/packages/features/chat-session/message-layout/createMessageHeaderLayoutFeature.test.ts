@@ -2391,7 +2391,7 @@ describe("message portrait backdrop", () => {
 
 		const message = document.querySelector(".mes") as HTMLElement;
 		const portrait = document.querySelector(
-			".mes_text > .astra-mesPortrait",
+			".mes_text > .astra-mesPortraitFrame > img",
 		) as HTMLImageElement | null;
 
 		expect(message.dataset.astraPortraitSrc).toBe(
@@ -2400,12 +2400,16 @@ describe("message portrait backdrop", () => {
 		expect(portrait?.getAttribute("src")).toBe(
 			"/characters/M%E2%80%99nago.png",
 		);
-		expect(portrait?.getAttribute("aria-hidden")).toBe("true");
+		expect(
+			portrait
+				?.closest(".astra-mesPortraitFrame")
+				?.getAttribute("aria-hidden"),
+		).toBe("true");
 
 		feature.dispose();
 
 		expect(message.hasAttribute("data-astra-portrait-src")).toBe(false);
-		expect(document.querySelector(".astra-mesPortrait")).toBeNull();
+		expect(document.querySelector(".astra-mesPortraitFrame")).toBeNull();
 	});
 
 	test("leaves the reader's own messages without a portrait", () => {
@@ -2427,7 +2431,7 @@ describe("message portrait backdrop", () => {
 		feature.mount();
 
 		expect(message.hasAttribute("data-astra-portrait-src")).toBe(false);
-		expect(document.querySelector(".astra-mesPortrait")).toBeNull();
+		expect(document.querySelector(".astra-mesPortraitFrame")).toBeNull();
 		feature.dispose();
 	});
 
@@ -2449,7 +2453,7 @@ describe("message portrait backdrop", () => {
 		avatarImage.remove();
 		feature.mount();
 		expect(message.hasAttribute("data-astra-portrait-src")).toBe(false);
-		expect(document.querySelector(".astra-mesPortrait")).toBeNull();
+		expect(document.querySelector(".astra-mesPortraitFrame")).toBeNull();
 
 		feature.dispose();
 	});
