@@ -35,6 +35,10 @@ const EXITING_CLASS = "astra-cl-closing";
 /** The moving underline under the active detail tab. */
 const TAB_LINE_CLASS = "astra-cl-tab-line";
 
+/** Anything that closes a sheet. */
+const CLOSE_CONTROL_SELECTOR =
+	"#modalClose, .modal-controls .close-btn, .close-btn, .modal-close, .mobile-sheet-close, [data-action='close']";
+
 /** The moving underline under the selected main tab. */
 const NAV_LINE_CLASS = "astra-cl-nav-line";
 
@@ -926,7 +930,7 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		   inside an invisible parent and the close reads as a snap. */
 		opacity: 1;
 		pointer-events: none;
-		animation: astra-cl-overlay-out 240ms ease forwards;
+		animation: astra-cl-overlay-out 380ms ease forwards;
 	}
 
 	html.cl-mobile .modal-overlay.astra-cl-closing * {
@@ -941,7 +945,7 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	}
 
 	html.cl-mobile .modal-overlay.astra-cl-closing .modal-glass {
-		animation: astra-cl-sheet-out 280ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+		animation: astra-cl-sheet-out 380ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
 	}
 
 	@keyframes astra-cl-overlay-out {
@@ -958,7 +962,7 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 
 		to {
 			opacity: 0;
-			transform: translateY(40px) scale(0.98);
+			transform: translateY(64px) scale(0.96);
 		}
 	}
 
@@ -996,8 +1000,6 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		html.cl-mobile .modal-overlay.astra-cl-closing,
-		html.cl-mobile .modal-overlay.astra-cl-closing .modal-glass,
 		html.cl-mobile .tab-pane.active,
 		html.cl-mobile .astra-cl-view-in {
 			animation: none;
@@ -1405,6 +1407,47 @@ export function createCharacterLibraryBridge({
 
 		doc.addEventListener("click", onTabClick, true);
 
+		/* Do not wait for the observer: by the time the app has added `hidden` the
+		   sheet may already have painted closed. Starting on the close control
+		   itself means the closing class is in place before that mutation. */
+		const onCloseClick = (event: Event) => {
+			const origin = event.target;
+
+			if (!(origin instanceof win.Element)) {
+				return;
+			}
+
+			const control = origin.closest(CLOSE_CONTROL_SELECTOR);
+
+			if (!control) {
+				return;
+			}
+
+			const overlay = control.closest(
+				".modal-overlay, .mobile-online-search-overlay",
+			);
+
+			if (overlay instanceof win.HTMLElement) {
+				playOverlayExit(overlay);
+			}
+		};
+
+		const onEscape = (event: Event) => {
+			if (
+				!(event instanceof win.KeyboardEvent) ||
+				event.key !== "Escape"
+			) {
+				return;
+			}
+
+			doc.querySelectorAll<HTMLElement>(
+				".modal-overlay:not(.hidden), .mobile-online-search-overlay:not(.hidden)",
+			).forEach((overlay) => playOverlayExit(overlay));
+		};
+
+		doc.addEventListener("click", onCloseClick, true);
+		doc.addEventListener("keydown", onEscape, true);
+
 		const syncTabLine = (nav: HTMLElement, target?: HTMLElement) => {
 			let line = nav.querySelector<HTMLElement>(`.${TAB_LINE_CLASS}`);
 
@@ -1442,12 +1485,8 @@ export function createCharacterLibraryBridge({
 			);
 		};
 
-		const reduceMotion = () =>
-			win.matchMedia?.("(prefers-reduced-motion: reduce)").matches ??
-			false;
-
 		const playOverlayExit = (overlay: HTMLElement) => {
-			if (reduceMotion()) {
+			if (overlay.dataset.astraClosing) {
 				return;
 			}
 
@@ -1462,7 +1501,7 @@ export function createCharacterLibraryBridge({
 				overlay.style.pointerEvents = "";
 				overlay.dataset.astraClosing = "done";
 				overlay.classList.remove(EXITING_CLASS);
-			}, 320);
+			}, 420);
 		};
 
 		motionObserver = new win.MutationObserver((records) => {
