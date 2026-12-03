@@ -766,6 +766,8 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	}
 
 	html.cl-mobile #charModal #modalChatBtn i {
+		/* The glyph sits on a white pill; the app paints it white. */
+		color: var(--astra-cl-on-accent) !important;
 		background-color: currentColor;
 	}
 
@@ -917,8 +919,15 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 
 	/* The bridge holds the overlay on screen for the length of this animation. */
 	html.cl-mobile .modal-overlay.astra-cl-closing {
+		/* The app has already set .hidden; paint the sheet one last time without
+		   touching that class, so its open/close state never desyncs from ours. */
+		display: flex !important;
 		pointer-events: none;
 		animation: astra-cl-overlay-out 240ms ease forwards;
+	}
+
+	html.cl-mobile .modal-overlay.astra-cl-closing * {
+		pointer-events: none !important;
 	}
 
 	html.cl-mobile .modal-overlay.astra-cl-closing .modal-glass {
@@ -1432,20 +1441,17 @@ export function createCharacterLibraryBridge({
 				return;
 			}
 
-			// Re-show first: the class mutation is about to become `display: none`.
-			// The slide-out is a keyframe animation on EXITING_CLASS — animations
-			// outrank the entry animation and every inline declaration, so this one
-			// actually paints.
-			overlay.classList.remove("hidden");
+			// Never touch the app's `hidden` class: it stays exactly as the app set
+			// it, so a re-open cannot race our timer. The closing class only forces
+			// the sheet back on screen long enough for the keyframes to paint.
 			overlay.classList.add(EXITING_CLASS);
 			overlay.style.pointerEvents = "none";
 			overlay.dataset.astraClosing = "closing";
 
 			win.setTimeout(() => {
 				overlay.style.pointerEvents = "";
-				overlay.classList.remove(EXITING_CLASS);
 				overlay.dataset.astraClosing = "done";
-				overlay.classList.add("hidden");
+				overlay.classList.remove(EXITING_CLASS);
 			}, 320);
 		};
 
@@ -1492,7 +1498,14 @@ export function createCharacterLibraryBridge({
 				const hidden = target.classList.contains("hidden");
 
 				if (!hidden) {
-					// Either the app opening it, or us undoing the hide to animate.
+					// The app is opening it: drop any exit still in flight so the new
+					// card is not stuck mid slide-out.
+					if (target instanceof win.HTMLElement) {
+						target.classList.remove(EXITING_CLASS);
+						target.style.pointerEvents = "";
+						delete target.dataset.astraClosing;
+					}
+
 					// A freshly opened sheet re-renders the tab strip, which drops the
 					// injected underline, so put it back once layout settles.
 					win.requestAnimationFrame(() =>
@@ -1510,6 +1523,7 @@ export function createCharacterLibraryBridge({
 				}
 
 				if (stage === "closing") {
+					// Our own class flip while the exit is running.
 					continue;
 				}
 
