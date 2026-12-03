@@ -951,6 +951,8 @@ export function createCharacterLibraryBridge({
 	let motionObserver: MutationObserver | null = null;
 	let motionDoc: Document | null = null;
 	const overlayExits = new WeakMap<Element, Animation[]>();
+	/** closing → our slide-out is running; done → the next hide is ours. */
+	const overlayPhase = new WeakMap<Element, "closing" | "done">();
 
 	const view = documentRef.defaultView ?? window;
 
@@ -1108,6 +1110,7 @@ export function createCharacterLibraryBridge({
 			}
 
 			overlayExits.set(overlay, animations);
+			overlayPhase.set(overlay, "closing");
 
 			win.setTimeout(() => {
 				overlayExits.delete(overlay);
@@ -1139,17 +1142,25 @@ export function createCharacterLibraryBridge({
 
 				const hidden = target.classList.contains("hidden");
 
-				if (hidden) {
-					// Our own final hide: the animation already ran, so forget the
-					// entry here — a timer would be too late, the observer can be
-					// delivered after it and read the hide as a fresh close.
-					if (overlayExits.has(target)) {
-						overlayExits.delete(target);
-						continue;
-					}
-
-					playOverlayExit(target);
+				if (!hidden) {
+					// Either the app opening it, or us undoing the hide to animate.
+					continue;
 				}
+
+				const stage = overlayPhase.get(target);
+
+				if (stage === "done") {
+					// Our own final hide; clear the bookkeeping and stay closed.
+					overlayPhase.delete(target);
+					overlayExits.delete(target);
+					continue;
+				}
+
+				if (stage === "closing") {
+					continue;
+				}
+
+				playOverlayExit(target);
 			}
 		});
 
