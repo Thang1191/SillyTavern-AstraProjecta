@@ -251,10 +251,6 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		display: none;
 	}
 
-	html.cl-mobile .mobile-bottom-nav-tab.active .mobile-bottom-nav-icon {
-		box-shadow: 0 0 0 7px var(--astra-cl-surface-t10);
-	}
-
 	html.cl-mobile .mobile-bottom-nav-tab:active,
 	html.cl-mobile .mobile-bottom-nav-action:active {
 		background: transparent;
