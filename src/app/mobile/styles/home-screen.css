@@ -515,7 +515,7 @@ body.astra-projecta-mobile-layout #astra-chat-session-shell.astra-home-active {
 }
 
 body.astra-projecta-mobile-layout #chat.astra-home-active > .astra-mesDate {
-	display: none;
+	display: none !important;
 }
 
 body.astra-projecta-mobile-layout
@@ -540,35 +540,35 @@ body.astra-projecta-mobile-layout
 	#chat.astra-home-active
 	> .mes
 	.mesAvatarWrapper {
-	display: none;
+	display: none !important;
 }
 
 body.astra-projecta-mobile-layout
 	#chat.astra-home-active
 	> .mes
 	.astra-mesHeaderActions {
-	display: none;
+	display: none !important;
 }
 
 body.astra-projecta-mobile-layout
 	#chat.astra-home-active
 	> .mes
 	.astra-mesPortraitFrame {
-	display: none;
+	display: none !important;
 }
 
 body.astra-projecta-mobile-layout
 	#chat.astra-home-active
 	> .mes
 	.mesIDDisplay {
-	display: none;
+	display: none !important;
 }
 
 body.astra-projecta-mobile-layout
 	#chat.astra-home-active
 	> .mes
 	.mes_counter {
-	display: none;
+	display: none !important;
 }
 
 body.astra-projecta-mobile-layout
