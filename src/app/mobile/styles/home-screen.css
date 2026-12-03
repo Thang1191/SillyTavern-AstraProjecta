@@ -71,7 +71,7 @@ body.astra-projecta-mobile-layout {
 		color: var(--color-base);
 	}
 
-	& #chat > .welcomePanel .hideRecentChats {
+	& #chat > .welcomePanel .welcomeHeaderTitle > .mes_button.hideRecentChats {
 		display: none;
 	}
 
@@ -302,7 +302,7 @@ body.astra-projecta-mobile-layout {
 	/* On a narrow phone the date is the first thing to go: the name earns the
 	   line, the three row actions still need their cluster. */
 	@media (max-width: 400px) {
-		& #chat > .welcomePanel .recentChat:not(:first-of-type) .chatDate {
+		& #chat > .welcomePanel .chatDate {
 			display: none;
 		}
 	}

@@ -7134,7 +7134,7 @@ body.astra-projecta-mobile-layout {
     letter-spacing: -0.01em;
     color: var(--color-base);
   }
-  & #chat > .welcomePanel .hideRecentChats {
+  & #chat > .welcomePanel .welcomeHeaderTitle > .mes_button.hideRecentChats {
     display: none;
   }
   & #chat > .welcomePanel .welcomeHeaderTitle {
@@ -7319,7 +7319,7 @@ body.astra-projecta-mobile-layout {
     font-variant-numeric: tabular-nums;
   }
   @media (max-width: 400px) {
-    & #chat > .welcomePanel .recentChat:not(:first-of-type) .chatDate {
+    & #chat > .welcomePanel .chatDate {
       display: none;
     }
   }
