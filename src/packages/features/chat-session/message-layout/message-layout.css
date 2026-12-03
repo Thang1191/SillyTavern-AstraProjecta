@@ -1,18 +1,18 @@
 body.astra-projecta-mobile-layout {
 	/*
 	 * Each message is one card: avatar, name, actions and text together. Border
-	 * thick enough to read as a frame, background the same translucent wash the
-	 * footer buttons use (--color-base-t5) so the wallpaper still shows through.
+	 * thick enough to read as a frame; the fill is --surface-background-t50, the
+	 * same half-transparent backdrop the swipe / revision pills use.
 	 */
 	& #chat .mes {
 		flex-direction: column;
 		align-items: stretch;
 		--avatar-base-width: 40px;
-		margin: 7px 8px;
+		margin: 8px;
 		padding: 8px 10px 10px;
 		border: 2px solid rgb(255 255 255 / 10%);
 		border-radius: var(--radius-lg);
-		background: var(--color-base-t5);
+		background: var(--surface-background-t50);
 	}
 
 	& #chat .mes .avatar img {

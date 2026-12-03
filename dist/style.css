@@ -10647,11 +10647,11 @@ body.astra-projecta-mobile-layout {
     flex-direction: column;
     align-items: stretch;
     --avatar-base-width: 40px;
-    margin: 7px 8px;
+    margin: 8px;
     padding: 8px 10px 10px;
     border: 2px solid rgb(255 255 255 / 10%);
     border-radius: var(--radius-lg);
-    background: var(--color-base-t5);
+    background: var(--surface-background-t50);
   }
   & #chat .mes .avatar img {
     width: var(--avatar-base-width);
