@@ -35,6 +35,9 @@ const EXITING_CLASS = "astra-cl-closing";
 /** The moving underline under the active detail tab. */
 const TAB_LINE_CLASS = "astra-cl-tab-line";
 
+/** The moving underline under the selected main tab. */
+const NAV_LINE_CLASS = "astra-cl-nav-line";
+
 /** Marks the library view that just became visible, so CSS can animate it in. */
 const VIEW_CLASS = "astra-cl-view-in";
 
@@ -779,19 +782,64 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 
 	/* ---- Library view switch: Characters / Chats / Online ---- */
 	html.cl-mobile .astra-cl-view-in {
-		animation: astra-cl-view-in 280ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+		animation: astra-cl-view-next 320ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 	}
 
-	@keyframes astra-cl-view-in {
+	html.cl-mobile .astra-cl-view-in[data-astra-dir="prev"] {
+		animation-name: astra-cl-view-prev;
+	}
+
+	@keyframes astra-cl-view-next {
 		from {
 			opacity: 0;
-			transform: translateY(16px);
+			transform: translateX(28px);
 		}
 
 		to {
 			opacity: 1;
-			transform: translateY(0);
+			transform: translateX(0);
 		}
+	}
+
+	@keyframes astra-cl-view-prev {
+		from {
+			opacity: 0;
+			transform: translateX(-28px);
+		}
+
+		to {
+			opacity: 1;
+			transform: translateX(0);
+		}
+	}
+
+	/* The underline under the selected main tab, riding the bottom bar. */
+	html.cl-mobile .mobile-bottom-nav {
+		position: fixed;
+	}
+
+	html.cl-mobile .astra-cl-nav-line {
+		position: absolute;
+		top: 0;
+		left: 0;
+		z-index: 2;
+		width: 32px;
+		height: 2px;
+		border-radius: 0 0 2px 2px;
+		background: var(--astra-cl-base);
+		pointer-events: none;
+		transition: transform 260ms cubic-bezier(0.22, 0.61, 0.36, 1),
+			width 260ms cubic-bezier(0.22, 0.61, 0.36, 1);
+	}
+
+	html.cl-mobile .view-toggle {
+		position: relative;
+	}
+
+	html.cl-mobile .view-toggle .astra-cl-nav-line {
+		top: auto;
+		bottom: 0;
+		border-radius: 2px 2px 0 0;
 	}
 
 	/* ---- Detail tabs, Astra's line variant with a sliding indicator ---- */
@@ -871,7 +919,7 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	}
 
 	html.cl-mobile .modal-overlay.astra-cl-closing .modal-glass {
-		animation: astra-cl-sheet-out 260ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+		animation: astra-cl-sheet-out 280ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 	}
 
 	@keyframes astra-cl-overlay-out {
@@ -881,9 +929,14 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 	}
 
 	@keyframes astra-cl-sheet-out {
+		from {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+
 		to {
 			opacity: 0;
-			transform: translateY(28px) scale(0.985);
+			transform: translateY(40px) scale(0.98);
 		}
 	}
 
@@ -1223,12 +1276,76 @@ export function createCharacterLibraryBridge({
 		motionObserver?.disconnect();
 		motionDoc = doc;
 
+		const syncNavLine = (strip: HTMLElement, target?: HTMLElement) => {
+			let line = strip.querySelector<HTMLElement>(`.${NAV_LINE_CLASS}`);
+
+			if (!line) {
+				line = doc.createElement("span");
+				line.className = NAV_LINE_CLASS;
+				line.setAttribute("aria-hidden", "true");
+				strip.appendChild(line);
+			}
+
+			const active =
+				target ??
+				strip.querySelector<HTMLElement>(
+					".mobile-bottom-nav-tab.active, .view-toggle-btn.active",
+				);
+
+			if (!active || active.offsetWidth < 16) {
+				return;
+			}
+
+			const width = Math.max(Math.min(active.offsetWidth - 24, 40), 20);
+
+			line.style.width = `${width}px`;
+			line.style.transform = `translateX(${active.offsetLeft + (active.offsetWidth - width) / 2}px)`;
+		};
+
 		/* Clicks are the source of truth: the strip's own class churn is async and
 		   the order the records arrive in cannot tell us which way we are going. */
 		const onTabClick = (event: Event) => {
 			const origin = event.target;
 
 			if (!(origin instanceof win.Element)) {
+				return;
+			}
+
+			const mainTab = origin.closest<HTMLElement>(
+				".mobile-bottom-nav-tab, .view-toggle-btn",
+			);
+
+			if (mainTab) {
+				const strip = mainTab.parentElement;
+				const view = doc.getElementById(
+					VIEW_ELEMENT_BY_KEY[mainTab.dataset.view ?? ""] ?? "",
+				);
+
+				if (strip) {
+					const tabs = Array.from(
+						strip.querySelectorAll<HTMLElement>(
+							".mobile-bottom-nav-tab, .view-toggle-btn",
+						),
+					).filter(
+						(candidate) => !candidate.classList.contains("hidden"),
+					);
+					const nextIndex = tabs.indexOf(mainTab);
+					const currentIndex = tabs.findIndex((candidate) =>
+						candidate.classList.contains("active"),
+					);
+
+					if (view && nextIndex >= 0 && currentIndex >= 0) {
+						view.dataset.astraDir =
+							nextIndex < currentIndex ? "prev" : "next";
+						view.classList.remove(VIEW_CLASS);
+						void view.offsetWidth;
+						view.classList.add(VIEW_CLASS);
+					}
+
+					syncNavLine(strip, mainTab);
+					win.setTimeout(() => syncNavLine(strip), 80);
+				}
+
 				return;
 			}
 
@@ -1312,44 +1429,21 @@ export function createCharacterLibraryBridge({
 				return;
 			}
 
-			const glass = overlay.querySelector<HTMLElement>(".modal-glass");
-
 			// Re-show first: the class mutation is about to become `display: none`.
-			// Everything here is inline style, so nothing in the stylesheet can
-			// out-rank the animation.
+			// The slide-out is a keyframe animation on EXITING_CLASS — animations
+			// outrank the entry animation and every inline declaration, so this one
+			// actually paints.
 			overlay.classList.remove("hidden");
+			overlay.classList.add(EXITING_CLASS);
 			overlay.style.pointerEvents = "none";
-			overlay.style.transition = "opacity 220ms ease-out";
 			overlay.dataset.astraClosing = "closing";
-
-			if (glass) {
-				glass.style.transition =
-					"opacity 220ms ease-out, transform 260ms cubic-bezier(0.4, 0, 0.2, 1)";
-			}
-
-			win.requestAnimationFrame(() => {
-				overlay.style.opacity = "0";
-
-				if (glass) {
-					glass.style.opacity = "0";
-					glass.style.transform = "translateY(28px) scale(0.985)";
-				}
-			});
 
 			win.setTimeout(() => {
 				overlay.style.pointerEvents = "";
-				overlay.style.transition = "";
-				overlay.style.opacity = "";
-
-				if (glass) {
-					glass.style.transition = "";
-					glass.style.opacity = "";
-					glass.style.transform = "";
-				}
-
+				overlay.classList.remove(EXITING_CLASS);
 				overlay.dataset.astraClosing = "done";
 				overlay.classList.add("hidden");
-			}, 300);
+			}, 320);
 		};
 
 		motionObserver = new win.MutationObserver((records) => {
@@ -1377,6 +1471,12 @@ export function createCharacterLibraryBridge({
 						view.classList.remove(VIEW_CLASS);
 						void view.offsetWidth;
 						view.classList.add(VIEW_CLASS);
+					}
+
+					const strip = target.parentElement;
+
+					if (strip) {
+						syncNavLine(strip);
 					}
 
 					continue;
