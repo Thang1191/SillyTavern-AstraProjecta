@@ -933,7 +933,7 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		pointer-events: none !important;
 	}
 
-	/* The chat list's CURRENT pill is `background: var(--accent); color: white`,
+	/* The chat list's CURRENT pill is background: var(--accent) with white text,
 	   and Astra's accent is the white foreground — white on white. */
 	html.cl-mobile .chat-card.active::before {
 		background: var(--astra-cl-line);
