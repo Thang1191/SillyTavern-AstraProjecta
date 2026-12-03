@@ -948,6 +948,22 @@ const CHARACTER_LIBRARY_CHROME_CSS = `
 		animation: astra-cl-sheet-out 380ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
 	}
 
+	/* While a snapshot rides the exit, the app's own sheet is already empty. */
+	html.cl-mobile .modal-overlay.astra-cl-ghosted > .modal-glass {
+		visibility: hidden;
+		animation: none;
+	}
+
+	html.cl-mobile .astra-cl-exit-ghost {
+		position: fixed;
+		z-index: 9;
+		margin: 0;
+		overflow: hidden;
+		pointer-events: none;
+		animation: astra-cl-sheet-out 380ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+		will-change: transform, opacity;
+	}
+
 	@keyframes astra-cl-overlay-out {
 		to {
 			opacity: 0;
@@ -1428,7 +1444,7 @@ export function createCharacterLibraryBridge({
 			);
 
 			if (overlay instanceof win.HTMLElement) {
-				playOverlayExit(overlay);
+				playSnapshotExit(overlay);
 			}
 		};
 
@@ -1496,6 +1512,60 @@ export function createCharacterLibraryBridge({
 			);
 		};
 
+		/**
+		 * `closeModal()` wipes the sheet synchronously, so animating the live node
+		 * only ever shows an empty box. Clone it first and animate the clone.
+		 */
+		const playSnapshotExit = (overlay: HTMLElement) => {
+			if (overlay.dataset.astraClosing) {
+				return;
+			}
+
+			const glass = overlay.querySelector<HTMLElement>(".modal-glass");
+			let ghost: HTMLElement | null = null;
+
+			if (glass) {
+				const rect = glass.getBoundingClientRect();
+				const style = win.getComputedStyle(glass);
+
+				ghost = glass.cloneNode(true) as HTMLElement;
+				ghost
+					.querySelectorAll<HTMLElement>(
+						"#modalChatBtn, .modal-controls",
+					)
+					.forEach((node) => {
+						node.remove();
+					});
+				ghost
+					.querySelectorAll("[id]")
+					.forEach((node) => node.removeAttribute("id"));
+				ghost.className = `${ghost.className} astra-cl-exit-ghost`;
+				ghost.style.top = `${rect.top}px`;
+				ghost.style.left = `${rect.left}px`;
+				ghost.style.width = `${rect.width}px`;
+				ghost.style.height = `${rect.height}px`;
+				ghost.style.borderRadius = style.borderTopLeftRadius;
+				overlay.appendChild(ghost);
+				overlay.classList.add("astra-cl-ghosted");
+			}
+
+			overlay.classList.add(EXITING_CLASS);
+			overlay.style.pointerEvents = "none";
+			overlay.dataset.astraClosing = "closing";
+			overlay.dataset.astraGhost = ghost ? "1" : "";
+
+			win.setTimeout(() => {
+				overlay
+					.querySelectorAll(".astra-cl-exit-ghost")
+					.forEach((node) => node.remove());
+				overlay.classList.remove("astra-cl-ghosted");
+				overlay.style.pointerEvents = "";
+				delete overlay.dataset.astraGhost;
+				overlay.dataset.astraClosing = "done";
+				overlay.classList.remove(EXITING_CLASS);
+			}, 420);
+		};
+
 		const playOverlayExit = (overlay: HTMLElement) => {
 			if (overlay.dataset.astraClosing) {
 				return;
@@ -1561,7 +1631,13 @@ export function createCharacterLibraryBridge({
 					// The app is opening it: drop any exit still in flight so the new
 					// card is not stuck mid slide-out.
 					if (target instanceof win.HTMLElement) {
-						target.classList.remove(EXITING_CLASS);
+						target
+							.querySelectorAll(".astra-cl-exit-ghost")
+							.forEach((node) => node.remove());
+						target.classList.remove(
+							EXITING_CLASS,
+							"astra-cl-ghosted",
+						);
 						target.style.pointerEvents = "";
 						delete target.dataset.astraClosing;
 					}
@@ -1587,8 +1663,36 @@ export function createCharacterLibraryBridge({
 					continue;
 				}
 
-				playOverlayExit(target);
+				playSnapshotExit(target);
 			}
+		});
+
+		(["closeModal", "maybeCloseModal"] as const).forEach((name) => {
+			const bag = win as unknown as Record<string, unknown>;
+			const original = bag[name];
+
+			if (
+				typeof original !== "function" ||
+				(original as { __astraWrapped?: boolean }).__astraWrapped
+			) {
+				return;
+			}
+
+			const wrapped = function (this: unknown, ...args: unknown[]) {
+				const overlay = doc.getElementById("charModal");
+
+				if (overlay && !overlay.classList.contains("hidden")) {
+					playSnapshotExit(overlay);
+				}
+
+				return (original as (...rest: unknown[]) => unknown).apply(
+					this,
+					args,
+				);
+			};
+
+			(wrapped as { __astraWrapped?: boolean }).__astraWrapped = true;
+			bag[name] = wrapped;
 		});
 
 		syncAllTabLines();
