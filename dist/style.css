@@ -5311,17 +5311,11 @@ body.astra-projecta-mobile-layout {
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }
-  .mobile-send-form-shortcuts__featured-group,	.mobile-send-form-shortcuts__regular-group {
+  .mobile-send-form-shortcuts__regular-group {
     display: flex;
     align-items: center;
     min-width: 0;
     gap: 4px;
-  }
-  .mobile-send-form-shortcuts__featured-group {
-    flex: 0 0 auto;
-    justify-content: flex-start;
-  }
-  .mobile-send-form-shortcuts__regular-group {
     flex: 0 0 auto;
     justify-content: flex-end;
   }
@@ -5339,20 +5333,6 @@ body.astra-projecta-mobile-layout {
   }
   .mobile-send-form-shortcuts__button[data-variant="ghost"] {
     color: inherit;
-  }
-  #sillytavern-interface-panel-trigger.mobile-send-form-shortcuts__featured-button {
-    width: auto;
-    min-width: 0;
-    margin-right: 4px;
-    padding-inline: 12px;
-    border: 1px solid var(--color-base-t10);
-    border-radius: var(--radius-full);
-    color: var(--color-base-t80);
-  }
-  #sillytavern-interface-panel-trigger.mobile-send-form-shortcuts__featured-button	svg {
-    width: 17px;
-    height: 17px;
-    stroke-width: 2;
   }
   .mobile-send-form-shortcuts__context-slot {
     flex: 0 0 auto;

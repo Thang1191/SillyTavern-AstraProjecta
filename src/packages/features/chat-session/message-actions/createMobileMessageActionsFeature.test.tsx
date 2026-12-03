@@ -133,6 +133,8 @@ describe("createMobileMessageActionsFeature", () => {
 			updatedAt: 0,
 		});
 		const revisionStore = createRevisionStoreStub({
+			canContinue: false,
+			canRegenerate: false,
 			canUndo: true,
 			isBusy: false,
 			messageId: 0,
@@ -246,6 +248,8 @@ describe("createMobileMessageActionsFeature", () => {
 			updatedAt: 0,
 		});
 		const revisionStore = createRevisionStoreStub({
+			canContinue: false,
+			canRegenerate: false,
 			canUndo: true,
 			isBusy: false,
 			messageId: 0,
@@ -517,6 +521,8 @@ describe("createMobileMessageActionsFeature", () => {
 			);
 
 			revisionStore.dispatch({
+				canContinue: false,
+				canRegenerate: false,
 				canUndo: true,
 				isBusy: false,
 				messageId: 0,
@@ -584,6 +590,8 @@ describe("createMobileMessageActionsFeature", () => {
             </div>
         `;
 		const revisionStore = createRevisionStoreStub({
+			canContinue: false,
+			canRegenerate: false,
 			canUndo: true,
 			isBusy: false,
 			messageId: 0,
@@ -663,6 +671,8 @@ describe("createMobileMessageActionsFeature", () => {
             </div>
         `;
 		const revisionStore = createRevisionStoreStub({
+			canContinue: false,
+			canRegenerate: false,
 			canUndo: true,
 			isBusy: false,
 			messageId: 0,
@@ -709,6 +719,8 @@ describe("createMobileMessageActionsFeature", () => {
             </div>
         `;
 		const revisionStore = createRevisionStoreStub({
+			canContinue: false,
+			canRegenerate: false,
 			canUndo: true,
 			isBusy: false,
 			messageId: 0,
@@ -739,6 +751,8 @@ describe("createMobileMessageActionsFeature", () => {
 		expect(document.querySelector(".astra-mesActions")).toBeNull();
 
 		revisionStore.dispatch({
+			canContinue: false,
+			canRegenerate: false,
 			canUndo: true,
 			isBusy: false,
 			messageId: 1,
@@ -5083,6 +5097,8 @@ describe("createMobileMessageActionsFeature", () => {
 				},
 			]);
 			const revisionStore = createRevisionStoreStub({
+				canContinue: false,
+				canRegenerate: false,
 				canUndo: true,
 				isBusy: false,
 				messageId: 0,
@@ -5293,6 +5309,8 @@ describe("createMobileMessageActionsFeature", () => {
                 </div>
             `;
 			const revisionStore = createRevisionStoreStub({
+				canContinue: false,
+				canRegenerate: false,
 				canUndo: true,
 				isBusy: false,
 				messageId: 0,
@@ -6207,6 +6225,8 @@ describe("createMobileMessageActionsFeature", () => {
 			updatedAt: 0,
 		});
 		const revisionStore = createRevisionStoreStub({
+			canContinue: false,
+			canRegenerate: false,
 			canUndo: true,
 			isBusy: false,
 			messageId: 0,
@@ -6327,6 +6347,8 @@ describe("createMobileMessageActionsFeature", () => {
 			updatedAt: 0,
 		});
 		const revisionStore = createRevisionStoreStub({
+			canContinue: false,
+			canRegenerate: false,
 			canUndo: true,
 			isBusy: false,
 			messageId: 0,
@@ -6392,6 +6414,8 @@ describe("createMobileMessageActionsFeature", () => {
 		};
 		const historyStore = createHistoryStoreStub([]);
 		const revisionStore = createRevisionStoreStub({
+			canContinue: false,
+			canRegenerate: false,
 			canUndo: true,
 			isBusy: false,
 			messageId: 0,
@@ -6454,6 +6478,8 @@ describe("createMobileMessageActionsFeature", () => {
 			updatedAt: 0,
 		});
 		const revisionStore = createRevisionStoreStub({
+			canContinue: false,
+			canRegenerate: false,
 			canUndo: true,
 			isBusy: false,
 			messageId: 0,

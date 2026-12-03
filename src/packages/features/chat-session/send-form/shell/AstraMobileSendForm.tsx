@@ -619,9 +619,6 @@ export function AstraMobileSendForm({
 	const showContextUsageShortcut =
 		shouldShowContextUsageShortcut(contextUsageSnapshot);
 	const shortcutsToolbarLabel = translateAstra("sendForm.shortcuts.toolbar");
-	const sillyTavernInterfaceTriggerLabel = translateAstra(
-		"sillyTavernInterface.trigger",
-	);
 	const quickReplyVisibilityToggleLabel = translateAstra(
 		isQuickReplyHostVisible
 			? "sendForm.quickReply.hide"
@@ -962,11 +959,9 @@ export function AstraMobileSendForm({
 			extensionActionsHostRef={handleExtensionActionsHostRef}
 			label={shortcutsToolbarLabel}
 			permanentShortcutActions={permanentShortcutActions}
-			sillyTavernInterfaceTriggerLabel={sillyTavernInterfaceTriggerLabel}
 			showContextUsageShortcut={showContextUsageShortcut}
 			visibleQuickShortcuts={visibleQuickShortcuts}
 			onPermanentShortcutClick={handlePermanentShortcutClick}
-			onSillyTavernInterfaceOpen={sillyTavernInterface.openCurrentPage}
 			onQuickShortcutClick={handleQuickShortcutClick}
 		/>
 	) : null;

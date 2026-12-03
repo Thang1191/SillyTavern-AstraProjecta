@@ -560,7 +560,6 @@ export interface I18nMessages {
 	"sillyTavernInterface.personaManagementTabs.label": string;
 	"sillyTavernInterface.personaManagementTabs.personas": string;
 	"sillyTavernInterface.sectionNav.button": string;
-	"sillyTavernInterface.trigger": string;
 }
 
 export type I18nKey = keyof I18nMessages;

@@ -46,10 +46,8 @@ describe("mobile chat input tool drawer contract", () => {
 		expect(inputRowSource).toContain("documentRef={documentRef}");
 		expect(inputRowSource).toContain("ASTRA_CHAT_MAIN_MENU_DRAWER_ID");
 		expect(sendFormSource).not.toContain("MobileSillyTavernInterfacePanel");
-		expect(shortcutsToolbarSource).toContain("BrainCircuit");
-		expect(shortcutsToolbarSource).toContain("ChevronDown");
 		expect(sendFormSource).not.toContain("SILLYTAVERN_INTERFACE_ID");
-		expect(shortcutsToolbarSource).toContain(
+		expect(shortcutsToolbarSource).not.toContain(
 			"SILLYTAVERN_INTERFACE_TRIGGER_ID",
 		);
 		expect(sendFormSource).not.toContain("MOBILE_SEND_FORM_PAGE_PANEL_ID");
@@ -111,7 +109,6 @@ describe("mobile chat input tool drawer contract", () => {
 			"src/packages/features/chat-session/send-form/shell/MobileSendFormShortcutsToolbar.tsx",
 		);
 
-		expect(shortcutsToolbarSource).toContain('size="sm"');
 		expect(shortcutsToolbarSource).toContain('size="icon-sm"');
 		expect(shortcutsToolbarSource).not.toContain('size="default"');
 		expect(shortcutsToolbarSource).not.toContain('size="icon"');
@@ -122,8 +119,6 @@ describe("mobile chat input tool drawer contract", () => {
 			"src/packages/features/chat-session/send-form/shell/MobileSendFormShortcutsToolbar.tsx",
 		);
 
-		expect(shortcutsToolbarSource).toContain("icon={BrainCircuit}");
-		expect(shortcutsToolbarSource).toContain("icon={ChevronDown}");
 		expect(shortcutsToolbarSource).toContain("icon={ShortcutIcon}");
 		expect(shortcutsToolbarSource).toContain('size="md"');
 	});

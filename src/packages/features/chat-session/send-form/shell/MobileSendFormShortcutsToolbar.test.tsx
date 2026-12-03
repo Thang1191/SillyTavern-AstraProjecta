@@ -9,7 +9,6 @@ import {
 	RefreshCcw,
 } from "@/components/ui/shared/icons";
 import type { ChatContextUsageSnapshot } from "@/packages/core/st/chatContextUsage";
-import { SILLYTAVERN_INTERFACE_TRIGGER_ID } from "@/packages/features/chat-session/send-form/contracts/dom";
 import { MobileSendFormShortcutsToolbar } from "@/packages/features/chat-session/send-form/shell/MobileSendFormShortcutsToolbar";
 
 function createContextUsageSnapshot(): ChatContextUsageSnapshot {
@@ -35,10 +34,9 @@ function createContextUsageSnapshot(): ChatContextUsageSnapshot {
 }
 
 describe("MobileSendFormShortcutsToolbar", () => {
-	test("separates the featured ST trigger from regular shortcut actions with div item wrappers", () => {
+	test("renders every shortcut as a div item wrapper with an icon-only button", () => {
 		const onPermanentShortcutClick = vi.fn();
 		const onQuickShortcutClick = vi.fn();
-		const onSillyTavernInterfaceOpen = vi.fn();
 
 		const { container } = render(
 			<MobileSendFormShortcutsToolbar
@@ -57,7 +55,6 @@ describe("MobileSendFormShortcutsToolbar", () => {
 					},
 				]}
 				showContextUsageShortcut={false}
-				sillyTavernInterfaceTriggerLabel="ST menu"
 				visibleQuickShortcuts={[
 					{
 						icon: HatGlasses,
@@ -67,28 +64,24 @@ describe("MobileSendFormShortcutsToolbar", () => {
 				]}
 				onPermanentShortcutClick={onPermanentShortcutClick}
 				onQuickShortcutClick={onQuickShortcutClick}
-				onSillyTavernInterfaceOpen={onSillyTavernInterfaceOpen}
 			/>,
 		);
 
 		const strip = container.querySelector(
 			".mobile-send-form-shortcuts__strip",
 		) as HTMLElement;
-		const featuredGroup = strip.querySelector(
-			".mobile-send-form-shortcuts__featured-group",
-		) as HTMLElement;
 		const regularGroup = strip.querySelector(
 			".mobile-send-form-shortcuts__regular-group",
 		) as HTMLElement;
 
-		expect(Array.from(strip.children)).toEqual([
-			featuredGroup,
-			regularGroup,
-		]);
+		// The featured ST-menu item is gone; the strip holds the regular group only.
+		expect(Array.from(strip.children)).toEqual([regularGroup]);
+		expect(
+			container.querySelector(
+				".mobile-send-form-shortcuts__featured-group",
+			),
+		).toBeNull();
 
-		const featuredItem = document.getElementById(
-			"astra-send-form-shortcut-item-sillytavern-interface",
-		);
 		const startNewChatItem = document.getElementById(
 			"astra-send-form-shortcut-item-start-new-chat",
 		);
@@ -99,25 +92,14 @@ describe("MobileSendFormShortcutsToolbar", () => {
 			"astra-send-form-shortcut-item-impersonate",
 		);
 
-		expect(featuredItem?.tagName).toBe("DIV");
 		expect(startNewChatItem?.tagName).toBe("DIV");
 		expect(reloadPageItem?.tagName).toBe("DIV");
 		expect(impersonateItem?.tagName).toBe("DIV");
-		expect(featuredGroup).toContainElement(featuredItem);
 		expect(Array.from(regularGroup.children)).toEqual([
 			startNewChatItem,
 			reloadPageItem,
 			impersonateItem,
 		]);
-
-		const trigger = within(featuredGroup).getByRole("button", {
-			name: "ST menu",
-		});
-		expect(trigger).toHaveAttribute("id", SILLYTAVERN_INTERFACE_TRIGGER_ID);
-		expect(trigger).toHaveClass(
-			"mobile-send-form-shortcuts__featured-button",
-		);
-		expect(trigger.textContent?.trim()).toBe("");
 
 		const startNewChat = within(regularGroup).getByRole("button", {
 			name: "Start new chat",
@@ -136,7 +118,6 @@ describe("MobileSendFormShortcutsToolbar", () => {
 		fireEvent.click(startNewChat);
 		fireEvent.click(reloadPage);
 		fireEvent.click(impersonate);
-		fireEvent.click(trigger);
 
 		expect(onPermanentShortcutClick).toHaveBeenNthCalledWith(
 			1,
@@ -147,6 +128,5 @@ describe("MobileSendFormShortcutsToolbar", () => {
 			"reload-page",
 		);
 		expect(onQuickShortcutClick).toHaveBeenCalledWith("impersonate");
-		expect(onSillyTavernInterfaceOpen).toHaveBeenCalledTimes(1);
 	});
 });

@@ -2,14 +2,11 @@ import * as React from "react";
 
 import { Button } from "@/components/ui/shadcn/button";
 import { UiIcon } from "@/components/ui/shared/icon";
-import { BrainCircuit } from "@/components/ui/shared/icons";
 import type { LucideIcon } from "@/components/ui/shared/icons";
 import type { ChatContextUsageSnapshot } from "@/packages/core/st/chatContextUsage";
 import {
 	ASTRA_SEND_FORM_EXTENSION_ACTIONS_HOST_ID,
-	ASTRA_SEND_FORM_SILLYTAVERN_INTERFACE_SHORTCUT_ITEM_ID,
 	getSendFormShortcutWrapperId,
-	SILLYTAVERN_INTERFACE_TRIGGER_ID,
 } from "@/packages/features/chat-session/send-form/contracts/dom";
 import { MobileChatContextUsageShortcut } from "@/packages/features/chat-session/send-form/context-usage/MobileChatContextUsageShortcut";
 
@@ -24,10 +21,8 @@ export interface MobileSendFormShortcutsToolbarProps {
 	extensionActionsHostRef?: React.Ref<HTMLDivElement>;
 	label: string;
 	onPermanentShortcutClick(shortcutId: string): void;
-	onSillyTavernInterfaceOpen(): void;
 	onQuickShortcutClick(shortcutId: string): void;
 	permanentShortcutActions: readonly VisibleMobileSendFormShortcut[];
-	sillyTavernInterfaceTriggerLabel: string;
 	showContextUsageShortcut: boolean;
 	visibleQuickShortcuts: readonly VisibleMobileSendFormShortcut[];
 }
@@ -37,10 +32,8 @@ export function MobileSendFormShortcutsToolbar({
 	extensionActionsHostRef,
 	label,
 	onPermanentShortcutClick,
-	onSillyTavernInterfaceOpen,
 	onQuickShortcutClick,
 	permanentShortcutActions,
-	sillyTavernInterfaceTriggerLabel,
 	showContextUsageShortcut,
 	visibleQuickShortcuts,
 }: MobileSendFormShortcutsToolbarProps) {
@@ -52,30 +45,6 @@ export function MobileSendFormShortcutsToolbar({
 			role="toolbar"
 		>
 			<div className="mobile-send-form-shortcuts__strip">
-				<div className="mobile-send-form-shortcuts__featured-group">
-					<div
-						id={
-							ASTRA_SEND_FORM_SILLYTAVERN_INTERFACE_SHORTCUT_ITEM_ID
-						}
-						className="mobile-send-form-shortcuts__item mobile-send-form-shortcuts__item--featured"
-					>
-						<Button
-							aria-label={sillyTavernInterfaceTriggerLabel}
-							className="mobile-send-form-shortcuts__button mobile-send-form-shortcuts__featured-button"
-							id={SILLYTAVERN_INTERFACE_TRIGGER_ID}
-							size="icon-sm"
-							type="button"
-							variant="ghost"
-							onClick={onSillyTavernInterfaceOpen}
-						>
-							<UiIcon
-								aria-hidden={true}
-								icon={BrainCircuit}
-								size="md"
-							/>
-						</Button>
-					</div>
-				</div>
 				<div className="mobile-send-form-shortcuts__regular-group">
 					{permanentShortcutActions.map((item) => {
 						const ShortcutIcon = item.icon;
