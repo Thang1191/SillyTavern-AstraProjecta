@@ -7362,7 +7362,8 @@ body.astra-projecta-mobile-layout {
   }
   & #chat > .welcomePanel .chatActions {
     align-self: flex-start;
-    margin-top: -4px;
+    height: 26px;
+    margin-top: -3px;
   }
   & #chat > .welcomePanel .chatActions .menu_button {
     display: grid;

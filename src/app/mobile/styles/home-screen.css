@@ -364,7 +364,8 @@ body.astra-projecta-mobile-layout {
 	/* the cluster rides the name's line, not the middle of the row */
 	& #chat > .welcomePanel .chatActions {
 		align-self: flex-start;
-		margin-top: -4px;
+		height: 26px;
+		margin-top: -3px;
 	}
 
 	& #chat > .welcomePanel .chatActions .menu_button {
