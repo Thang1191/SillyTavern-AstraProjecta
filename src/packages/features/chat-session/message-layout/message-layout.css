@@ -24,16 +24,16 @@ body.astra-projecta-mobile-layout {
 	}
 
 	& #chat .mes > .astra-mesHeader {
-		padding: 8px 10px 6px;
+		padding: 10px 12px 6px;
 		border-bottom-width: 0;
-		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+		border-radius: var(--radius-4xl) var(--radius-4xl) 0 0;
 	}
 
 	& #chat .mes > .mes_block.astra-mesBody {
 		width: auto;
-		padding: 0 10px 10px;
+		padding: 0 12px 12px;
 		border-top-width: 0;
-		border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+		border-radius: 0 0 var(--radius-4xl) var(--radius-4xl);
 	}
 
 	& #chat .mes > .astra-mesActions[data-astra-slot="footer"] {
