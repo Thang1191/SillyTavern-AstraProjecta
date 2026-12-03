@@ -64,6 +64,12 @@ import type { SendFormSillyTavernInterfaceAdapter } from "@/packages/features/ch
 
 const NATIVE_SHELD_ID = "sheld";
 
+/** Luker's own mark, shown in the top bar while no chat is open. */
+const APP_ICON_URL = "/favicon-dark.svg";
+
+/** SillyTavern builds that ship no dark-mode favicon fall back to this one. */
+const APP_ICON_FALLBACK_URL = "/favicon.svg";
+
 interface MainInterfaceStores {
 	chatCatalogStore: ChatCatalogStore;
 	favoriteChatEntitiesStore: FavoriteChatEntitiesStore;
@@ -231,17 +237,47 @@ function MobileChatTopBar({
 					</Button>
 					<div className="astra-chat-top-bar__identity">
 						<div className="astra-chat-top-bar__avatar-frame">
-							<AstraChatAvatar
-								alt={avatarLabel}
-								className="astra-chat-top-bar__avatar"
-								avatarUrl={snapshot.thumbnailUrl}
-								fallbackText={
-									displayName.trim().charAt(0) || "?"
-								}
-								groupAvatarUrls={snapshot.groupAvatarUrls}
-								imageClassName="astra-chat-top-bar__avatar-image"
-								loading="eager"
-							/>
+							{snapshot.hasActiveChat ? (
+								<AstraChatAvatar
+									alt={avatarLabel}
+									className="astra-chat-top-bar__avatar"
+									avatarUrl={snapshot.thumbnailUrl}
+									fallbackText={
+										displayName.trim().charAt(0) || "?"
+									}
+									groupAvatarUrls={snapshot.groupAvatarUrls}
+									imageClassName="astra-chat-top-bar__avatar-image"
+									loading="eager"
+								/>
+							) : (
+								/*
+								 * The empty snapshot points at SillyTavern's default
+								 * avatar, which not every build ships — a dead image
+								 * renders its alt text inside this circle. Show the
+								 * app's own mark instead.
+								 */
+								<img
+									alt=""
+									aria-hidden={true}
+									className="astra-chat-top-bar__avatar-image astra-chat-top-bar__avatar-app-icon"
+									draggable={false}
+									loading="eager"
+									onError={(event) => {
+										const image = event.currentTarget;
+
+										if (
+											image.dataset.fallbackApplied ===
+											"true"
+										) {
+											return;
+										}
+
+										image.dataset.fallbackApplied = "true";
+										image.src = APP_ICON_FALLBACK_URL;
+									}}
+									src={APP_ICON_URL}
+								/>
+							)}
 						</div>
 						<div
 							className="astra-chat-top-bar__name"
