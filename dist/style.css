@@ -7508,7 +7508,11 @@ body.astra-projecta-mobile-layout #chat.astra-home-active > .astra-mesDate {
   display: none !important;
 }
 body.astra-projecta-mobile-layout #chat.astra-home-active > .mes {
-  margin-block: 2px;
+  margin: 2px 0;
+  padding-inline: 0;
+}
+body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	.mes_text {
+  padding-inline: 0;
 }
 body.astra-projecta-mobile-layout	#chat.astra-home-active	> .mes	> .astra-mesHeader {
   display: block;
