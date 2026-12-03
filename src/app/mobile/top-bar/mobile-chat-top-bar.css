@@ -36,7 +36,7 @@ body.astra-projecta-mobile-layout {
  * pane instead: a translucent base colour blurred over the chat behind it.
  */
 body.astra-projecta-mobile-layout #charlib-embedded-container {
-	background: rgb(10 10 10 / 78%) !important;
+	background: rgb(10 10 10 / 86%) !important;
 	backdrop-filter: blur(24px) saturate(1.2);
 	-webkit-backdrop-filter: blur(24px) saturate(1.2);
 }
