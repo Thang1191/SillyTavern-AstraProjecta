@@ -20,6 +20,35 @@
 export const CHARACTER_LIBRARY_CONTAINER_ID = "charlib-embedded-container";
 export const CHARACTER_LIBRARY_IFRAME_ID = "charlib-embedded-iframe";
 export const ASTRA_CHARACTER_LIBRARY_CLOSE_ID = "astra-charlib-close";
+export const ASTRA_CHARACTER_LIBRARY_THEME_ID = "astra-charlib-theme";
+
+/**
+ * Character Library is theme-driven: nearly every colour comes from these custom
+ * properties (362 `var(--accent*)` uses alone), so Astra's monochrome palette can
+ * be applied from here instead of editing the extension. Values mirror
+ * `--astra-projecta-theme-*` in `globals.css`.
+ */
+export const CHARACTER_LIBRARY_THEME_CSS = `
+	:root {
+		--bg-primary: rgb(10 10 10);
+		--bg-secondary: rgb(23 23 23);
+		--text-primary: rgb(245 245 245);
+		--text-secondary: rgb(163 163 163);
+		--text-faint: rgb(143 143 143);
+		--text-muted: rgb(111 111 111);
+		--accent: rgb(245 245 245);
+		--accent-rgb: 245, 245, 245;
+		--accent-hover: rgb(255 255 255);
+		--accent-glow: rgb(245 245 245 / 18%);
+		--accent-secondary: rgb(212 212 212);
+		--accent-secondary-rgb: 212, 212, 212;
+		--accent-text: rgb(10 10 10);
+		--glass-bg: rgb(23 23 23 / 72%);
+		--glass-border: rgb(255 255 255 / 8%);
+		--card-bg: rgb(255 255 255 / 4%);
+		--modal-bg: rgb(23 23 23 / 92%);
+	}
+`;
 
 export interface CharacterLibraryBridge {
 	dispose(): void;
@@ -57,6 +86,17 @@ export function createCharacterLibraryBridge({
 	 * host extension turns into `hideEmbedded()` — the same path its back button
 	 * takes.
 	 */
+	function installTheme(doc: Document) {
+		if (doc.getElementById(ASTRA_CHARACTER_LIBRARY_THEME_ID)) {
+			return;
+		}
+
+		const style = doc.createElement("style");
+		style.id = ASTRA_CHARACTER_LIBRARY_THEME_ID;
+		style.textContent = CHARACTER_LIBRARY_THEME_CSS;
+		doc.head?.appendChild(style);
+	}
+
 	function installCloseButton(): boolean {
 		const frame = resolveIframe();
 		const doc = frame?.contentDocument;
@@ -65,6 +105,8 @@ export function createCharacterLibraryBridge({
 		if (!frame || !doc?.body || !win) {
 			return false;
 		}
+
+		installTheme(doc);
 
 		if (doc.getElementById(ASTRA_CHARACTER_LIBRARY_CLOSE_ID)) {
 			return true;

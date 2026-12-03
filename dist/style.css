@@ -7109,6 +7109,9 @@ body.astra-projecta-mobile-layout {
 body.astra-projecta-mobile-layout {
   --topBarBlockSize: 52px;
 }
+body.astra-projecta-mobile-layout #charlib-embedded-container {
+  background: var(--color-base) !important;
+}
 #astra-chat-session-shell {
   --astra-chat-top-bar-block-size: 52px;
   box-sizing: border-box;
