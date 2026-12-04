@@ -177,10 +177,7 @@ body.astra-projecta-mobile-layout
 
 /* checkbox rows --------------------------------------------------------- */
 
-body.astra-projecta-mobile-layout
-	dialog.popup
-	.popup-content
-	.checkbox_label {
+body.astra-projecta-mobile-layout dialog.popup .popup-content .checkbox_label {
 	display: flex;
 	align-items: center;
 	justify-content: flex-start;

@@ -445,17 +445,18 @@ body.astra-projecta-mobile-layout {
 /*
  * Character portrait backdrop.
  *
- * Kept at the top level on purpose: these rules must not depend on the mobile
- * layout body class, on `.mes_text` already being positioned, or on the exact
- * parent chain, because any of those can differ per client and then the image
- * lands unstyled at the start of the message. The bridge marks the prose block
- * (`astra-mesPortraitHost`) and the frame is placed against it directly.
+ * Scoped to the resolved layout body class like every other takeover rule, but
+ * otherwise independent: they must not rely on `.mes_text` already being
+ * positioned or on the exact parent chain, because either can differ per client
+ * and the image then lands unstyled at the start of the message. The bridge
+ * marks the prose block (`astra-mesPortraitHost`) and places the frame against
+ * it directly.
  *
  * The fade is split across two elements — frame fades left/right, image fades
  * top/bottom — so it never relies on mask compositing, which Android WebView
  * silently drops.
  */
-#chat .mes .mes_text.astra-mesPortraitHost {
+body.astra-projecta-mobile-layout #chat .mes .mes_text.astra-mesPortraitHost {
 	position: relative !important;
 	isolation: isolate !important;
 }
@@ -466,7 +467,7 @@ body.astra-projecta-mobile-layout {
  * The white point is left alone now — the old `brightness(1.75)` was tuned on dark
  * art and bleached every light illustration.
  */
-#chat .mes .astra-mesPortraitFrame {
+body.astra-projecta-mobile-layout #chat .mes .astra-mesPortraitFrame {
 	position: absolute !important;
 	top: 0 !important;
 	right: 0 !important;
@@ -500,7 +501,7 @@ body.astra-projecta-mobile-layout {
 	);
 }
 
-#chat .mes .astra-mesPortraitFrame > img {
+body.astra-projecta-mobile-layout #chat .mes .astra-mesPortraitFrame > img {
 	display: block !important;
 	width: 100% !important;
 	height: auto !important;

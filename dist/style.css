@@ -7670,7 +7670,7 @@ body.astra-projecta-mobile-layout	dialog.popup	.popup-controls	.menu_button:focu
     background: var(--color-base-t20);
   }
 }
-body.astra-projecta-mobile-layout	dialog.popup	.popup-content	.checkbox_label {
+body.astra-projecta-mobile-layout dialog.popup .popup-content .checkbox_label {
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -11587,11 +11587,11 @@ body.astra-projecta-mobile-layout {
     text-align: center;
   }
 }
-#chat .mes .mes_text.astra-mesPortraitHost {
+body.astra-projecta-mobile-layout #chat .mes .mes_text.astra-mesPortraitHost {
   position: relative !important;
   isolation: isolate !important;
 }
-#chat .mes .astra-mesPortraitFrame {
+body.astra-projecta-mobile-layout #chat .mes .astra-mesPortraitFrame {
   position: absolute !important;
   top: 0 !important;
   right: 0 !important;
@@ -11606,7 +11606,7 @@ body.astra-projecta-mobile-layout {
   -webkit-mask-image: linear-gradient(	to right,	transparent 0%,	black 10%,	black 86%,	transparent 100%	);
   mask-image: linear-gradient(	to right,	transparent 0%,	black 10%,	black 86%,	transparent 100%	);
 }
-#chat .mes .astra-mesPortraitFrame > img {
+body.astra-projecta-mobile-layout #chat .mes .astra-mesPortraitFrame > img {
   display: block !important;
   width: 100% !important;
   height: auto !important;
