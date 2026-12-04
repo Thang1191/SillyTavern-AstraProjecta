@@ -13,9 +13,9 @@ import {
 	type ChatMessageAppearanceRuntimeBridge,
 } from "@/packages/core/st/chat-message-appearance/applyChatMessageAppearance";
 import {
-	createLayoutThemeRuntimeBridge as createDefaultLayoutThemeRuntimeBridge,
-	type LayoutThemeRuntimeBridge,
-} from "@/packages/core/st/layout-theme/layoutTheme";
+	createLayoutExtensionToggleBridge as createDefaultLayoutExtensionToggleBridge,
+	type LayoutExtensionToggleBridge,
+} from "@/packages/core/st/layout-extension/layoutExtensionToggle";
 
 export interface AstraProjectaRuntimeHost {
 	documentRef?: Document;
@@ -33,7 +33,7 @@ export interface AstraProjectaRuntime {
 export function initializeAstraProjectaRuntime({
 	createChatBackgroundAppearanceRuntimeBridge = createDefaultChatBackgroundAppearanceRuntimeBridge,
 	createChatMessageAppearanceRuntimeBridge = createDefaultChatMessageAppearanceRuntimeBridge,
-	createLayoutThemeRuntimeBridge = createDefaultLayoutThemeRuntimeBridge,
+	createLayoutExtensionToggleBridge = createDefaultLayoutExtensionToggleBridge,
 	createRuntime,
 	documentRef = document,
 	ensureUiInfrastructure = ensureAstraProjectaUiInfrastructure,
@@ -49,7 +49,7 @@ export function initializeAstraProjectaRuntime({
 	createChatMessageAppearanceRuntimeBridge?: (args?: {
 		documentRef?: Document;
 	}) => ChatMessageAppearanceRuntimeBridge;
-	createLayoutThemeRuntimeBridge?: () => LayoutThemeRuntimeBridge;
+	createLayoutExtensionToggleBridge?: () => LayoutExtensionToggleBridge;
 	createRuntime?: (
 		args?: AstraProjectaRuntimeHost,
 	) => AstraProjectaChildRuntime;
@@ -70,7 +70,7 @@ export function initializeAstraProjectaRuntime({
 	let chatMessageAppearanceBridge:
 		| ChatMessageAppearanceRuntimeBridge
 		| undefined;
-	let layoutThemeBridge: LayoutThemeRuntimeBridge | undefined;
+	let layoutExtensionToggleBridge: LayoutExtensionToggleBridge | undefined;
 
 	try {
 		ensureUiInfrastructure({ documentRef });
@@ -81,7 +81,7 @@ export function initializeAstraProjectaRuntime({
 		chatMessageAppearanceBridge = createChatMessageAppearanceRuntimeBridge({
 			documentRef,
 		});
-		layoutThemeBridge = createLayoutThemeRuntimeBridge();
+		layoutExtensionToggleBridge = createLayoutExtensionToggleBridge();
 
 		runtime = createRuntime?.({
 			documentRef,
@@ -141,7 +141,7 @@ export function initializeAstraProjectaRuntime({
 			}
 
 			try {
-				layoutThemeBridge?.dispose();
+				layoutExtensionToggleBridge?.dispose();
 			} catch (error) {
 				onCleanupError?.(error);
 			}
