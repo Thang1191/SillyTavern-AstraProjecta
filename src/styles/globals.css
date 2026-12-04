@@ -10,6 +10,7 @@
 @import "../app/mobile/styles/chat-send-form.css";
 @import "../app/mobile/styles/home-screen.css";
 @import "../app/mobile/styles/popup.css";
+@import "../app/mobile/styles/desktop-frame.css";
 @import "../app/mobile/top-bar/mobile-chat-top-bar.css";
 @import "../app/mobile/astra-main-interface-panel/astra-main-interface-panel.css";
 @import "../packages/features/astra-main-interface/astra-main-interface.css";

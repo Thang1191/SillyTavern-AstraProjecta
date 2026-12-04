@@ -1,0 +1,14 @@
+/*
+ * Desktop frame — experiment.
+ *
+ * The shell normally owns the whole viewport because it is only ever active on
+ * a phone. When it runs at every width the same rules smear the phone layout
+ * across the monitor: a 1400px card, a composer with a metre of empty track,
+ * rows whose date sits half a screen from their title. Capping the shell to a
+ * centred column needs no breakpoint — 820px is wider than any phone, so the
+ * phone rendering is untouched.
+ */
+body.astra-projecta-mobile-layout #astra-chat-session-shell {
+	width: min(100%, 820px);
+	margin-inline: auto;
+}

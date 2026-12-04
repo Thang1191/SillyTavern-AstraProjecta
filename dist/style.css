@@ -7703,6 +7703,10 @@ body.astra-projecta-mobile-layout	dialog.popup	.popup-content	.checkbox_label	in
   background-color: #121212;
   mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M20 6 9 17l-5-5%27/%3E%3C/svg%3E")	center / 13px no-repeat;
 }
+body.astra-projecta-mobile-layout #astra-chat-session-shell {
+  width: min(100%, 820px);
+  margin-inline: auto;
+}
 body.astra-projecta-mobile-layout {
   & #top-bar,	& #top-settings-holder {
     display: none !important;
