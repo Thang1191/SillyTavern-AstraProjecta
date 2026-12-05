@@ -5,10 +5,15 @@
  * so a two-field form lands in a half-empty black slab with centred labels and a
  * crimson OK button. Here the card hugs its content, the type is left-aligned
  * and sized like the rest of the app, and the actions are a quiet row.
+ *
+ * Hugging the content must not mean growing past the screen: the card is capped
+ * at the viewport, the content block is the part that scrolls, and the action
+ * row stays pinned under it. Long panels ("Manage extensions") depend on this.
  */
 body.astra-projecta-mobile-layout dialog.popup {
 	width: min(340px, calc(100dvw - 32px));
 	max-width: calc(100dvw - 32px);
+	max-height: calc(100dvh - 24px);
 	padding: 18px 16px 14px;
 	border: 1px solid var(--border-color-base);
 	border-radius: 22px;
@@ -20,14 +25,17 @@ body.astra-projecta-mobile-layout dialog.popup {
 body.astra-projecta-mobile-layout dialog.popup .popup-body {
 	width: auto;
 	height: auto;
-	max-height: none;
+	max-height: 100%;
+	min-height: 0;
 	padding: 0;
-	overflow: visible;
+	overflow: hidden;
 }
 
 body.astra-projecta-mobile-layout dialog.popup .popup-content {
-	flex-grow: 0;
-	overflow: visible;
+	flex: 0 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
 	margin: 0;
 	padding: 0;
 	min-height: 0;
